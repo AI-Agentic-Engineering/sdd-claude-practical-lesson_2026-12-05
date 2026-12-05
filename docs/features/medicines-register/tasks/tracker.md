@@ -23,5 +23,7 @@
 | T13 | Check the built release manifest (review R-2) | tests | MykhailoYarushevskyi | S | T4, T10 | done | COMMIT |
 | T14 | Record the iOS backup-exclusion fallback in the docs (review R2-1) | docs | MykhailoYarushevskyi | S | T12, T13 | done | COMMIT |
 | T15 | Fix the AC-12 drift in the SAD flow and the spec test plan (review R3-1, R3-2) | docs | MykhailoYarushevskyi | S | T14 | done | COMMIT |
+| T16 | Make the AC-12 diagram render, finish the backup-path wording and the epic (review R4-1, R4-2, R4-4) | docs | MykhailoYarushevskyi | S | T15 | done | COMMIT |
+| T17 | Pin the backup warning above the list and the empty state (review R4-3) | tests | MykhailoYarushevskyi | S | T12 | in_progress | RED |
 
-**Total:** 15 tasks (T11–T15 are review follow-ups), ~7 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
+**Total:** 17 tasks (T11–T17 are review follow-ups), ~7.5 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).

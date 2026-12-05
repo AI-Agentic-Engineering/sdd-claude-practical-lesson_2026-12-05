@@ -28,9 +28,19 @@ flowchart LR
     T8 --> T9
     T4 --> T10["T10 tests: end-to-end flows"]
     T9 --> T10
+    T9 --> T11["T11 ui: extreme Half-life format (R-3)"]
+    T4 --> T12["T12 infra: backup-exclusion failure warning (R-1)"]
+    T8 --> T12
+    T4 --> T13["T13 tests: built release manifest (R-2)"]
+    T10 --> T13
+    T12 --> T14["T14 docs: backup fallback in docs (R2-1)"]
+    T13 --> T14
+    T14 --> T15["T15 docs: AC-12 SAD flow and test plan (R3-1, R3-2)"]
+    T15 --> T16["T16 docs: AC-12 diagram, wording, epic (R4-1, R4-2, R4-4)"]
+    T12 --> T17["T17 tests: warning above the list (R4-3)"]
 ```
 
-Parallel branches: T2 ∥ T3 (wave 2), T4 ∥ T5 (wave 3), T4 ∥ T6–T9. Serialized lanes: `pubspec.yaml` (T2, T3, T8); `medicines_routes.dart` (T8 → T9); `layer: migration` (T3).
+Parallel branches: T2 ∥ T3 (wave 2), T4 ∥ T5 (wave 3), T4 ∥ T6–T9. Serialized lanes: `pubspec.yaml` (T2, T3, T8); `medicines_routes.dart` (T8 → T9); `layer: migration` (T3). T11–T17 are review follow-ups, added after T10.
 
 ## Tasks
 
@@ -48,6 +58,13 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T8 | [Route with go_router + SCR-01 Medicines list](./t8-medicines-list-screen-and-router.md) | ui | T7 | widget tests for AC-05, AC-06, AC-11 |
 | T9 | [SCR-02 Medicine form (add + edit) + routes](./t9-medicine-form-screen.md) | ui | T7, T8 | widget tests for AC-01–04, 07, 08, 08b, 10 |
 | T10 | [End-to-end flow tests + release checklist](./t10-end-to-end-flow-tests.md) | tests | T4, T9 | flow test for AC-01, 07, 09, 10 through the real app |
+| T11 | [Format extreme Half-life amounts (review R-3)](./t11-format-extreme-half-life-amounts.md) | ui | T9 | no exponent or cap; amounts parse back unchanged (AC-05, 07, 09) |
+| T12 | [Surface a failed iOS backup exclusion (review R-1)](./t12-surface-backup-exclusion-failure.md) | infra | T4, T8 | app always starts; SCR-01 warns on `failed` (AC-12) |
+| T13 | [Check the built release manifest (review R-2)](./t13-check-the-built-release-manifest.md) | tests | T4, T10 | RC-8 checks the built release APK; RC-7 uses a release build (AC-12) |
+| T14 | [Record the iOS backup-exclusion fallback in the docs (review R2-1)](./t14-record-backup-exclusion-fallback-in-docs.md) | docs | T12, T13 | spec, SAD and UX flows describe the warning (AC-12) |
+| T15 | [Fix the AC-12 drift in the SAD flow and the spec test plan (review R3-1, R3-2)](./t15-fix-ac12-drift-in-sad-and-test-plan.md) | docs | T14 | warning goes to the Medicine taker; test plan matches the tests (AC-12) |
+| T16 | [Make the AC-12 diagram render, finish the wording and the epic (review R4-1, R4-2, R4-4)](./t16-render-ac12-diagram-and-finish-wording.md) | docs | T15 | diagram parses; summaries are conditional; epic lists T11–T17 |
+| T17 | [Pin the backup warning above the list (review R4-3)](./t17-pin-backup-warning-order.md) | tests | T12 | order asserted; a mutation turns the tests red (AC-12) |
 
 ## Risks / Hard rules
 

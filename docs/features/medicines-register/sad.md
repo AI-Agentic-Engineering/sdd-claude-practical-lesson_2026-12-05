@@ -292,7 +292,7 @@ sequenceDiagram
     participant D as data-store
     participant X as external-system (OS backup and transfer)
     Note over S,D: Precondition: Medicines are saved in app-private storage, excluded from backup and device transfer unless the iOS exclusion call failed at launch
-    alt the exclusion succeeded at launch (Android always; iOS normally)
+    alt the exclusion succeeded at launch (Android always, iOS normally)
         X->>D: collect app files for a cloud backup or a device-to-device transfer
         D-->>X: database location excluded, nothing collected
     else the iOS exclusion call failed or the channel is missing (ADR-0003 failure policy, review R-1)
@@ -439,4 +439,4 @@ Defaults chosen instead of asked, at interview depth easy. The owner accepted al
 
 17. **Flow 3, correct a Medicine:** tapping a Medicine loads it by id into SCR-02. An invalid field (AC-08b) or a name key held by another Medicine (AC-08) keeps the edit on the form and writes nothing. Otherwise the same row is updated by id (AC-07, AC-09, and AC-08's own-case rename). An unexpected store error shows a generic "could not save" message with the edit kept.
 18. **Flow 4, leave without saving:** back or cancel discards the draft with no prompt and makes no save call. In add mode nothing is added; in edit mode the Medicine keeps its values (AC-10).
-19. **Cross-cutting, the Medicines stay on the phone:** the OS backup and transfer service finds the database excluded, and anyone outside the phone finds no account, endpoint or network code to reach (US-05, AC-12, ADR-0003).
+19. **Cross-cutting, the Medicines stay on the phone:** the OS backup and transfer service finds the database excluded, unless the iOS exclusion failed at launch, in which case SCR-01 warns the Medicine taker that the Medicines may be in their own iCloud backup. Anyone outside the phone finds no account, endpoint or network code to reach (US-05, AC-12, ADR-0003).

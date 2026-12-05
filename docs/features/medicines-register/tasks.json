@@ -331,6 +331,42 @@
       ],
       "file": "docs/features/medicines-register/tasks/t15-fix-ac12-drift-in-sad-and-test-plan.md",
       "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Make the AC-12 diagram render and finish the backup-path wording and epic (review R4-1, R4-2, R4-4)",
+      "layer": "docs",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "The sad.md §6 cross-cutting diagram parses (no ';' in its labels); sad.md assumption 19 and ADR-0003 Consequences say the backup path is closed unless the iOS exclusion failed, with RC-6 and the failure policy cited; tasks/_epic.md shows T11–T16 in its task map and table. No code change; local checks clean.",
+      "files_hint": [
+        "docs/features/medicines-register/sad.md",
+        "docs/features/medicines-register/adr/0003-keep-medicine-data-in-the-os-sandbox-excluded-from-backups.md",
+        "docs/features/medicines-register/tasks/_epic.md"
+      ],
+      "file": "docs/features/medicines-register/tasks/t16-render-ac12-diagram-and-finish-wording.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Pin the backup warning above the list and the empty state (review R4-3)",
+      "layer": "tests",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "Both SCR-01 warning widget tests assert the warning's top edge is above 'Ibuprofen' and above 'No Medicine registered yet'; a mutation that moves the warning below the body turns them red. Local checks clean.",
+      "files_hint": [
+        "test/features/medicines/presentation/medicines_list_screen_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t17-pin-backup-warning-order.md",
+      "status": "in_progress"
     }
   ]
 }

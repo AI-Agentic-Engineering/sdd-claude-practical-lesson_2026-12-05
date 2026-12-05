@@ -45,7 +45,7 @@ Mechanics (implemented in this slice, before any Medicine is stored, so no exist
 ## Consequences
 
 **Positive**
-- Nothing leaves the phone: no app network code, no release `INTERNET` permission, no OS backup or transfer copy. US-05 and AC-12 hold by design and can be checked from the manifests.
+- Nothing leaves the phone: no app network code, no release `INTERNET` permission, no OS backup or transfer copy. US-05 and AC-12 hold by design. On Android this can be checked from the manifests (source manifest test, RC-7 and RC-8). On iOS the exclusion flag is checked on a device (RC-6). If the iOS exclusion call fails at launch, the failure policy above applies: the app warns on SCR-01, the user's own iCloud backup may hold a copy, and the app itself still sends nothing.
 - There is no key management and there are no new native crypto dependencies, so cold start is unaffected.
 
 **Negative**
