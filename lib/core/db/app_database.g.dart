@@ -4,7 +4,7 @@ part of 'app_database.dart';
 
 // ignore_for_file: type=lint
 class $MedicinesTable extends Medicines
-    with TableInfo<$MedicinesTable, Medicine> {
+    with TableInfo<$MedicinesTable, MedicineRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -77,7 +77,7 @@ class $MedicinesTable extends Medicines
   static const String $name = 'medicines';
   @override
   VerificationContext validateIntegrity(
-    Insertable<Medicine> instance, {
+    Insertable<MedicineRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
@@ -120,9 +120,9 @@ class $MedicinesTable extends Medicines
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Medicine map(Map<String, dynamic> data, {String? tablePrefix}) {
+  MedicineRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return Medicine(
+    return MedicineRow(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -159,13 +159,13 @@ class $MedicinesTable extends Medicines
   );
 }
 
-class Medicine extends DataClass implements Insertable<Medicine> {
+class MedicineRow extends DataClass implements Insertable<MedicineRow> {
   final String id;
   final String name;
   final String nameKey;
   final double halfLifeAmount;
   final HalfLifeUnit halfLifeUnit;
-  const Medicine({
+  const MedicineRow({
     required this.id,
     required this.name,
     required this.nameKey,
@@ -197,12 +197,12 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     );
   }
 
-  factory Medicine.fromJson(
+  factory MedicineRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return Medicine(
+    return MedicineRow(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       nameKey: serializer.fromJson<String>(json['nameKey']),
@@ -226,21 +226,21 @@ class Medicine extends DataClass implements Insertable<Medicine> {
     };
   }
 
-  Medicine copyWith({
+  MedicineRow copyWith({
     String? id,
     String? name,
     String? nameKey,
     double? halfLifeAmount,
     HalfLifeUnit? halfLifeUnit,
-  }) => Medicine(
+  }) => MedicineRow(
     id: id ?? this.id,
     name: name ?? this.name,
     nameKey: nameKey ?? this.nameKey,
     halfLifeAmount: halfLifeAmount ?? this.halfLifeAmount,
     halfLifeUnit: halfLifeUnit ?? this.halfLifeUnit,
   );
-  Medicine copyWithCompanion(MedicinesCompanion data) {
-    return Medicine(
+  MedicineRow copyWithCompanion(MedicinesCompanion data) {
+    return MedicineRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       nameKey: data.nameKey.present ? data.nameKey.value : this.nameKey,
@@ -255,7 +255,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
 
   @override
   String toString() {
-    return (StringBuffer('Medicine(')
+    return (StringBuffer('MedicineRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('nameKey: $nameKey, ')
@@ -271,7 +271,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is Medicine &&
+      (other is MedicineRow &&
           other.id == this.id &&
           other.name == this.name &&
           other.nameKey == this.nameKey &&
@@ -279,7 +279,7 @@ class Medicine extends DataClass implements Insertable<Medicine> {
           other.halfLifeUnit == this.halfLifeUnit);
 }
 
-class MedicinesCompanion extends UpdateCompanion<Medicine> {
+class MedicinesCompanion extends UpdateCompanion<MedicineRow> {
   final Value<String> id;
   final Value<String> name;
   final Value<String> nameKey;
@@ -306,7 +306,7 @@ class MedicinesCompanion extends UpdateCompanion<Medicine> {
        nameKey = Value(nameKey),
        halfLifeAmount = Value(halfLifeAmount),
        halfLifeUnit = Value(halfLifeUnit);
-  static Insertable<Medicine> custom({
+  static Insertable<MedicineRow> custom({
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? nameKey,
@@ -525,14 +525,17 @@ class $$MedicinesTableTableManager
         RootTableManager<
           _$AppDatabase,
           $MedicinesTable,
-          Medicine,
+          MedicineRow,
           $$MedicinesTableFilterComposer,
           $$MedicinesTableOrderingComposer,
           $$MedicinesTableAnnotationComposer,
           $$MedicinesTableCreateCompanionBuilder,
           $$MedicinesTableUpdateCompanionBuilder,
-          (Medicine, BaseReferences<_$AppDatabase, $MedicinesTable, Medicine>),
-          Medicine,
+          (
+            MedicineRow,
+            BaseReferences<_$AppDatabase, $MedicinesTable, MedicineRow>,
+          ),
+          MedicineRow,
           PrefetchHooks Function()
         > {
   $$MedicinesTableTableManager(_$AppDatabase db, $MedicinesTable table)
@@ -590,14 +593,17 @@ typedef $$MedicinesTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
       $MedicinesTable,
-      Medicine,
+      MedicineRow,
       $$MedicinesTableFilterComposer,
       $$MedicinesTableOrderingComposer,
       $$MedicinesTableAnnotationComposer,
       $$MedicinesTableCreateCompanionBuilder,
       $$MedicinesTableUpdateCompanionBuilder,
-      (Medicine, BaseReferences<_$AppDatabase, $MedicinesTable, Medicine>),
-      Medicine,
+      (
+        MedicineRow,
+        BaseReferences<_$AppDatabase, $MedicinesTable, MedicineRow>,
+      ),
+      MedicineRow,
       PrefetchHooks Function()
     >;
 

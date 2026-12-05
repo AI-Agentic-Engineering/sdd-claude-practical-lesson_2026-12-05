@@ -135,7 +135,7 @@
         "test/features/medicines/medicine_fixtures.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t6-drift-medicine-repository.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

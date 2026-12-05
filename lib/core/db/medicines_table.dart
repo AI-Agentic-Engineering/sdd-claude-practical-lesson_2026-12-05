@@ -10,6 +10,8 @@ import '../../features/medicines/domain/half_life.dart';
 /// `name_key` is `name.trim().toLowerCase()`, written by the repository
 /// mapper; its UNIQUE index backstops the duplicate-name rule and is the
 /// list's sort key. CHECKs are a backstop behind the domain's validation.
+// Rows are `MedicineRow`; the domain entity is `Medicine` (mapped in data/).
+@DataClassName('MedicineRow')
 @TableIndex(name: 'medicines_name_key', columns: {#nameKey}, unique: true)
 class Medicines extends Table {
   TextColumn get id => text()();
