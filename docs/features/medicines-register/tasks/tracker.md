@@ -12,7 +12,7 @@
 | T2 | Add the MedicineName value object and the Medicine entity | domain | MykhailoYarushevskyi | S | T1 | done | COMMIT |
 | T3 | Create the medicines table (schemaVersion 1 → 2) and open the database from Application Support | migration | MykhailoYarushevskyi | M | T1 | done | COMMIT |
 | T4 | Exclude the database from Android and iOS backups | infra | MykhailoYarushevskyi | M | T3 | done | COMMIT |
-| T5 | Add the MedicineRepository interface and the SaveMedicine use case | app | MykhailoYarushevskyi | M | T2 | todo | — |
+| T5 | Add the MedicineRepository interface and the SaveMedicine use case | app | MykhailoYarushevskyi | M | T2 | done | COMMIT |
 | T6 | Implement DriftMedicineRepository and its mapper | infra | MykhailoYarushevskyi | M | T3, T5 | todo | — |
 | T7 | Wire the medicines Riverpod providers | wiring | MykhailoYarushevskyi | S | T5, T6 | todo | — |
 | T8 | Route the app with go_router and build SCR-01 Medicines list | ui | MykhailoYarushevskyi | M | T7 | todo | — |

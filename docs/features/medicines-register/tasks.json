@@ -111,7 +111,7 @@
         "test/features/medicines/domain/save_medicine_test.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t5-save-medicine-use-case.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
