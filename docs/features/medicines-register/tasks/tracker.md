@@ -1,0 +1,22 @@
+# Tracker — medicines-register
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Add the HalfLife value object, HalfLifeUnit and the sealed MedicineFailure | domain | MykhailoYarushevskyi | S | — | todo | — |
+| T2 | Add the MedicineName value object and the Medicine entity | domain | MykhailoYarushevskyi | S | T1 | todo | — |
+| T3 | Create the medicines table (schemaVersion 1 → 2) and open the database from Application Support | migration | MykhailoYarushevskyi | M | T1 | todo | — |
+| T4 | Exclude the database from Android and iOS backups | infra | MykhailoYarushevskyi | M | T3 | todo | — |
+| T5 | Add the MedicineRepository interface and the SaveMedicine use case | app | MykhailoYarushevskyi | M | T2 | todo | — |
+| T6 | Implement DriftMedicineRepository and its mapper | infra | MykhailoYarushevskyi | M | T3, T5 | todo | — |
+| T7 | Wire the medicines Riverpod providers | wiring | MykhailoYarushevskyi | S | T5, T6 | todo | — |
+| T8 | Route the app with go_router and build SCR-01 Medicines list | ui | MykhailoYarushevskyi | M | T7 | todo | — |
+| T9 | Build SCR-02 Medicine form (add and edit modes) and its routes | ui | MykhailoYarushevskyi | M | T7, T8 | todo | — |
+| T10 | Add end-to-end widget tests and the release checklist | tests | MykhailoYarushevskyi | S | T4, T9 | todo | — |
+
+**Total:** 10 tasks, ~5.5 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).

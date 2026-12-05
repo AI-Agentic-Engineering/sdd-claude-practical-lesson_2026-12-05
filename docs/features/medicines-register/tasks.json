@@ -1,0 +1,236 @@
+{
+  "slug": "medicines-register",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add the HalfLife value object, HalfLifeUnit and the sealed MedicineFailure",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "half_life_test.dart passes: empty, blank, 0, negative, text, NaN, Infinity are InvalidHalfLife; '1,5' parses to 1.5; 58 days converts to 1392 hours (AC-02 domain half).",
+      "files_hint": [
+        "lib/features/medicines/domain/half_life.dart",
+        "lib/features/medicines/domain/medicine_failure.dart",
+        "test/features/medicines/domain/half_life_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t1-half-life-value-object.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add the MedicineName value object (trim, 1–100 graphemes, name key) and the Medicine entity",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "medicine_name_test.dart passes: blank and 101-grapheme names are InvalidName, 100 emoji are valid, and 'ibuprofen ' / 'Ibuprofen' and 'Ібупрофен' / 'ібупрофен ' share a name key (AC-03, AC-04).",
+      "files_hint": [
+        "lib/features/medicines/domain/medicine_name.dart",
+        "lib/features/medicines/domain/medicine.dart",
+        "test/features/medicines/domain/medicine_name_test.dart",
+        "pubspec.yaml",
+        "pubspec.lock"
+      ],
+      "file": "docs/features/medicines-register/tasks/t2-medicine-name-and-entity.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Create the medicines table (schemaVersion 1 → 2) and open the database from Application Support",
+      "layer": "migration",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "Migration test passes: a v1 file upgrades to schemaVersion 2 with the medicines table and unique medicines_name_key index matching 01_create_medicines.up.sql, a 0 amount and a duplicate name_key are rejected, and drift_schema_v2.json is committed.",
+      "files_hint": [
+        "docs/features/medicines-register/migrations/01_create_medicines.up.sql",
+        "docs/features/medicines-register/migrations/01_create_medicines.down.sql",
+        "lib/core/db/medicines_table.dart",
+        "lib/core/db/app_database.dart",
+        "lib/core/db/app_database.g.dart",
+        "drift_schemas/",
+        "test/core/db/",
+        "pubspec.yaml",
+        "pubspec.lock"
+      ],
+      "file": "docs/features/medicines-register/tasks/t3-medicines-table-migration.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Exclude the database from Android and iOS backups and guard it with a manifest test",
+      "layer": "infra",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "android_manifest_test.dart passes: the release manifest has no INTERNET permission, allowBackup=\"false\", and data-extraction and full-backup rules that exclude every domain (AC-12).",
+      "files_hint": [
+        "android/app/src/main/AndroidManifest.xml",
+        "android/app/src/main/res/xml/",
+        "ios/Runner/AppDelegate.swift",
+        "lib/core/db/backup_exclusion.dart",
+        "lib/main.dart",
+        "test/core/platform/android_manifest_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t4-exclude-database-from-backups.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Add the MedicineRepository interface and the SaveMedicine use case (validate, de-duplicate, insert or update in place)",
+      "layer": "app",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-07",
+        "AC-08",
+        "AC-08b",
+        "AC-09"
+      ],
+      "dod": "save_medicine_test.dart passes against a fake repository for AC-01, AC-02, AC-03, AC-04, AC-07, AC-08 (both halves), AC-08b and AC-09 (same id, one entry, collected field failures, no write on failure).",
+      "files_hint": [
+        "lib/features/medicines/domain/medicine_repository.dart",
+        "lib/features/medicines/domain/save_medicine.dart",
+        "test/features/medicines/domain/save_medicine_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t5-save-medicine-use-case.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Implement DriftMedicineRepository and its mapper, with in-memory and restart tests",
+      "layer": "infra",
+      "deps": [
+        "T3",
+        "T5"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "Repository tests on an in-memory drift database pass for AC-04 (UNIQUE mapped to DuplicateName), AC-05 (ordered by name key) and AC-09 (rename keeps id and one row), and the file-backed restart test passes for AC-11.",
+      "files_hint": [
+        "lib/features/medicines/data/medicine_mapper.dart",
+        "lib/features/medicines/data/drift_medicine_repository.dart",
+        "test/features/medicines/data/",
+        "test/features/medicines/medicine_fixtures.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t6-drift-medicine-repository.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Wire the medicines Riverpod providers: repository, list stream, medicine-by-id and the form notifier",
+      "layer": "wiring",
+      "deps": [
+        "T5",
+        "T6"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-08b"
+      ],
+      "dod": "medicine_providers_test.dart passes: the list stream is sorted (AC-05), an invalid edit returns failures and leaves 2 hours stored (AC-08b), and a repository exception becomes AsyncValue.error.",
+      "files_hint": [
+        "lib/features/medicines/presentation/medicine_providers.dart",
+        "test/features/medicines/presentation/medicine_providers_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t7-medicine-providers.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Route the app with go_router and build SCR-01 Medicines list (sorted list, empty state, saved confirmation)",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-06",
+        "AC-11"
+      ],
+      "dod": "Widget tests pass for AC-05 (sorted list with units), AC-06 (empty state with an add shortcut) and AC-11 (seeded Medicines shown on start), and app_boots_test.dart passes with MaterialApp.router.",
+      "files_hint": [
+        "pubspec.yaml",
+        "pubspec.lock",
+        "lib/app.dart",
+        "lib/features/medicines/presentation/medicines_routes.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "lib/features/medicines/presentation/half_life_format.dart",
+        "test/app_boots_test.dart",
+        "test/features/medicines/presentation/medicines_list_screen_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t8-medicines-list-screen-and-router.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Build SCR-02 Medicine form (add and edit modes) and its routes",
+      "layer": "ui",
+      "deps": [
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-07",
+        "AC-08",
+        "AC-08b",
+        "AC-10"
+      ],
+      "dod": "medicine_form_screen_test.dart passes for AC-01, AC-02, AC-03, AC-04, AC-07, AC-08, AC-08b and AC-10 through the add and edit routes.",
+      "files_hint": [
+        "lib/features/medicines/presentation/medicine_form_screen.dart",
+        "lib/features/medicines/presentation/medicines_routes.dart",
+        "test/features/medicines/presentation/medicine_form_screen_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t9-medicine-form-screen.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Add end-to-end widget tests through the real app (add, correct, leave) and the 50-Medicine list check",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-07",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "medicines_flow_test.dart passes through the real app for AC-01, AC-07, AC-09 and AC-10, and release-checks.md lists every manual spec §6 measurement.",
+      "files_hint": [
+        "test/features/medicines/medicines_flow_test.dart",
+        "docs/features/medicines-register/release-checks.md"
+      ],
+      "file": "docs/features/medicines-register/tasks/t10-end-to-end-flow-tests.md",
+      "status": "todo"
+    }
+  ]
+}
