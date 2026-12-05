@@ -155,7 +155,7 @@
         "test/features/medicines/presentation/medicine_providers_test.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t7-medicine-providers.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
