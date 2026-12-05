@@ -9,6 +9,7 @@ environment:
 dependencies:
   # Pinned to match drift_dev 2.34.0: newer drift_dev needs an analyzer that conflicts with the meta pinned by
   # Flutter 3.41, and drift 2.34.4 breaks drift_dev 2.34.0's schema tooling. Bump both together.
+  characters: ^1.4.1
   drift: 2.34.0
   drift_flutter: ^0.3.1
   flutter:
