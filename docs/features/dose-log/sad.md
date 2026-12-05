@@ -257,6 +257,224 @@ sequenceDiagram
     end
 ```
 
+**Critical flow 4: log a Dose for a chosen time (US-01, AC-02, AC-02b)**
+
+Added by `sequences`, like flows 5 to 8 and the cross-cutting flow. Participants are generic: `ui` is the Mobile app's presentation layer (Dose history, Dose form), `service` is the doses domain use cases together with the repository interface, and `data-store` is the Local database. Flow 1 shows the validation branches of logging. This flow adds what happens to the time the Medicine taker keeps or picks, and to two Doses in the same minute.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (Dose form, Dose history)
+    participant S as service (save Dose)
+    participant D as data-store
+    Note over U,D: Precondition: Ibuprofen is registered, the Dose form opens from its Dose history at 09:41
+    UI->>UI: default taken-at is the clock reading when the form opens, without seconds (09:41)
+    UI-->>U: Dose form with Ibuprofen chosen and 09:41 today
+    alt keeps the default time (AC-02)
+        U->>UI: enters 250 mg and taps save at 09:44
+    else picks an earlier date and time, to the minute, with no earliest limit (AC-02)
+        U->>UI: enters 250 mg, picks the date and time, taps save
+    end
+    UI->>UI: converts the local date and time to a UTC minute
+    alt the local time happens twice because the clocks go back
+        Note over UI: takes its first occurrence
+    else the local time is skipped because the clocks go forward
+        Note over UI: moves it one hour later, 03:30 becomes 04:30
+    end
+    UI->>S: save draft (Medicine id, amount text, taken-at as a UTC minute)
+    S->>S: validate the amount, and that taken-at is not after the clock reading at save (09:41 is accepted at 09:44)
+    S->>D: insert the Dose with a new UUID v7 id
+    Note over S,D: persists Dose - insert (id, Medicine id, amount, UTC taken-at), no check for another Dose in the same minute
+    D-->>S: ok
+    S-->>UI: saved, and the Dose history stream re-emits
+    S->>D: read the Doses of Ibuprofen by Medicine id, newest taken-at first, then latest id first
+    D-->>S: rows
+    S-->>UI: Doses of Ibuprofen
+    alt another Dose of Ibuprofen is already at the same minute (AC-02b)
+        UI-->>U: saved without a warning, two separate 250 mg Doses at that minute, the one logged last listed first
+    else no other Dose at that minute
+        UI-->>U: saved confirmation, the Dose in its place by time
+    end
+    Note over U,D: Postcondition: one new Dose for the kept or picked minute, never in the future
+```
+
+**Critical flow 5: correct a Dose (US-03, AC-09, AC-10)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (Dose history, Dose form)
+    participant S as service (save Dose)
+    participant D as data-store
+    Note over U,D: Precondition: Ibuprofen has a Dose of 2500 mg at 08:00 today that should have been 250 mg at 07:30
+    U->>UI: taps the 08:00 Dose on the Dose history of Ibuprofen
+    UI->>S: load the Dose by its id
+    S->>D: read the Dose by id
+    D-->>S: the Dose (Medicine id, amount, UTC taken-at)
+    S-->>UI: the Dose
+    UI-->>U: Dose form in correct mode, amount and time filled, Medicine shown read-only
+    U->>UI: changes the amount to 250 and the time to 07:30, taps save
+    UI->>UI: converts the local date and time to a UTC minute (same rules as logging)
+    UI->>S: save draft with the Dose id (amount text, taken-at as a UTC minute)
+    S->>S: validate the amount and that taken-at is not after the clock reading (same rules as logging)
+    alt the amount is invalid or the time is in the future (AC-10)
+        S-->>UI: failures, all at once
+        UI-->>U: same explanation as when logging, edit kept in the form
+        Note over S,D: nothing written, the Dose keeps its previous amount and time
+    else both fields valid (AC-09)
+        S->>D: update the same row by id (amount and taken-at only, never the Medicine id)
+        Note over S,D: persists Dose - update in place by id
+        alt the store write fails unexpectedly
+            D-->>S: store error
+            S-->>UI: unexpected error
+            UI-->>U: generic could not save message, edit kept in the form
+        else the write succeeds
+            D-->>S: ok
+            S-->>UI: saved, and the Dose history stream re-emits
+            UI-->>U: back on the Dose history, the Dose listed once as 250 mg at 07:30, in its place by time
+        end
+    end
+    Note over U,D: Postcondition: the same Dose id, one row, no second Dose
+```
+
+**Critical flow 6: delete a Dose (US-03, AC-11)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (Dose history, Dose form)
+    participant S as service (delete Dose)
+    participant D as data-store
+    Note over U,D: Precondition: Ibuprofen has Doses at 08:00 and 14:00 today
+    U->>UI: taps the 14:00 Dose, then Delete Dose in the Dose form
+    UI-->>U: asks to confirm deleting this Dose
+    alt the Medicine taker cancels
+        UI-->>U: nothing changes, the Dose form stays open
+        Note over UI,D: no delete call, both Doses stay
+    else the Medicine taker confirms
+        UI->>S: delete the Dose by its id
+        S->>D: delete the row by id
+        Note over S,D: persists Dose - delete by id
+        D-->>S: ok
+        S-->>UI: deleted, and the Dose history stream re-emits
+        UI-->>U: back on the Dose history, only the 08:00 Dose is listed
+    end
+    Note over U,D: Postcondition: only the confirmed Dose is gone, the other Doses of Ibuprofen are unchanged
+```
+
+**Critical flow 7: leave the Dose form without saving (US-01, US-03, AC-16)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (Dose form, Dose history)
+    participant S as service (save Dose)
+    participant D as data-store
+    Note over U,UI: Precondition: the Dose form is open in log mode, or in correct mode for the 08:00 Dose of Ibuprofen, with typed input
+    U->>UI: uses back or the form's cancel
+    UI->>UI: discards the draft, no discard changes prompt
+    UI-->>U: back where the form was opened from
+    alt the form was in log mode
+        Note over UI,D: no save call, no Dose added
+    else the form was in correct mode
+        Note over UI,D: no save call, the 08:00 Dose keeps its previous amount and time
+    end
+    Note over U,D: Postcondition: the data-store is unchanged, the Dose history shows what it showed before
+```
+
+**Critical flow 8: reopen a Dose history after a restart, a rename or a time-zone change (US-02, US-05, AC-06b, AC-08, AC-14)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (Medicines list, Dose history)
+    participant S as service (watch Doses)
+    participant D as data-store
+    Note over U,D: Precondition: Doses of Ibuprofen were logged, corrected and deleted, one of them at 08:00 on 1 March in Kyiv time
+    opt the app was closed or force-quit, or the phone restarted (AC-14)
+        U->>UI: opens the app again
+        UI->>S: start data access
+        S->>D: open the same database file in app-private storage
+        Note over S,D: every saved row is read back as it was last saved, no deleted row is restored
+    end
+    opt Ibuprofen was renamed to Ibuprofen Forte or given a new Half-life (AC-08)
+        Note over UI,D: the Medicine keeps its id, and its Doses refer to that id only
+    end
+    U->>UI: taps the Medicine on the Medicines list
+    UI->>S: watch the Doses of this Medicine id
+    S->>D: read the Doses by Medicine id, newest taken-at first, then latest id first
+    D-->>S: rows (Medicine id, amount, UTC taken-at)
+    S-->>UI: stream of Doses
+    UI->>UI: converts each UTC taken-at to the phone's current time zone
+    alt the phone switched from Kyiv to Warsaw time (AC-06b)
+        UI-->>U: the 08:00 Kyiv Dose shown once, at 07:00 on 1 March
+    else the time zone is unchanged
+        UI-->>U: the Doses at the times they were logged
+    end
+    Note over U,D: Postcondition: the same Doses with the same Medicine, amounts and real moments, none lost, duplicated or brought back
+```
+
+**Cross-cutting: the Doses stay on the phone (US-06, AC-15)**
+
+The `external-system` here is the Phone OS's backup and device-transfer service (§3), not a server of this product. Doses share the step-2 database file, so this is the same closed path as the step-2 cross-cutting flow, now carrying Doses too (MR-0003, §4 choice 5).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as someone outside the phone
+    participant S as service (Mobile app)
+    participant D as data-store
+    participant X as external-system (OS backup and transfer)
+    Note over S,D: Precondition: Doses are saved in the same app-private database file as the Medicines, excluded from backup and device transfer
+    X->>D: collect app files for a cloud backup or a device-to-device transfer
+    D-->>X: database location excluded, nothing collected
+    O->>S: tries to reach the Doses from another device, a computer or a web page
+    Note over O,S: the app has no account, no sign-in, no network endpoint, no network code and logs no Dose amounts or times
+    S-->>O: nothing reachable, no Dose is ever sent
+    Note over O,X: Postcondition: no copy of the Doses exists outside the phone
+```
+
+**Coverage (spec §4 and §5)**
+
+| Story / AC | Where it is shown |
+|---|---|
+| US-01 | Flows 1, 4 and 7 |
+| US-02 | Flows 2 and 8 |
+| US-03 | Flows 5, 6 and 7 |
+| US-04 | Flow 3 |
+| US-05 | Flows 2 and 8 |
+| US-06 | Cross-cutting flow |
+| AC-01 | Flow 1, the every-field-valid branch |
+| AC-02 | Flow 4: default time, earlier time, and the two clock-change branches |
+| AC-02b | Flow 4, the same-minute branch |
+| AC-03, AC-04 | Flow 1, the invalid-field branch |
+| AC-05 | Flow 1, the no-Medicine branch |
+| AC-06 | Flow 2, the one-or-more-Doses branch |
+| AC-06b | Flow 8, the time-zone branch |
+| AC-07 | Flow 2, the no-Dose branch |
+| AC-08 | Flow 8, the rename or Half-life option |
+| AC-09 | Flow 5, the valid branch |
+| AC-10 | Flow 5, the invalid branch |
+| AC-11 | Flow 6, both branches |
+| AC-12 | Flow 3, cancel and confirm branches. A Medicine with no Doses takes the same path with a count of 0, so it is also deleted only after confirmation |
+| AC-13 | Flow 3, the confirm branch (other Medicines' Doses unchanged), then flow 2's no-Dose branch for the new "Ibuprofen", which has a new id |
+| AC-14 | Flow 8, the restart option |
+| AC-15 | Cross-cutting flow. Its guarantee is also enforced outside runtime: no network package and no release `INTERNET` permission (§8, QG-2b) |
+| AC-16 | Flow 7, both branches |
+
+**Notes from `sequences` (flags for later stages, not decisions)**
+
+- **Persist steps for `data-model`.** Writes: insert a Dose with a new id (flows 1, 4), update the amount and taken-at in place by id (flow 5), delete one Dose by id (flow 6), and delete a Medicine whose Doses go by the cascade (flow 3). Reads: the Doses of one Medicine ordered by taken-at descending then id descending (flows 2, 4, 8), one Dose by id (flow 5), and the count of a Medicine's Doses (flow 3). This confirms the `(medicine_id, taken_at, id)` index from §7, which also serves the count and the cascade's lookup of child rows. Lookups by id use the primary key.
+- **Unexpected store failure** is drawn only in flow 5, as the §8 branch (generic "could not save" message, input kept). It applies the same way to the inserts in flows 1 and 4 and the delete in flow 6. Flows 1 to 3 were seeded by `design` and are left untouched.
+- **Participant labels.** Flows 1 to 3 (seeded by `design`) name the Mobile app layers. Flows 4 to 8 and the cross-cutting flow use the generic vocabulary (user, ui, service, data-store, external-system). Both styles describe the same §5 building blocks.
+- **Phone OS as `external-system`.** The cross-cutting flow uses the Phone OS's backup and transfer service, which is in §3 and in the §5 C4 Container but not in the §5 internal decomposition. Nothing for `design` to add.
+- **Local-to-UTC conversion in `ui`.** Flows 4, 5 and 8 convert in `ui`, as §8 requires (presentation only, through `lib/core/time/local_minute.dart`). The DST branches in flow 4 are that helper's rules, not the service's.
+
 ## 7. Deployment view
 
 The slice ships inside the same app, installed on the Medicine taker's own phone (Android or iOS), and built locally. There is no server, replica or network path. It needs no on-device configuration beyond what step 2 sets (MR-0003: backup and device-transfer exclusions, the backup-excluded database location, no release `INTERNET` permission). The only change on the device is the database schema upgrade from version 2 to 3, which drift runs on the first launch after the update.
