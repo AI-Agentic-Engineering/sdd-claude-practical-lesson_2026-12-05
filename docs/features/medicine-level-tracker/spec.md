@@ -10,7 +10,7 @@ feature_size: "S"
 
 > **Glossary:** [CONTEXT](../../../CONTEXT.md) (project-wide; no feature-level CONTEXT.md)
 > **Idea source:** [idea brief](../../idea-brief.md) (§1–§8, outcome ready-for-specify, all questions answered 2026-12-05)
-> **Re-cut (2026-12-05, roadmap D1):** roadmap step 2 (US-01, the Medicine part of US-04, US-06; AC-01 – AC-03, AC-18) is refined in [`medicines-register/spec.md`](../medicines-register/spec.md), which wins on conflict. Steps 3 and 4 still rely on this spec until their own specs exist.
+> **Re-cut (2026-12-05, roadmap D1):** roadmap step 2 (US-01, the Medicine part of US-04, US-06; AC-01 – AC-03, AC-18) is refined in [`medicines-register/spec.md`](../medicines-register/spec.md), which wins on conflict. Roadmap step 3 (US-02, the Dose and Medicine-deletion parts of US-04, US-06 for Doses; AC-04 – AC-07, AC-14, AC-15, AC-17, AC-18) is refined in [`dose-log/spec.md`](../dose-log/spec.md), which wins on conflict; the Remaining-amount half of AC-14 is handed to step 4. Step 4 still relies on this spec until its own spec exists.
 > **Reference module / docs / channels used:** None. The interview, the idea brief and CONTEXT were the only inputs (the repository contains no code yet).
 
 ## 1. Context
