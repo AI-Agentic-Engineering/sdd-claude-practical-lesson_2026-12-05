@@ -209,6 +209,103 @@ sequenceDiagram
     end
 ```
 
+**Critical flow 3: correct a Medicine (US-03, AC-07, AC-08, AC-08b, AC-09)**
+
+Added by `sequences`. Participants are generic: `ui` is the Mobile app's presentation layer (SCR-01, SCR-02), `service` is the domain save use case together with the repository interface, and `data-store` is the Local database.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (SCR-01, SCR-02)
+    participant S as service (save Medicine)
+    participant D as data-store
+    Note over U,D: Precondition: Ibuprofen is registered with a Half-life of 2 hours
+    U->>UI: taps Ibuprofen on SCR-01
+    UI->>S: load the Medicine by its id
+    S->>D: read the Medicine by id
+    D-->>S: the Medicine (name, Half-life amount and unit)
+    S-->>UI: the Medicine
+    UI-->>U: SCR-02 in edit mode, filled with the current name and Half-life
+    U->>UI: changes the name or the Half-life, taps save
+    UI->>S: save draft with the Medicine id (name text, amount text, unit)
+    S->>S: validate the name and the Half-life (same rules as adding)
+    alt a field is invalid (AC-08b)
+        S-->>UI: invalid-field failures, all at once
+        UI-->>U: same explanation as when adding, edit kept on SCR-02
+        Note over S,D: nothing written, Ibuprofen keeps its Half-life of 2 hours
+    else both fields valid
+        S->>D: find the Medicine id that holds this name key
+        D-->>S: matching id or nothing
+        alt the name key belongs to another Medicine (AC-08, rename Paracetamol to IBUPROFEN)
+            S-->>UI: duplicate-name failure
+            UI-->>U: a Medicine with that name already exists, edit kept on SCR-02
+            Note over S,D: nothing written, both Medicines unchanged
+        else the name key is free or is this Medicine's own (AC-07, AC-08 own case change, AC-09)
+            S->>D: update the same row by id (name, name key, Half-life amount and unit)
+            Note over S,D: persists Medicine - update in place by id, lookup by name key
+            alt the store write fails unexpectedly
+                D-->>S: store error
+                S-->>UI: unexpected error
+                UI-->>U: generic could not save message, edit kept on SCR-02
+            else the write succeeds
+                D-->>S: ok
+                S-->>UI: saved, and the list stream re-emits with the updated Medicine
+                UI-->>U: back on SCR-01 with a saved confirmation, the Medicine listed once with its new values
+            end
+        end
+    end
+    Note over U,D: Postcondition: exactly one entry for this Medicine, same id, no leftover under the old name or Half-life
+```
+
+**Critical flow 4: leave the form without saving (US-01, US-03, AC-10)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (SCR-01, SCR-02)
+    participant S as service (save Medicine)
+    participant D as data-store
+    Note over U,UI: Precondition: SCR-02 is open in add mode, or in edit mode for Ibuprofen, with typed input
+    U->>UI: uses back or the form's cancel
+    UI->>UI: discards the draft, no discard prompt
+    UI-->>U: back on SCR-01
+    alt the form was in add mode
+        Note over UI,D: no save call, nothing added
+    else the form was in edit mode
+        Note over UI,D: no save call, Ibuprofen keeps its previous values
+    end
+    Note over U,D: Postcondition: the data-store is unchanged, the list shows what it showed before
+```
+
+**Cross-cutting: the Medicines stay on the phone (US-05, AC-12)**
+
+The `external-system` here is the Phone OS's backup and device-transfer service (§3), not a server of this product. The flow shows the only runtime path by which the data-store could leave the phone, and that it is closed (ADR-0003).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as someone outside the phone
+    participant S as service (Mobile app)
+    participant D as data-store
+    participant X as external-system (OS backup and transfer)
+    Note over S,D: Precondition: Medicines are saved in app-private storage, excluded from backup and device transfer
+    X->>D: collect app files for a cloud backup or a device-to-device transfer
+    D-->>X: database location excluded, nothing collected
+    O->>S: tries to reach the Medicines from another device, a computer or a web page
+    Note over O,S: the app has no account, no sign-in, no network endpoint and no network code
+    S-->>O: nothing reachable, no Medicine is ever sent
+    Note over O,X: Postcondition: no copy of the Medicines exists outside the phone
+```
+
+**Notes from `sequences` (flags for later stages, not decisions)**
+
+- **Persist steps for `data-model`.** Flows 1 and 3 write a Medicine (insert with a new id; update in place by id) together with its name key. The reads are: every Medicine ordered by name key (flow 2), one Medicine by id (flow 3), and the id holding a name key (flows 1 and 3). The name-key lookup suggests a unique index on the name key, which would also back up the duplicate check at the store level (ADR-0002).
+- **Unexpected store failure** is drawn only in flow 3, as the branch from §8 (generic "could not save" message, input kept). It applies to flow 1's insert the same way. Flow 1 was seeded by `design` and is left untouched.
+- **Participant labels.** Flows 1 and 2 (seeded by `design`) name the Mobile app layers. Flows 3, 4 and the cross-cutting flow use the generic vocabulary (user, ui, service, data-store, external-system). The two styles describe the same building blocks from §5.
+- **Phone OS as `external-system`.** The cross-cutting flow uses the Phone OS's backup and transfer service, which is in §3 and in the §5 C4 Container (`System_Ext`) but not in the §5 internal decomposition. Nothing for `design` to add.
+
 ## 7. Deployment view
 
 There is one deployment unit: the app installed on the Medicine taker's own phone (Android or iOS), built locally (`flutter build apk`). There is no server, no replica and no network path, so no infrastructure changes. This slice changes only on-device configuration: the Android manifest gets backup and data-extraction exclusions and stays without the release `INTERNET` permission, iOS gets a small platform channel that flags the database directory as excluded from backup, and the database file moves to Application Support. All of this comes from ADR-0003.
@@ -329,3 +426,9 @@ Defaults chosen instead of asked, at interview depth easy. The owner accepted al
 14. **§7 needs no infrastructure change** beyond the manifest, the iOS channel and the database location.
 15. **§6 seeds two flows** (register, open list). `sequences` covers the remaining ACs, including the edit flow.
 16. **C4 Context (§3):** the Medicine taker uses the app, whose only neighbour is the Phone OS (storage, lock, backup service), with no servers. **C4 Container (§5):** inside the phone, the Mobile app (Flutter, Riverpod, go_router) reads and writes the Local database (SQLite via drift), which the OS keeps as an app-private file.
+
+**Added by `sequences` (easy depth, written without a per-flow question; veto any of them by editing §6):**
+
+17. **Flow 3, correct a Medicine:** tapping a Medicine loads it by id into SCR-02. An invalid field (AC-08b) or a name key held by another Medicine (AC-08) keeps the edit on the form and writes nothing. Otherwise the same row is updated by id (AC-07, AC-09, and AC-08's own-case rename). An unexpected store error shows a generic "could not save" message with the edit kept.
+18. **Flow 4, leave without saving:** back or cancel discards the draft with no prompt and makes no save call. In add mode nothing is added; in edit mode the Medicine keeps its values (AC-10).
+19. **Cross-cutting, the Medicines stay on the phone:** the OS backup and transfer service finds the database excluded, and anyone outside the phone finds no account, endpoint or network code to reach (US-05, AC-12, ADR-0003).
