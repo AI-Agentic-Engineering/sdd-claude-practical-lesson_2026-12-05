@@ -172,6 +172,7 @@ Deleting a Medicine (parent AC-15) and recalculating estimates after a Half-life
 - **Abuse cases:**
   - Someone else uses the unlocked phone: they can see the list. This is accepted for the first version, and the phone's lock is the control.
   - Leak through sharing, export or backup: hidden by design. The app has no such feature (non-goal, §3).
+  - <!-- added-by-fix: review R-1 (2026-12-05) --> Degraded mode: if iOS cannot exclude the database from backups at launch (the native call fails or the channel is missing), the app still starts. The Medicines list warns "Your Medicines may be included in iCloud backups." for that launch, and the next launch tries again. The only copy that can then exist is in the user's own iCloud backup. The app still sends nothing anywhere, so AC-12 holds. The policy is in [ADR-0003](./adr/0003-keep-medicine-data-in-the-os-sandbox-excluded-from-backups.md).
   - Unusual text in a medicine name (very long text, special characters, emoji): names are shown as plain text and limited to 100 characters.
   - Spam or mass creation: not applicable, since there is a single local user and no shared service.
 - **Security review:** Required (light). This slice is the first to store health-sensitive personal data. `design` must confirm where on the phone the Medicines are stored and that they are never transmitted.

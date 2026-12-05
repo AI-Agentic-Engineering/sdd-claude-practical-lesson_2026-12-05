@@ -30,7 +30,7 @@ updated_at: "2026-12-05"
 
 | ID | Screen | Purpose | Entry | Exit |
 |---|---|---|---|---|
-| SCR-01 | Medicines list | The app's home. Shows every registered Medicine with its Half-life, in the unit entered, sorted by name ignoring letter case. When nothing is registered, it shows an empty state with a shortcut to add the first Medicine. | App launch: first launch, a reopen, or after a force-quit or phone restart. Return from SCR-02 after a save (with a confirmation) or after leaving without saving. | To SCR-02 in add mode (the add action, or the empty-state shortcut). To SCR-02 in edit mode (tapping a Medicine). |
+| SCR-01 | Medicines list | The app's home. Shows every registered Medicine with its Half-life, in the unit entered, sorted by name ignoring letter case. When nothing is registered, it shows an empty state with a shortcut to add the first Medicine. **Backup warning:** if iOS could not exclude the database from backups at launch, a warning at the top reads "Your Medicines may be included in iCloud backups." It shows above both the filled list and the empty state, stays for the rest of that launch, and goes when a later launch succeeds ([ADR-0003](./adr/0003-keep-medicine-data-in-the-os-sandbox-excluded-from-backups.md) failure policy, added by review R-1). | App launch: first launch, a reopen, or after a force-quit or phone restart. Return from SCR-02 after a save (with a confirmation) or after leaving without saving. | To SCR-02 in add mode (the add action, or the empty-state shortcut). To SCR-02 in edit mode (tapping a Medicine). |
 | SCR-02 | Medicine form | Enter a new Medicine (add mode) or change an existing one (edit mode): the name and the Half-life, a positive number of hours or days. Explains a rejected save on the form and keeps the input. | From SCR-01 (add action, empty-state shortcut, or tapping a Medicine). | To SCR-01 after a successful save, or after leaving without saving. |
 
 ## Flows
@@ -92,7 +92,7 @@ From the Medicines list, the Medicine taker taps a Medicine and lands on the for
 ### Out of scope (no flow drawn)
 
 - **US-04 — Keep my medicines.** This is a durability property and has no screen of its own. What the Medicine taker sees is the list after reopening the app, and that is Flow US-02's app-open entry (`seeOpen` → `seeFilled`). Durability itself is tested in the data layer and with the restart test from spec §6.
-- **US-05 — Keep my medicines private.** This is a privacy property with no UI: there is no account, no sign-in, and nothing is sent off the phone. There is no screen or path to draw.
+- **US-05 — Keep my medicines private.** This is a privacy property: there is no account, no sign-in, and nothing is sent off the phone, so there is no path to draw. It has one visible state. If iOS could not exclude the database from backups, SCR-01 shows the backup warning for that launch (see the screen inventory; added by review R-1). That warning is a state of SCR-01, not a separate flow.
 
 ## AC coverage
 
@@ -110,7 +110,7 @@ From the Medicines list, the Medicine taker taps a Medicine and lands on the for
 | AC-09 | Flow US-03 → `corSaved` | The same Medicine is updated in place, listed once, with no leftover old entry. That Doses and estimates follow the edit is checked in steps 3–4 (spec §1 handover). |
 | AC-10 | Flow US-01 → `regForm`/`regFieldErr`/`regDupErr` "leaves without saving" → `regDiscard`; Flow US-03 → `corForm`/`corFieldErr`/`corDupErr` → `corDiscard` | No "discard changes?" prompt (see the platform decisions). |
 | AC-11 | Flow US-02 → `seeOpen` (after a force-quit or phone restart) → `seeFilled` | The UI side only. Durability itself is tested in the data layer and with the spec §6 restart test. |
-| AC-12 | N/A: no UI. This is a privacy property (no account, no transmission), so there is no screen or path. | Verified by `design` (§6.1 security review) and an offline/no-network test, not by a flow. |
+| AC-12 | No flow: this is a privacy property (no account, no transmission). Its one visible state is the SCR-01 backup warning when iOS could not exclude the database from backups (added by review R-1). | Verified by `design` (§6.1 security review), the manifest test, release checks RC-6 to RC-8, and the widget tests for the warning (`medicines_list_screen_test.dart`). |
 
 ## Assumptions ledger (easy depth)
 

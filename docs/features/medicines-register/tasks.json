@@ -293,6 +293,26 @@
       ],
       "file": "docs/features/medicines-register/tasks/t13-check-the-built-release-manifest.md",
       "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Record the iOS backup-exclusion fallback in spec, SAD and UX flows (review R2-1)",
+      "layer": "docs",
+      "deps": [
+        "T12",
+        "T13"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "ux-flows.md shows the SCR-01 backup warning state and AC-12/US-05 no longer say 'no UI'; sad.md §6 cross-cutting flow has an alt branch for a failed iOS exclusion, and the QG-2b privacy check and §11 risk 2 cite RC-8 and the warning; spec.md §6.1 notes the degraded mode (added-by-fix R-1). No code change; local checks clean.",
+      "files_hint": [
+        "docs/features/medicines-register/ux-flows.md",
+        "docs/features/medicines-register/sad.md",
+        "docs/features/medicines-register/spec.md"
+      ],
+      "file": "docs/features/medicines-register/tasks/t14-record-backup-exclusion-fallback-in-docs.md",
+      "status": "done"
     }
   ]
 }

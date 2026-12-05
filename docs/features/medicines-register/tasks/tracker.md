@@ -21,5 +21,6 @@
 | T11 | Format extreme Half-life amounts (review R-3) | ui | MykhailoYarushevskyi | S | T9 | done | COMMIT |
 | T12 | Surface a failed iOS backup exclusion (review R-1) | infra | MykhailoYarushevskyi | S | T4, T8 | done | COMMIT |
 | T13 | Check the built release manifest (review R-2) | tests | MykhailoYarushevskyi | S | T4, T10 | done | COMMIT |
+| T14 | Record the iOS backup-exclusion fallback in the docs (review R2-1) | docs | MykhailoYarushevskyi | S | T12, T13 | done | COMMIT |
 
-**Total:** 13 tasks (T11–T13 are review follow-ups), ~6.5 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
+**Total:** 14 tasks (T11–T14 are review follow-ups), ~6.75 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).

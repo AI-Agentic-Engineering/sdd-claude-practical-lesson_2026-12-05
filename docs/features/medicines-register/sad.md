@@ -291,12 +291,19 @@ sequenceDiagram
     participant D as data-store
     participant X as external-system (OS backup and transfer)
     Note over S,D: Precondition: Medicines are saved in app-private storage, excluded from backup and device transfer
-    X->>D: collect app files for a cloud backup or a device-to-device transfer
-    D-->>X: database location excluded, nothing collected
+    alt the exclusion succeeded at launch (Android always; iOS normally)
+        X->>D: collect app files for a cloud backup or a device-to-device transfer
+        D-->>X: database location excluded, nothing collected
+    else the iOS exclusion call failed or the channel is missing (ADR-0003 failure policy, review R-1)
+        S-->>O: the app still starts, and SCR-01 warns "Your Medicines may be included in iCloud backups." for this launch
+        X->>D: collect app files for an iCloud backup
+        D-->>X: the database may be included in the user's own iCloud backup
+        Note over S,X: the next launch tries the exclusion again
+    end
     O->>S: tries to reach the Medicines from another device, a computer or a web page
     Note over O,S: the app has no account, no sign-in, no network endpoint and no network code
     S-->>O: nothing reachable, no Medicine is ever sent
-    Note over O,X: Postcondition: no copy of the Medicines exists outside the phone
+    Note over O,X: Postcondition: the app sends no copy anywhere. The only possible copy is the user's own iCloud backup, after a failed exclusion the user was warned about
 ```
 
 **Notes from `sequences` (flags for later stages, not decisions)**
@@ -365,7 +372,7 @@ Each top-3 goal from §1 is expanded into scenarios. The targets and measurement
 - **When:** the phone has no network connection, or anyone tries to reach the list from outside the phone (AC-12).
 - **Then:** 100% of this slice's features work with no network connection.
 - **How verify:** a test pass with the phone in airplane mode.
-- **Privacy check (AC-12, ADR-0003, not a spec §6 NFR):** nothing is available off the phone: no account, no transmission, no OS backup copy. Verified by an automated manifest check in `flutter test` that reads `android/app/src/main/AndroidManifest.xml` and asserts that there is no `INTERNET` permission, that `allowBackup="false"` is set, and that data-extraction rules are present. Before release, a manual check on iOS confirms that the database directory carries the excluded-from-backup flag.
+- **Privacy check (AC-12, ADR-0003, not a spec §6 NFR):** nothing is available off the phone: no account, no transmission, no OS backup copy. Verified by an automated manifest check in `flutter test` that reads `android/app/src/main/AndroidManifest.xml` and asserts that there is no `INTERNET` permission, that `allowBackup="false"` is set, and that data-extraction rules are present. That source-level test cannot see permissions that plugins add at build time, so release check RC-8 inspects the manifest inside the built release APK: no `INTERNET`, `allowBackup=false`, and both backup rule sets present. Before release, a manual check on iOS (RC-6) confirms that the database directory carries the excluded-from-backup flag. If the iOS exclusion fails at runtime, the app does not block. It starts and shows the SCR-01 backup warning for that launch ([ADR-0003](./adr/0003-keep-medicine-data-in-the-os-sandbox-excluded-from-backups.md) failure policy, review R-1). Widget tests cover the warning.
 
 **QG-3. Responsiveness**
 - **When:** the list is opened with 50 Medicines registered, the app is cold-started, or the Medicine taker registers a Medicine.
@@ -377,7 +384,7 @@ Each top-3 goal from §1 is expanded into scenarios. The targets and measurement
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
 | A new phone, a factory reset or a reinstall loses the whole register, because OS backups are excluded by design (ADR-0003) | Medium | Accepted trade-off. The Durability NFR covers close, force-quit and restart only. The KPI's weekly comparison with the owner's own list catches a loss. Revisit only through an explicit, owner-approved export feature (currently a spec §3 non-goal) | MykhailoYarushevskyi (owner) |
-| The iOS backup exclusion is native platform-channel code that `flutter test` cannot exercise | Medium | Keep the channel to one call. Verify the excluded-from-backup flag on an iOS device before release (QG-2b). Ship the directory move together with the first table | Tech Lead |
+| The iOS backup exclusion is native platform-channel code that `flutter test` cannot exercise | Medium | Keep the channel to one call. Verify the excluded-from-backup flag on an iOS device before release (QG-2b, RC-6). If the call fails at runtime, the app does not block or fail silently: it starts and shows the SCR-01 backup warning (ADR-0003 failure policy, review R-1). The Android side is checked in the built release APK (RC-8). Ship the directory move together with the first table | Tech Lead |
 | Steps 3–4 could reference a Medicine by name, or read the raw Half-life columns as hours, and break AC-09 or the estimate maths | Medium | Referencing a Medicine only by id is fixed in §4 (choice 3). ADR-0001 makes `HalfLife`'s conversion the only path. The spec §1 handover requires steps 3–4 to carry ACs for renamed and changed Medicines | Tech Lead |
 | There is no CI, so regressions are caught only by the local checks (brownfield gotcha from the architecture map) | Medium | Run the `CLAUDE.md` local checks (analyze, format, test, debug build, `build_runner`) before every commit | MykhailoYarushevskyi (owner) |
 | Someone using the unlocked phone can see the list (spec §6.1 abuse case) | Low | Accepted in spec §6.1. The phone's lock is the control | MykhailoYarushevskyi (owner) |
