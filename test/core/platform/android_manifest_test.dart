@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// AC-12 / ADR-0003: the release app has no network access and the OS never
 /// copies its data off the phone (Auto Backup, cloud backup, device transfer).
+///
+/// This guards the *source* manifest only. Permissions a plugin adds at
+/// manifest-merge time are checked on the built release APK by release check
+/// RC-8 (`docs/features/medicines-register/release-checks.md`, review R-2).
 const _main = 'android/app/src/main';
 
 String _read(String path) => File(path).readAsStringSync();

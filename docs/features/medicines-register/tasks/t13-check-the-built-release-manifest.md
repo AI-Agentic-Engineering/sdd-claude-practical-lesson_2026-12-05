@@ -9,8 +9,8 @@ files_hint: ["docs/features/medicines-register/release-checks.md", "test/core/pl
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Check the built release manifest (review R-2)
@@ -35,3 +35,11 @@ Follow-up from [`_review/review-2026-12-05.md`](../_review/review-2026-12-05.md)
 
 - [ ] The new release check passes once on this branch (result recorded in the review follow-up).
 - [ ] `flutter analyze`, `dart format --set-exit-if-changed .`, `flutter test` clean.
+
+## Result (2026-12-05, this branch)
+
+RC-8 was run once on `flutter build apk --release` (aapt2 36.1.0):
+- `dump permissions`: only `com.example.medicine_level_tracker.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, with no `INTERNET` and no `ACCESS_NETWORK_STATE` → **pass**.
+- `dump xmltree`: `allowBackup=false`, `fullBackupContent=@0x7f0e0000`, `dataExtractionRules=@0x7f0e0001` → **pass**.
+- For contrast, the debug APK requests `android.permission.INTERNET`. That confirms the review's point that RC-7 must not run on a debug build.
+

@@ -292,7 +292,7 @@
         "test/core/platform/android_manifest_test.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t13-check-the-built-release-manifest.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
