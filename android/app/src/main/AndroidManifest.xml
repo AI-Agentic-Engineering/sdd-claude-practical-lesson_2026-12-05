@@ -2,7 +2,13 @@
     <application
         android:label="medicine_level_tracker"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules">
+        <!-- ADR-0003: Medicines are health data and never leave the phone, so
+             Auto Backup, cloud backup and device transfer are all turned off.
+             Do not add the INTERNET permission here (test/core/platform). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

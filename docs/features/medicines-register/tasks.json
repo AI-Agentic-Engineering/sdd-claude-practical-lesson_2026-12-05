@@ -85,7 +85,7 @@
         "test/core/platform/android_manifest_test.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t4-exclude-database-from-backups.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
