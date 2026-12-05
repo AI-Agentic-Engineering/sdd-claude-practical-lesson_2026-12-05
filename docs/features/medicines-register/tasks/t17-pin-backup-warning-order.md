@@ -9,8 +9,8 @@ files_hint: ["test/features/medicines/presentation/medicines_list_screen_test.da
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "in_progress"
-step: "RED"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17: Pin the backup warning above the list and the empty state (review R4-3)
@@ -27,13 +27,13 @@ The spec test plan (`spec.md` AC-12 component row) promises that the warning app
 
 ## Checklist
 
-- [ ] Assert `getTopLeft(warning).dy < getTopLeft('Ibuprofen').dy` in the filled-list test.
-- [ ] Assert `getTopLeft(warning).dy < getTopLeft('No Medicine registered yet').dy` in the empty-list test.
+- [x] Assert `getTopLeft(warning).dy < getTopLeft('Ibuprofen').dy` in the filled-list test.
+- [x] Assert `getTopLeft(warning).dy < getTopLeft('No Medicine registered yet').dy` in the empty-list test.
 
 ## Definition of Done
 
-- [ ] Mutation check: with the warning moved below the body, both tests are red. With the code restored, both are green.
-- [ ] `flutter analyze`, `dart format --set-exit-if-changed .` and `flutter test` are clean.
+- [x] Mutation check: with the warning moved below the body, both tests are red. With the code restored, both are green.
+- [x] `flutter analyze`, `dart format --set-exit-if-changed .` and `flutter test` are clean.
 
 ## TDD note
 

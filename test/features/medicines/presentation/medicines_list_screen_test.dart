@@ -204,6 +204,11 @@ void main() {
 
       expect(find.text(warning), findsOneWidget);
       expect(find.text('Ibuprofen'), findsOneWidget);
+      // spec Test plan, AC-12 component row: the warning sits above the list.
+      expect(
+        tester.getTopLeft(find.text(warning)).dy,
+        lessThan(tester.getTopLeft(find.text('Ibuprofen')).dy),
+      );
     });
 
     testWidgets('the warning also shows on the empty list', (tester) async {
@@ -213,6 +218,11 @@ void main() {
 
       expect(find.text(warning), findsOneWidget);
       expect(find.text('No Medicine registered yet'), findsOneWidget);
+      // ...and above the empty state.
+      expect(
+        tester.getTopLeft(find.text(warning)).dy,
+        lessThan(tester.getTopLeft(find.text('No Medicine registered yet')).dy),
+      );
     });
 
     for (final ok in [BackupExclusion.excluded, BackupExclusion.notNeeded]) {
