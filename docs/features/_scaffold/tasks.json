@@ -1,0 +1,50 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the Flutter project (Android + iOS) with the feature-first folder structure and flutter_lints",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "`flutter create --platforms=android,ios` project at the repo root; `lib/main.dart` (ProviderScope) + `lib/app.dart` (Material 3 theme, empty home screen); empty `lib/core/{db,time,ids,widgets}/` and `lib/features/{medicines,doses,estimate}/{domain,data,presentation}/` (estimate has no data/); `analysis_options.yaml` includes flutter_lints; `flutter pub get`, `flutter analyze` and `dart format --set-exit-if-changed .` all pass; `flutter build apk --debug` succeeds",
+      "files_hint": ["pubspec.yaml", "analysis_options.yaml", "lib/main.dart", "lib/app.dart", "lib/core/", "lib/features/", "android/", "ios/"]
+    },
+    {
+      "id": "S2",
+      "title": "Wire the test harness with an app-boots smoke test",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`test/` mirrors `lib/`; `test/app_boots_test.dart` pumps the app inside a ProviderScope and finds the home screen; `flutter test` runs green",
+      "files_hint": ["test/app_boots_test.dart"]
+    },
+    {
+      "id": "S3",
+      "title": "Set up drift: empty AppDatabase at schemaVersion 1, code generation and a migration smoke test",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "drift, drift_flutter, drift_dev and build_runner are added; `lib/core/db/app_database.dart` declares `schemaVersion = 1` with a MigrationStrategy and is exposed via a Riverpod provider; `dart run build_runner build --delete-conflicting-outputs` succeeds; `test/core/db/app_database_test.dart` opens an in-memory database (NativeDatabase.memory) and closes it cleanly; `flutter test` green",
+      "files_hint": ["lib/core/db/app_database.dart", "test/core/db/app_database_test.dart", "pubspec.yaml"]
+    },
+    {
+      "id": "S4",
+      "title": "Add core time and ID utilities: injectable UTC Clock provider and UUID v7 generator",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "`lib/core/time/clock.dart` exposes a Clock (now() returns UTC) via a Riverpod provider that tests can override; `lib/core/ids/id_generator.dart` produces UUID v7 strings (uuid package); unit tests prove the clock override works and that generated IDs are valid v7 and time-ordered; `flutter test` green",
+      "files_hint": ["lib/core/time/clock.dart", "lib/core/ids/id_generator.dart", "test/core/"]
+    },
+    {
+      "id": "S5",
+      "title": "Write CLAUDE.md from the foundation conventions",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "CLAUDE.md summarises the layering rule, Riverpod wiring, drift migration steps, UUID v7 + UTC rules, test layout, and the local check commands (`flutter analyze`, `dart format --set-exit-if-changed .`, `flutter test`, build_runner); it matches docs/architecture-map.md and links ADR-0001..0003",
+      "files_hint": ["CLAUDE.md"]
+    }
+  ]
+}
