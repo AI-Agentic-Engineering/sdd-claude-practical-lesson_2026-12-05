@@ -16,7 +16,7 @@
         "test/features/medicines/domain/half_life_test.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t1-half-life-value-object.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

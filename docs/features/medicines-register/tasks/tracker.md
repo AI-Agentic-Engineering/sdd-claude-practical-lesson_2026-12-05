@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Add the HalfLife value object, HalfLifeUnit and the sealed MedicineFailure | domain | MykhailoYarushevskyi | S | — | todo | — |
+| T1 | Add the HalfLife value object, HalfLifeUnit and the sealed MedicineFailure | domain | MykhailoYarushevskyi | S | — | done | COMMIT |
 | T2 | Add the MedicineName value object and the Medicine entity | domain | MykhailoYarushevskyi | S | T1 | todo | — |
 | T3 | Create the medicines table (schemaVersion 1 → 2) and open the database from Application Support | migration | MykhailoYarushevskyi | M | T1 | todo | — |
 | T4 | Exclude the database from Android and iOS backups | infra | MykhailoYarushevskyi | M | T3 | todo | — |
