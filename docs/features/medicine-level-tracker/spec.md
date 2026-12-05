@@ -10,6 +10,7 @@ feature_size: "S"
 
 > **Glossary:** [CONTEXT](../../../CONTEXT.md) (project-wide; no feature-level CONTEXT.md)
 > **Idea source:** [idea brief](../../idea-brief.md) (§1–§8, outcome ready-for-specify, all questions answered 2026-12-05)
+> **Re-cut (2026-12-05, roadmap D1):** roadmap step 2 (US-01, the Medicine part of US-04, US-06; AC-01 – AC-03, AC-18) is refined in [`medicines-register/spec.md`](../medicines-register/spec.md), which wins on conflict. Steps 3 and 4 still rely on this spec until their own specs exist.
 > **Reference module / docs / channels used:** None. The interview, the idea brief and CONTEXT were the only inputs (the repository contains no code yet).
 
 ## 1. Context
