@@ -20,7 +20,7 @@ The single Medicine taker can register their Medicines, log every Dose, and pick
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
 | 1 | Project skeleton — an empty Flutter app (Android + iOS) with the feature-first layout, test harness, drift database at schemaVersion 1, UTC Clock and UUID v7 utilities, and CLAUDE.md | `docs/architecture-map.md` §Module inventory · `docs/features/_scaffold/tasks.json` | S | idea |
-| 2 | Medicines register — add a Medicine with name and Half-life, edit it and see the list; records survive a restart | `docs/features/medicine-level-tracker/spec.md` US-01, US-04, US-06 (AC-01, AC-02, AC-02b, AC-03, AC-18) | S | spec'd → [`medicine-level-tracker`](./features/medicine-level-tracker/) |
+| 2 | Medicines register — add a Medicine with name and Half-life, edit it and see the list; records survive a restart | `docs/features/medicines-register/spec.md` US-01 – US-05 (AC-01 – AC-12), refined from `medicine-level-tracker/spec.md` US-01, US-04, US-06 | S | spec'd → [`medicines-register`](./features/medicines-register/) |
 | 3 | Dose log — log any number of Doses per Medicine, correct or delete a Dose, and delete a Medicine together with its Doses after a warning | `docs/features/medicine-level-tracker/spec.md` US-02, US-04 (AC-04 – AC-07, AC-14, AC-15) | S | spec'd → [`medicine-level-tracker`](./features/medicine-level-tracker/) |
 | 4 | Estimate view — pick a date (optionally a time) and see one Remaining amount in mg per Medicine, with the approximation notice | `docs/features/medicine-level-tracker/spec.md` US-03, US-04, US-05 (AC-08 – AC-13, AC-16) | S | spec'd → [`medicine-level-tracker`](./features/medicine-level-tracker/) |
 
@@ -44,13 +44,12 @@ Nothing. Every step above is formulated well enough to size.
 
 ## Open decisions
 
-| # | Question | Type | Owner | Blocks |
-|---|---|:---:|:---:|:---:|
-| D1 | Re-cut the single `medicine-level-tracker` spec into three per-slice feature folders (medicines register, dose log, estimate view), each with its own spec, design and tasks — or carry the three slices through one shared design/tasks pass under the existing folder | grilling | human | 2, 3, 4 |
+None open.
 
 ## Decisions so far
 
-- One feature spec covers the whole product (US-01 – US-06, AC-01 – AC-18), size S, route quick → [`docs/features/medicine-level-tracker/spec.md`](./features/medicine-level-tracker/spec.md)
+- One whole-product spec (US-01 – US-06, AC-01 – AC-18), size S, route quick, is the parent spec each step refines → [`docs/features/medicine-level-tracker/spec.md`](./features/medicine-level-tracker/spec.md)
+- D1 decided (owner, 2026-12-05): re-cut per step — each roadmap step gets its own feature folder with its own spec, design and tasks; step 2 → [`medicines-register`](./features/medicines-register/spec.md), steps 3 and 4 still point at the parent spec until they are specified
 - Flutter mobile app with Riverpod for state and DI → [`ADR-0001`](./adr/0001-build-a-flutter-app-with-riverpod.md)
 - Feature-first code layout with domain / data / presentation layers → [`ADR-0002`](./adr/0002-organise-code-feature-first-with-layers.md)
 - Local persistence in SQLite via drift; UTC instants, UUID v7 IDs → [`ADR-0003`](./adr/0003-persist-locally-in-sqlite-via-drift.md)
