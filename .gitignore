@@ -1,2 +1,19 @@
 .claude/*.local.md
 .worktrees/
+
+# Flutter / Dart
+.DS_Store
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+/coverage/
+app.*.symbols
+app.*.map.json
