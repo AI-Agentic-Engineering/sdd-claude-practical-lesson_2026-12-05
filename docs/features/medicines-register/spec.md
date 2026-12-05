@@ -185,3 +185,76 @@ Deleting a Medicine (parent AC-15) and recalculating estimates after a Half-life
 ## 8. Open questions
 
 None. The open scope question (roadmap D1) was decided by the owner on 2026-12-05, and every other decision comes from the idea brief, the whole-product spec or the assumptions confirmed in this spec's interview.
+
+## Test plan
+
+Levels used (sad.md `target_surfaces: [mobile-app]`): unit, integration, component, e2e-through-UI. Contract does not apply because the slice has no interface between participants. Visual-regression does not apply because it is for web UIs only.
+
+### AC coverage
+
+| AC (spec.md §5) | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 (happy path) | valid medicine is saved as a new medicine | unit | The save use case stores one new Medicine with a fresh id and the entered name and Half-life |
+| AC-01 (happy path) | form saves a valid medicine | component | Entering "Ibuprofen" and 2 hours and tapping save makes exactly one save request with those values |
+| AC-01 (happy path) | user adds a medicine and sees it listed | e2e-through-UI | Following list → add → form → save (ux-flows Flow US-01) returns to the list, which shows a saved confirmation and "Ibuprofen — 2 hours" |
+| AC-02 (error) | invalid half-life is rejected | unit | Each reference case is refused with the invalid Half-life failure: empty, "0", "-1", "abc" and "   ". A valid amount such as " 2 " or "1,5" (comma as decimal separator) is accepted |
+| AC-02 (error) | form explains invalid half-life and keeps input | component | After saving with Half-life "0", the form shows that the Half-life must be a positive number of hours or days. The typed text is still in the field and no save was made |
+| AC-03 (error) | invalid name is rejected | unit | An empty or spaces-only name, or one of 101 characters, is refused with the invalid name failure. A name of exactly 100 characters is accepted, and an emoji counts as one character |
+| AC-03 (error) | form explains invalid name and keeps input | component | After saving with an empty name and an invalid Half-life, the form shows both explanations together. The typed text stays and no save was made |
+| AC-04 (domain invariant) | duplicate name is rejected regardless of case | unit | With "Ibuprofen" stored, saving "ibuprofen " is refused with the duplicate-name failure and nothing is added. The same happens for "Ібупрофен" and "ібупрофен " (Cyrillic case folding) |
+| AC-04 (domain invariant) | unique name key backstops duplicates | integration | A second write with the same name key, bypassing the domain check, is stopped by the database. The repository reports the duplicate-name failure and does not throw |
+| AC-04 (domain invariant) | form explains duplicate name | component | When the save reports a duplicate name, the form says a Medicine with that name already exists and keeps the input |
+| AC-05 (happy path) | half-life is formatted as entered | unit | 1 day shows as "1 day", 58 days as "58 days", 2 hours as "2 hours", and 2.0 hours as "2 hours" (the trailing ".0" is dropped) |
+| AC-05 (happy path) | medicines are listed sorted by name ignoring case | integration | After "paracetamol", "Ibuprofen" and "Amiodarone" are stored in a scrambled order, the list query returns Amiodarone, Ibuprofen, paracetamol, each with its amount and unit unchanged |
+| AC-05 (happy path) | list shows each medicine with its half-life as entered | component | The Medicines list shows the three Medicines in the given order, as "Amiodarone — 58 days", "Ibuprofen — 2 hours" and "paracetamol — 2 hours" |
+| AC-06 (happy path, empty list) | empty list invites adding the first medicine | component | With no Medicines, the list says that none is registered yet. Tapping the shortcut opens the form in add mode |
+| AC-07 (happy path) | editing a medicine updates it | unit | Saving "Ibuprofen" with 4 hours in edit mode updates the existing Medicine with the same id and makes no new one |
+| AC-07 (happy path) | user corrects a half-life and sees it once | e2e-through-UI | Following list → tap "Ibuprofen" → change 2 to 4 → save (ux-flows Flow US-03) shows "Ibuprofen — 4 hours" exactly once |
+| AC-08 (domain invariant) | rename onto another medicine's name is refused | unit | Renaming "Paracetamol" to "IBUPROFEN" while "Ibuprofen" exists is refused with the duplicate-name failure, and "Paracetamol" is unchanged |
+| AC-08 (domain invariant) | case change of own name is allowed | unit | Renaming "Ibuprofen" to "IBUPROFEN" is saved, because the duplicate check ignores the Medicine's own id |
+| AC-08 (domain invariant) | name key index allows own case change and blocks another's name | integration | In the database, updating "Ibuprofen" to "IBUPROFEN" succeeds. Updating "Paracetamol" to the name key of "Ibuprofen" is stopped and reported as a duplicate name, and both rows stay as they were |
+| AC-08 (domain invariant) | edit form explains duplicate name | component | In edit mode, a duplicate-name result shows that a Medicine with that name already exists and keeps the edit |
+| AC-08b (error) | invalid edit is rejected and stored medicine is unchanged | unit | Saving "Ibuprofen" in edit mode with an invalid Half-life or name returns the same failure as when adding. No update is made, and the stored Half-life stays 2 hours |
+| AC-08b (error) | edit form gives the same explanation as add form | component | In edit mode, an invalid Half-life or name shows the same explanation as in add mode. The edit stays on screen and no save is made |
+| AC-09 (cross-context) | edit keeps the medicine's identity | unit | Renaming "Ibuprofen" to "Ibuprofen Forte" or changing its Half-life updates the Medicine with its original id. No new id is generated |
+| AC-09 (cross-context) | rename updates the same row in place | integration | After the rename and a Half-life change, the database holds exactly one row for the Medicine, with the same id and the new values. Its name key is rewritten to "ibuprofen forte", and nothing remains under the old name or key |
+| AC-09 (cross-context) | renamed medicine is listed once under its new name | e2e-through-UI | After the rename through the app, the list shows "Ibuprofen Forte" exactly once and no "Ibuprofen" entry |
+| AC-10 (happy path, leaving) | leaving the form discards the draft without asking | component | Typing into the form and then cancelling or going back closes it with no confirmation prompt, and no save is made |
+| AC-10 (happy path, leaving) | user leaves the form and nothing changes | e2e-through-UI | Leaving a started add returns to an unchanged list. Leaving an edit of "Ibuprofen" (2 changed to 4) returns to a list that still shows "Ibuprofen — 2 hours" |
+| AC-11 (happy path, durability) | saved medicines survive reopening the database | integration | Medicines saved to a database file, which is then closed and reopened by a new database instance on the same file, come back with the same names, amounts and units |
+| AC-12 (authorization) | app cannot send or back up medicines off the phone | unit | The release Android manifest has no network permission and has backup turned off, and its backup and transfer rules exclude every data domain. Adding network access makes this test fail |
+
+### Edge cases / error paths
+
+Each error or authorization AC (AC-02, AC-03, AC-08b, AC-12) and each invariant AC (AC-04, AC-08) has its own rows above. The cases below are the further boundaries and failures the spec and SAD imply.
+
+- **Unexpected storage failure while saving** (the database write throws something other than a duplicate) → expected: the form shows a general "couldn't save" message and keeps the input, and the list is unchanged. The app does not crash. Level: component.
+- **List refreshes itself after a save** → expected: the repository's watch stream emits the new list after an insert and after an update, with no manual refresh. Level: integration.
+- **Surrounding spaces in a name** → expected: "  Ibuprofen  " is saved as "Ibuprofen", and its name key equals the key of "ibuprofen". Level: unit.
+- **Half-life boundaries** → expected: a very small positive amount such as "0.01" is accepted, there is no upper bound, and values like "1e400" (not finite), "NaN" and "2 hours" (unit typed into the number field) are refused with the Half-life explanation. Level: unit.
+- **Schema upgrade from the skeleton** (schemaVersion 1 → 2) → expected: an existing version-1 database file gains the medicines table and its unique name-key index. The database rejects a Half-life amount of 0 and a duplicate name key. Level: integration.
+- **iOS backup exclusion** → expected: on a real iOS device, the database directory carries the excluded-from-backup flag. Level: manual pre-release check (the platform channel cannot be exercised by automated tests; SAD §11).
+- **Force-quit and airplane mode** → expected: after a force-quit on the reference phone, all Medicines are still listed. With the phone in airplane mode, adding, listing and editing all work. Level: manual pre-release check (spec §6 durability and offline NFRs).
+
+### Test data
+
+- **Seed strategy:** the shared fixtures from data-model.md: a `medicine(...)` factory (defaults "Ibuprofen", 2 hours, a fixed UUID v7 id) and `seedMedicines(db, list)`, which inserts through the real drift repository so the name key is always written by the real mapper. Domain unit tests build value objects directly. They use fixed ids from a test id generator and a fixed clock, and never the real clock.
+- **Integration dependency:** real SQLite. It is an in-memory database created fresh for each test, or a database file in a temporary directory for the restart test and the schema-upgrade test. The datastore is never mocked. Unit tests of the use case may use a hand-written in-memory repository fake, because they exercise domain rules, not persistence.
+- **Cleanup boundary:** per test. Each test opens its own database and closes it in teardown. Temporary directories are deleted after each test, so no state carries over between tests or between runs.
+- **UI tests:** component and e2e-through-UI tests run the real app widgets with the repository, database, clock and id-generator providers overridden. The e2e-through-UI tests use a fresh in-memory database per test.
+
+### NFR validation (load)
+
+The spec §6 numeric targets are about latency on one phone, not throughput, so they are checked as single-device performance scenarios with the performance tooling the repo already has. All of them run on the reference phone (the owner's own phone) in profile mode.
+
+- **Time to show the list ≤ 200 ms for 50 Medicines** → scenario: seed 50 Medicines and open the Medicines list 10 times in one session. Metric: time from navigation to the fully rendered list. Threshold: every run ≤ 200 ms.
+- **App start to the list ≤ 2 s cold start** → scenario: 5 cold starts with 50 Medicines seeded. Metric: time from launch to the rendered list. Threshold: every start ≤ 2 s.
+- **Time to register a Medicine ≤ 30 s median** → scenario: 5 manually timed registrations, from opening the add form to the saved confirmation. Threshold: median ≤ 30 s.
+- The validation-correctness (100%), offline (100%) and durability (0 lost) targets are covered by the AC rows and edge cases above, not by load scenarios.
+
+### CI placement
+
+The repo has no CI (CLAUDE.md), so this is advice for the local checks.
+
+- **Before every commit (local checks):** unit, integration, component and e2e-through-UI. All of them run with the repo's standard test command on in-memory or temp-file databases and are fast.
+- **Before release:** the NFR performance scenarios on the reference phone, plus the manual checks for iOS backup exclusion, force-quit and airplane mode.
