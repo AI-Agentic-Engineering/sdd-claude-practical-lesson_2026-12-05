@@ -17,6 +17,7 @@ updated_at: "2026-12-05"
 ## Invariants
 
 - A Half-life is always a positive duration.
+- A Medicine name is unique among the Medicine taker's Medicines, regardless of letter case.
 - A Dose amount is always a positive number of mg.
 - A Dose can never be logged for a time after the moment it is logged.
 - A Remaining amount only ever counts Doses taken at or before the Chosen moment.
