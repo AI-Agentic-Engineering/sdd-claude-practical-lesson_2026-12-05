@@ -31,7 +31,7 @@ The step-2 handover (`medicines-register` spec §1) asks this slice to carry an 
 ## 2. Goals
 
 - Logging a Dose is quick enough that the Medicine taker records every Dose they take, so later estimates are complete.
-- The Dose history is a correct record: impossible amounts and future times are rejected, and a mistake can be corrected or removed in place.
+- The Dose history is a correct record: amounts that are not a positive number of mg and future times are rejected (there is no upper limit on the amount), and a mistake can be corrected or removed in place.
 - Every Dose belongs to a registered Medicine, and the Doses stay on the phone, private and intact across closing the app and restarting the phone.
 
 ## 3. Non-goals
@@ -92,19 +92,19 @@ The step-2 handover (`medicines-register` spec §1) asks this slice to carry an 
 
 **Given** the Medicine taker starts logging a Dose of "Ibuprofen" at 09:41
 **When** they enter the amount and save without changing the date or time
-**Then** the Dose is logged for 09:41 today. Before saving they can instead pick any earlier date and time, to the minute, and the Dose is logged for that moment
+**Then** the Dose is logged for 09:41 today, even if they save at 09:44: the default is the time the form was opened. Before saving they can instead pick any earlier date and time, to the minute, with no earliest limit, and the Dose is logged for that moment. Every Dose time is kept to the minute, without seconds. A local time that happens twice when the clocks go back is taken as its first occurrence, and a local time skipped when the clocks go forward is moved one hour later (03:30 becomes 04:30), as the phone itself does
 
 ### AC-02b (US-01) — happy path (two Doses in the same minute)
 
 **Given** the Medicine taker has already logged a 250 mg Dose of "Ibuprofen" at 08:00 today
 **When** they log another 250 mg Dose of "Ibuprofen" for 08:00 today
-**Then** the app saves it without a warning, and the Dose history of "Ibuprofen" shows two separate 250 mg Doses at 08:00
+**Then** the app saves it without a warning, and the Dose history of "Ibuprofen" shows two separate 250 mg Doses at 08:00, the one logged last listed first
 
 ### AC-03 (US-01) — error
 
 **Given** the Medicine taker is logging a Dose
 **When** they choose no Medicine, or enter an amount that is empty, zero, negative or not a number, and try to save
-**Then** the Dose is not saved, the app explains that a Medicine must be chosen and that the amount must be a positive number of mg (a decimal such as 0.5 is accepted), and what they typed stays in the form
+**Then** the Dose is not saved, the app explains that a Medicine must be chosen and that the amount must be a positive number of mg (a decimal such as 0.5 or 0,5 is accepted, with either "." or "," as the separator and any number of decimal places; there is no upper limit, so 2500 is accepted), and what they typed stays in the form
 
 ### AC-04 (US-01) — domain invariant
 
@@ -116,13 +116,13 @@ The step-2 handover (`medicines-register` spec §1) asks this slice to carry an 
 
 **Given** the Medicine taker has not registered any Medicine
 **When** they try to log a Dose
-**Then** the app does not offer an empty Dose form. It tells them to register a Medicine first and lets them go straight to adding one, after which they can log a Dose for it
+**Then** the app does not offer an empty Dose form. It tells them to register a Medicine first and lets them go straight to adding one. Once it is saved they return to the Dose form with that Medicine already chosen. The Dose form also opens with the Medicine already chosen when it is opened from that Medicine's Dose history, or when only one Medicine is registered
 
 ### AC-06 (US-02) — happy path
 
 **Given** "Ibuprofen" has Doses of 250 mg at 08:00 on 1 March, 150 mg at 14:00 on 1 March and 250 mg at 08:00 on 2 March, and "Paracetamol" has one Dose
 **When** the Medicine taker opens the Dose history of "Ibuprofen"
-**Then** they see exactly those three Doses, each with its amount in mg and its date and time in the phone's local time, newest first: 2 March 08:00, 1 March 14:00, 1 March 08:00. The "Paracetamol" Dose is not listed
+**Then** they see exactly those three Doses, each with its amount in mg as entered, without trailing zeros (250, 0.5), and its date and time in the phone's local time, newest first: 2 March 08:00, 1 March 14:00, 1 March 08:00. The "Paracetamol" Dose is not listed
 
 ### AC-06b (US-02) — happy path (the phone's time zone changes)
 
@@ -134,7 +134,7 @@ The step-2 handover (`medicines-register` spec §1) asks this slice to carry an 
 
 **Given** "Ibuprofen" is registered and has no Doses
 **When** the Medicine taker opens its Dose history
-**Then** the app tells them no Dose is logged yet for "Ibuprofen" and lets them go straight to logging the first one
+**Then** the app tells them no Dose is logged yet for "Ibuprofen" and lets them go straight to logging the first one, with "Ibuprofen" already chosen
 
 ### AC-08 (US-02) — cross-context
 
@@ -188,14 +188,14 @@ The step-2 handover (`medicines-register` spec §1) asks this slice to carry an 
 
 **Given** the Medicine taker has started logging a Dose, or changing the 08:00 Dose of "Ibuprofen"
 **When** they leave the form without saving
-**Then** no Dose is added and the 08:00 Dose keeps its previous amount and time
+**Then** the app does not ask "discard changes?" first (as in the Medicines register), no Dose is added, and the 08:00 Dose keeps its previous amount and time
 
 ## 6. Non-functional requirements
 
 | Aspect | Target | Measurement |
 |---|---|---|
-| Time to log a Dose | ≤ 15 s median, from opening the app to a saved Dose | manual timing of 10 attempts before release |
-| Time to show a Dose history | ≤ 200 ms for a Medicine with 2,000 Doses, among 10,000 Doses in total | performance test on the reference phone (the owner's own phone) |
+| Time to log a Dose | ≤ 15 s median, from tapping the app icon on a cold start (the app not in memory) to the confirmation that the Dose is saved | manual timing of 10 attempts before release on the reference phone, its model and OS version recorded with the results |
+| Time to show a Dose history | ≤ 200 ms for a Medicine with 2,000 Doses, among 10,000 Doses in total, from the tap that opens the history to the first frame showing its newest Doses | performance test in profile mode on the reference phone (the owner's own phone), its model and OS version recorded with the results |
 | Validation correctness | 100% of the validation reference cases pass (AC-03, AC-04, AC-10) | automated test suite |
 | Deletion completeness | 0 Doses left without their Medicine after a Medicine is deleted (AC-12, AC-13) | automated test suite |
 | Offline operation | 100% of this slice's features work with no network connection | test pass with the phone in airplane mode |
@@ -222,4 +222,4 @@ The step-2 handover (`medicines-register` spec §1) asks this slice to carry an 
 
 ## 8. Open questions
 
-None. The scope question (roadmap D1) was decided by the owner on 2026-12-05, and every other decision comes from the idea brief, the whole-product spec, the step-2 handover, or the assumptions confirmed in this spec's interview.
+None. The scope question (roadmap D1) was decided by the owner on 2026-12-05, and every other decision comes from the idea brief, the whole-product spec, the step-2 handover, or the assumptions confirmed in this spec's interview. The clarify sweep (2026-12-05) resolved all 7 ambiguities it found in place and deferred none.
