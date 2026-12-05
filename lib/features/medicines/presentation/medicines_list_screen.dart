@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/db/backup_exclusion.dart';
+
 import '../domain/medicine.dart';
 import 'half_life_format.dart';
 import 'medicine_providers.dart';
@@ -31,19 +33,50 @@ class MedicinesListScreen extends ConsumerWidget {
         onPressed: () => _openForm(context, MedicinesRoutes.add),
         child: const Icon(Icons.add),
       ),
-      body: switch (medicines) {
-        AsyncData(value: final list) when list.isEmpty => _EmptyState(
-          onAdd: () => _openForm(context, MedicinesRoutes.add),
+      body: Column(
+        children: [
+          if (ref.watch(backupExclusionProvider) == BackupExclusion.failed)
+            const _BackupWarning(),
+          Expanded(child: _body(context, medicines)),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context, AsyncValue<List<Medicine>> medicines) {
+    return switch (medicines) {
+      AsyncData(value: final list) when list.isEmpty => _EmptyState(
+        onAdd: () => _openForm(context, MedicinesRoutes.add),
+      ),
+      AsyncData(value: final list) => _MedicineList(
+        medicines: list,
+        onTap: (m) => _openForm(context, MedicinesRoutes.edit(m.id)),
+      ),
+      AsyncError() => const Center(
+        child: Text("Couldn't load your Medicines."),
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
+  }
+}
+
+/// Shown for the rest of the launch when iOS could not exclude the database
+/// from backups (ADR-0003, failure policy; review R-1).
+class _BackupWarning extends StatelessWidget {
+  const _BackupWarning();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.errorContainer,
+      child: ListTile(
+        leading: Icon(Icons.cloud_off, color: colors.onErrorContainer),
+        title: Text(
+          'Your Medicines may be included in iCloud backups.',
+          style: TextStyle(color: colors.onErrorContainer),
         ),
-        AsyncData(value: final list) => _MedicineList(
-          medicines: list,
-          onTap: (m) => _openForm(context, MedicinesRoutes.edit(m.id)),
-        ),
-        AsyncError() => const Center(
-          child: Text("Couldn't load your Medicines."),
-        ),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      ),
     );
   }
 }

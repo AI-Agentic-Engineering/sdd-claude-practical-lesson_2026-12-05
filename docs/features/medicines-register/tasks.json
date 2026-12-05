@@ -273,7 +273,7 @@
         "docs/features/medicines-register/adr/0003-keep-medicine-data-in-the-os-sandbox-excluded-from-backups.md"
       ],
       "file": "docs/features/medicines-register/tasks/t12-surface-backup-exclusion-failure.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

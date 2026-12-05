@@ -8,6 +8,14 @@ import 'core/db/backup_exclusion.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Before any Medicine is stored: keep the database out of OS backups.
-  await excludeFromBackup(await AppDatabase.defaultDatabaseDirectory());
-  runApp(const ProviderScope(child: App()));
+  // A failure never stops the app; the Medicines list warns instead.
+  final backupExclusion = await excludeFromBackup(
+    await AppDatabase.defaultDatabaseDirectory(),
+  );
+  runApp(
+    ProviderScope(
+      overrides: [backupExclusionProvider.overrideWithValue(backupExclusion)],
+      child: const App(),
+    ),
+  );
 }

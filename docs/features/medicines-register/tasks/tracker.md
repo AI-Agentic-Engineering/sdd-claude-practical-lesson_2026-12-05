@@ -19,7 +19,7 @@
 | T9 | Build SCR-02 Medicine form (add and edit modes) and its routes | ui | MykhailoYarushevskyi | M | T7, T8 | done | COMMIT |
 | T10 | Add end-to-end widget tests and the release checklist | tests | MykhailoYarushevskyi | S | T4, T9 | done | COMMIT |
 | T11 | Format extreme Half-life amounts (review R-3) | ui | MykhailoYarushevskyi | S | T9 | done | COMMIT |
-| T12 | Surface a failed iOS backup exclusion (review R-1) | infra | MykhailoYarushevskyi | S | T4, T8 | todo | — |
+| T12 | Surface a failed iOS backup exclusion (review R-1) | infra | MykhailoYarushevskyi | S | T4, T8 | done | COMMIT |
 | T13 | Check the built release manifest (review R-2) | tests | MykhailoYarushevskyi | S | T4, T10 | todo | — |
 
 **Total:** 13 tasks (T11–T13 are review follow-ups), ~6.5 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).

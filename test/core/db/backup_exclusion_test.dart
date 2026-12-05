@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medicine_level_tracker/core/db/backup_exclusion.dart';
 
@@ -26,11 +27,13 @@ void main() {
     debugDefaultTargetPlatformOverride = null;
   });
 
-  test('on iOS, asks the platform once to exclude the directory', () async {
+  test('on iOS, asks the platform once to exclude the directory and reports '
+      'it excluded', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
 
-    await excludeFromBackup(dir);
+    final result = await excludeFromBackup(dir);
 
+    expect(result, BackupExclusion.excluded);
     expect(calls, hasLength(1));
     expect(calls.single.method, 'excludeFromBackup');
     expect(calls.single.arguments, dir.path);
@@ -39,15 +42,37 @@ void main() {
   test('on Android it is a no-op (the manifest rules cover it)', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
 
-    await excludeFromBackup(dir);
+    final result = await excludeFromBackup(dir);
 
+    expect(result, BackupExclusion.notNeeded);
     expect(calls, isEmpty);
   });
 
-  test('a missing platform channel does not stop the app', () async {
+  test('review R-1: a native failure is reported as failed, not thrown, so '
+      'the app still starts', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    messenger.setMockMethodCallHandler(backupExclusionChannel, (call) async {
+      throw PlatformException(
+        code: 'backup_exclusion_failed',
+        message: 'disk full',
+      );
+    });
+
+    expect(await excludeFromBackup(dir), BackupExclusion.failed);
+  });
+
+  test('review R-1: a missing platform channel on iOS is reported as failed, '
+      'not skipped silently', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     messenger.setMockMethodCallHandler(backupExclusionChannel, null);
 
-    await expectLater(excludeFromBackup(dir), completes);
+    expect(await excludeFromBackup(dir), BackupExclusion.failed);
+  });
+
+  test('the provider defaults to notNeeded until main() overrides it', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(container.read(backupExclusionProvider), BackupExclusion.notNeeded);
   });
 }

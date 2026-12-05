@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:medicine_level_tracker/app.dart';
+import 'package:medicine_level_tracker/core/db/backup_exclusion.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/half_life.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicine_providers.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicines_list_screen.dart';
@@ -51,7 +52,10 @@ void main() {
   late FakeMedicineRepository repository;
   late GoRouter router;
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    BackupExclusion backupExclusion = BackupExclusion.notNeeded,
+  }) async {
     router = _router();
     addTearDown(router.dispose);
     await tester.pumpWidget(
@@ -59,6 +63,7 @@ void main() {
         overrides: [
           medicineRepositoryProvider.overrideWithValue(repository),
           routerProvider.overrideWithValue(router),
+          backupExclusionProvider.overrideWithValue(backupExclusion),
         ],
         child: const App(),
       ),
@@ -184,5 +189,42 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text("Couldn't load your Medicines."), findsOneWidget);
+  });
+
+  group('review R-1: backup exclusion warning', () {
+    const warning = 'Your Medicines may be included in iCloud backups.';
+
+    testWidgets('AC-12: when the backup exclusion failed, the list warns that '
+        'the Medicines may be backed up', (tester) async {
+      repository = FakeMedicineRepository([
+        medicine(id: fixtureIdFor(1), name: 'Ibuprofen'),
+      ]);
+
+      await pumpApp(tester, backupExclusion: BackupExclusion.failed);
+
+      expect(find.text(warning), findsOneWidget);
+      expect(find.text('Ibuprofen'), findsOneWidget);
+    });
+
+    testWidgets('the warning also shows on the empty list', (tester) async {
+      repository = FakeMedicineRepository();
+
+      await pumpApp(tester, backupExclusion: BackupExclusion.failed);
+
+      expect(find.text(warning), findsOneWidget);
+      expect(find.text('No Medicine registered yet'), findsOneWidget);
+    });
+
+    for (final ok in [BackupExclusion.excluded, BackupExclusion.notNeeded]) {
+      testWidgets('no warning when the exclusion is ${ok.name}', (
+        tester,
+      ) async {
+        repository = FakeMedicineRepository();
+
+        await pumpApp(tester, backupExclusion: ok);
+
+        expect(find.text(warning), findsNothing);
+      });
+    }
   });
 }

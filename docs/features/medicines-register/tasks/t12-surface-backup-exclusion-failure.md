@@ -9,8 +9,8 @@ files_hint: ["lib/core/db/backup_exclusion.dart", "lib/main.dart", "lib/features
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — Surface a failed iOS backup exclusion (review R-1)

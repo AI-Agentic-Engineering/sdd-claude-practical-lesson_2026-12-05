@@ -40,6 +40,7 @@ Mechanics (implemented in this slice, before any Medicine is stored, so no exist
 - **Android:** set `android:allowBackup="false"` and add `android:dataExtractionRules` (Android 12+) that exclude every domain from both `cloud-backup` and `device-transfer`. Also add `android:fullBackupContent` with the same exclusion for Android 11 and below. Keep the release manifest free of the `INTERNET` permission (today only the debug and profile manifests have it).
 - **iOS:** open the database from `getApplicationSupportDirectory()` (via `DriftNativeOptions.databaseDirectory`) instead of Documents, and mark that directory with `NSURLIsExcludedFromBackupKey` through a small platform channel. This covers the database and its `-wal`/`-shm` files. Do not set `UIFileSharingEnabled`, so the Files app cannot reach the directory.
 - **Encryption at rest:** Android file-based encryption and iOS Data Protection (the default class protects files until the first unlock after a restart).
+- **iOS failure policy** (added 2026-12-05 by the owner, from review R-1 in [`_review/review-2026-12-05.md`](../_review/review-2026-12-05.md)): the exclusion call never stops the app from starting. If the native call fails, or the channel is missing in a real build, the result is `failed`. The app still starts, and the Medicines list shows "Your Medicines may be included in iCloud backups." for the rest of that launch. The next launch tries again. Blocking the app was rejected because it would lock the Medicine taker out of their own register. Failing silently was rejected because sad.md §7 requires failures to surface in the app.
 
 ## Consequences
 
@@ -60,4 +61,5 @@ Mechanics (implemented in this slice, before any Medicine is stored, so no exist
 
 - Spec: [[../spec.md]] US-04, US-05, AC-11, AC-12, §6.1
 - SAD: [[../sad.md]] §4 (choice 4), §7, §8, §11
+- Review: [[../_review/review-2026-12-05.md]] R-1 (iOS failure policy)
 - Related ADR: project [P-0003](../../../adr/0003-persist-locally-in-sqlite-via-drift.md) (drift/SQLite)
