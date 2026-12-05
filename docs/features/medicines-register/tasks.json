@@ -231,6 +231,68 @@
       ],
       "file": "docs/features/medicines-register/tasks/t10-end-to-end-flow-tests.md",
       "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Format extreme Half-life amounts without capping or exponents so the edit form round-trips them (review R-3)",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "half_life_format_test.dart passes for 1e20 and 1e-7, and the amount text formatAmount produces parses back to the same value; flutter analyze, dart format, flutter test clean.",
+      "files_hint": [
+        "lib/features/medicines/presentation/half_life_format.dart",
+        "test/features/medicines/presentation/half_life_format_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t11-format-extreme-half-life-amounts.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Let the app start when the iOS backup exclusion fails and warn on the Medicines list (review R-1)",
+      "layer": "infra",
+      "deps": [
+        "T4",
+        "T8"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "backup_exclusion_test.dart covers a PlatformException and a missing channel on iOS (both reported as failed, neither throws); the Medicines list shows the backup warning only when the exclusion failed; ADR-0003 records the policy; flutter analyze, dart format, flutter test clean.",
+      "files_hint": [
+        "lib/core/db/backup_exclusion.dart",
+        "lib/main.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "test/core/db/backup_exclusion_test.dart",
+        "test/features/medicines/presentation/medicines_list_screen_test.dart",
+        "docs/features/medicines-register/adr/0003-keep-medicine-data-in-the-os-sandbox-excluded-from-backups.md"
+      ],
+      "file": "docs/features/medicines-register/tasks/t12-surface-backup-exclusion-failure.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Check the built release manifest before release and run the Android backup smoke check on a release build (review R-2)",
+      "layer": "tests",
+      "deps": [
+        "T4",
+        "T10"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "release-checks.md has a release-manifest check (built release APK: no INTERNET, allowBackup=\"false\") and RC-7 runs on a release or profile build; the source-manifest test is described as a source-level guard only.",
+      "files_hint": [
+        "docs/features/medicines-register/release-checks.md",
+        "test/core/platform/android_manifest_test.dart"
+      ],
+      "file": "docs/features/medicines-register/tasks/t13-check-the-built-release-manifest.md",
+      "status": "todo"
     }
   ]
 }

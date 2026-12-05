@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/half_life.dart';
+import 'package:medicine_level_tracker/features/medicines/domain/medicine_failure.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/half_life_format.dart';
 
 void main() {
@@ -22,5 +23,37 @@ void main() {
   test('the amount field text drops a trailing ".0"', () {
     expect(formatAmount(2.0), '2');
     expect(formatAmount(1.5), '1.5');
+  });
+
+  group('review R-3: extreme amounts', () {
+    test('very large whole amounts are not capped at the int maximum', () {
+      expect(formatAmount(1e20), '100000000000000000000');
+      expect(formatAmount(1e21), '1000000000000000000000');
+      expect(formatAmount(1.5e22), '15000000000000000000000');
+    });
+
+    test('very small amounts are written without an exponent', () {
+      expect(formatAmount(0.0000001), '0.0000001');
+      expect(formatAmount(1.5e-7), '0.00000015');
+    });
+
+    test('AC-07/AC-09: re-saving the prefilled amount keeps the stored '
+        'Half-life', () {
+      for (final amount in [1e20, 9.3e18, 1.5e22, 1e-7, 1.5e-7, 2.0, 1.5]) {
+        final reparsed = HalfLife.parse(
+          formatAmount(amount),
+          HalfLifeUnit.days,
+        );
+        expect(
+          reparsed,
+          isA<Valid<HalfLife>>().having(
+            (v) => v.value,
+            'value',
+            HalfLife(amount, HalfLifeUnit.days),
+          ),
+          reason: 'amount $amount',
+        );
+      }
+    });
   });
 }
