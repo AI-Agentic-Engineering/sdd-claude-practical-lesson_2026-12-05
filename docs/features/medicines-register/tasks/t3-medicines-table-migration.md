@@ -9,8 +9,8 @@ files_hint: ["docs/features/medicines-register/migrations/01_create_medicines.up
 owner: "MykhailoYarushevskyi"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-05; the source always wins. To the executing agent: work from

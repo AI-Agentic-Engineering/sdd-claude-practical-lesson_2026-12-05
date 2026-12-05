@@ -7,7 +7,7 @@ import 'package:medicine_level_tracker/core/db/app_database.dart';
 
 void main() {
   test(
-    'opens an in-memory database at schemaVersion 1 and closes it',
+    'opens an in-memory database at schemaVersion 2 and closes it',
     () async {
       final db = AppDatabase(NativeDatabase.memory());
 
@@ -20,8 +20,8 @@ void main() {
           .map((row) => row.read<int>('foreign_keys'))
           .getSingle();
 
-      expect(db.schemaVersion, 1);
-      expect(version, 1);
+      expect(db.schemaVersion, 2);
+      expect(version, 2);
       expect(foreignKeys, 1);
       await db.close();
     },
@@ -41,7 +41,7 @@ void main() {
   });
 
   test(
-    're-opening an existing version-1 database file keeps version 1',
+    're-opening an existing database file keeps version 2 (no re-upgrade)',
     () async {
       final dir = Directory.systemTemp.createTempSync('app_db_test');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -57,8 +57,8 @@ void main() {
         return version;
       }
 
-      expect(await openAndReadVersion(), 1); // created
-      expect(await openAndReadVersion(), 1); // re-opened, no upgrade
+      expect(await openAndReadVersion(), 2); // created
+      expect(await openAndReadVersion(), 2); // re-opened, no upgrade
     },
   );
 }
