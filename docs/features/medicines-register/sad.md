@@ -281,21 +281,22 @@ sequenceDiagram
 
 **Cross-cutting: the Medicines stay on the phone (US-05, AC-12)**
 
-The `external-system` here is the Phone OS's backup and device-transfer service (§3), not a server of this product. The flow shows the only runtime path by which the data-store could leave the phone, and that it is closed (ADR-0003).
+The `external-system` here is the Phone OS's backup and device-transfer service (§3), not a server of this product. The flow shows the only runtime path by which the data-store could leave the phone. That path is closed when the exclusion succeeds at launch. If the iOS exclusion fails, the Medicine taker is warned on SCR-01 (ADR-0003 failure policy).
 
 ```mermaid
 sequenceDiagram
     autonumber
+    actor U as Medicine taker
     actor O as someone outside the phone
     participant S as service (Mobile app)
     participant D as data-store
     participant X as external-system (OS backup and transfer)
-    Note over S,D: Precondition: Medicines are saved in app-private storage, excluded from backup and device transfer
+    Note over S,D: Precondition: Medicines are saved in app-private storage, excluded from backup and device transfer unless the iOS exclusion call failed at launch
     alt the exclusion succeeded at launch (Android always; iOS normally)
         X->>D: collect app files for a cloud backup or a device-to-device transfer
         D-->>X: database location excluded, nothing collected
     else the iOS exclusion call failed or the channel is missing (ADR-0003 failure policy, review R-1)
-        S-->>O: the app still starts, and SCR-01 warns "Your Medicines may be included in iCloud backups." for this launch
+        S-->>U: the app still starts, and SCR-01 warns "Your Medicines may be included in iCloud backups." for this launch
         X->>D: collect app files for an iCloud backup
         D-->>X: the database may be included in the user's own iCloud backup
         Note over S,X: the next launch tries the exclusion again
@@ -303,7 +304,7 @@ sequenceDiagram
     O->>S: tries to reach the Medicines from another device, a computer or a web page
     Note over O,S: the app has no account, no sign-in, no network endpoint and no network code
     S-->>O: nothing reachable, no Medicine is ever sent
-    Note over O,X: Postcondition: the app sends no copy anywhere. The only possible copy is the user's own iCloud backup, after a failed exclusion the user was warned about
+    Note over O,X: Postcondition: the app sends no copy anywhere. The only possible copy is the user's own iCloud backup, after a failed exclusion the Medicine taker was warned about
 ```
 
 **Notes from `sequences` (flags for later stages, not decisions)**

@@ -22,5 +22,6 @@
 | T12 | Surface a failed iOS backup exclusion (review R-1) | infra | MykhailoYarushevskyi | S | T4, T8 | done | COMMIT |
 | T13 | Check the built release manifest (review R-2) | tests | MykhailoYarushevskyi | S | T4, T10 | done | COMMIT |
 | T14 | Record the iOS backup-exclusion fallback in the docs (review R2-1) | docs | MykhailoYarushevskyi | S | T12, T13 | done | COMMIT |
+| T15 | Fix the AC-12 drift in the SAD flow and the spec test plan (review R3-1, R3-2) | docs | MykhailoYarushevskyi | S | T14 | done | COMMIT |
 
-**Total:** 14 tasks (T11–T14 are review follow-ups), ~6.75 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).
+**Total:** 15 tasks (T11–T15 are review follow-ups), ~7 person-days (S ≈ 0.25–0.5 d, M ≈ 0.5–1 d).

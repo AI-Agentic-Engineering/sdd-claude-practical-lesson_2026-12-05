@@ -313,6 +313,24 @@
       ],
       "file": "docs/features/medicines-register/tasks/t14-record-backup-exclusion-fallback-in-docs.md",
       "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Fix the AC-12 drift in the SAD cross-cutting flow and the spec test plan (review R3-1, R3-2)",
+      "layer": "docs",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "sad.md §6 cross-cutting flow sends the iCloud warning to a Medicine taker actor, and its intro and precondition are conditional on the exclusion succeeding; the spec Test plan AC-12 row calls android_manifest_test a source-manifest guard backed by RC-8, adds unit and component rows for the backup-exclusion failure and SCR-01 warning tests, and the iOS edge case leaves only the flag itself (RC-6) manual. No code change; local checks clean.",
+      "files_hint": [
+        "docs/features/medicines-register/sad.md",
+        "docs/features/medicines-register/spec.md"
+      ],
+      "file": "docs/features/medicines-register/tasks/t15-fix-ac12-drift-in-sad-and-test-plan.md",
+      "status": "done"
     }
   ]
 }
