@@ -230,7 +230,7 @@
         "docs/features/medicines-register/release-checks.md"
       ],
       "file": "docs/features/medicines-register/tasks/t10-end-to-end-flow-tests.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

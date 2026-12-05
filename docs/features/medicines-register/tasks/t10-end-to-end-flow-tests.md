@@ -9,8 +9,8 @@ files_hint: ["test/features/medicines/medicines_flow_test.dart", "docs/features/
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-05; the source always wins. To the executing agent: work from
