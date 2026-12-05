@@ -181,7 +181,7 @@
         "test/features/medicines/presentation/medicines_list_screen_test.dart"
       ],
       "file": "docs/features/medicines-register/tasks/t8-medicines-list-screen-and-router.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

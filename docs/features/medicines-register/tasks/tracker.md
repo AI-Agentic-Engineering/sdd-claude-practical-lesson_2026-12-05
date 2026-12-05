@@ -15,7 +15,7 @@
 | T5 | Add the MedicineRepository interface and the SaveMedicine use case | app | MykhailoYarushevskyi | M | T2 | done | COMMIT |
 | T6 | Implement DriftMedicineRepository and its mapper | infra | MykhailoYarushevskyi | M | T3, T5 | done | COMMIT |
 | T7 | Wire the medicines Riverpod providers | wiring | MykhailoYarushevskyi | S | T5, T6 | done | COMMIT |
-| T8 | Route the app with go_router and build SCR-01 Medicines list | ui | MykhailoYarushevskyi | M | T7 | todo | — |
+| T8 | Route the app with go_router and build SCR-01 Medicines list | ui | MykhailoYarushevskyi | M | T7 | done | COMMIT |
 | T9 | Build SCR-02 Medicine form (add and edit modes) and its routes | ui | MykhailoYarushevskyi | M | T7, T8 | todo | — |
 | T10 | Add end-to-end widget tests and the release checklist | tests | MykhailoYarushevskyi | S | T4, T9 | todo | — |
 

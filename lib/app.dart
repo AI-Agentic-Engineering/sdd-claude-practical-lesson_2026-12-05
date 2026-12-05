@@ -1,32 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-/// Root widget: the single Material 3 theme and the home screen.
-class App extends StatelessWidget {
+import 'features/medicines/presentation/medicines_routes.dart';
+
+/// The app's one router: every feature's routes (ADR-0004). Tests override
+/// it to start at another location.
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(routes: [...medicinesRoutes]);
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+/// Root widget: the single Material 3 theme and the router.
+class App extends ConsumerWidget {
   const App({super.key});
 
   static const title = 'Medicine level tracker';
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: title,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
-      home: const HomeScreen(),
-    );
-  }
-}
-
-/// Placeholder home screen; the first feature replaces its body.
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text(App.title)),
-      body: const Center(child: Text('No medicines yet')),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }
