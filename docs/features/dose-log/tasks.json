@@ -108,7 +108,7 @@
         "test/features/doses/fake_dose_repository.dart"
       ],
       "file": "docs/features/dose-log/tasks/t5-dose-repository-and-save-dose.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

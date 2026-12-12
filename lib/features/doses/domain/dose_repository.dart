@@ -1,0 +1,22 @@
+import 'dose.dart';
+
+/// Where Doses are kept. The drift implementation lives in `data/`.
+abstract interface class DoseRepository {
+  /// The Doses of one Medicine, newest `takenAt` first and, within one
+  /// minute, the one logged last first (`id` descending) (AC-02b, AC-06).
+  /// Re-emitted on each change.
+  Stream<List<Dose>> watchForMedicine(String medicineId);
+
+  Future<Dose?> findById(String id);
+
+  /// How many Doses [medicineId] has: the delete warning's count (AC-12).
+  Future<int> countForMedicine(String medicineId);
+
+  Future<void> insert(Dose dose);
+
+  /// Writes only the amount and the taken-at of the Dose with the same id;
+  /// the Medicine is never changed (AC-09).
+  Future<void> update(Dose dose);
+
+  Future<void> delete(String id);
+}
