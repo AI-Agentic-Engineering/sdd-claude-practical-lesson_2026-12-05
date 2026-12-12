@@ -37,7 +37,7 @@
         "test/core/time/local_minute_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t2-local-minute-helper.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
