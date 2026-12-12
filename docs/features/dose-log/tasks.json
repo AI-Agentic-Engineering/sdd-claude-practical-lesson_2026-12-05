@@ -59,7 +59,7 @@
         "test/features/doses/domain/dose_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t3-dose-entity-and-amount.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",
