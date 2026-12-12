@@ -9,8 +9,8 @@ files_hint: ["test/features/doses/doses_flow_test.dart", "test/core/platform/no_
 owner: "MykhailoYarushevskyi"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-12; the source always wins. To the executing agent: work from

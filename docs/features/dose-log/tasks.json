@@ -334,7 +334,7 @@
         "test/core/platform/no_network_packages_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t14-end-to-end-and-privacy-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",
