@@ -14,7 +14,7 @@
 | T4 | Create the doses table (schemaVersion 2 → 3) with the cascade foreign key and the history index | migration | MykhailoYarushevskyi | M | — | done | COMMIT |
 | T5 | Add the DoseRepository interface and the SaveDose use case (log, correct in place, failures collected) | app | MykhailoYarushevskyi | M | T3 | done | COMMIT |
 | T6 | Add MedicineRepository.delete and the DeleteMedicineWithDoses use case | app | MykhailoYarushevskyi | S | T4, T5 | done | COMMIT |
-| T7 | Implement DriftDoseRepository and its mapper, with in-memory, ordering and restart tests | infra | MykhailoYarushevskyi | M | T4, T5 | todo | — |
+| T7 | Implement DriftDoseRepository and its mapper, with in-memory, ordering and restart tests | infra | MykhailoYarushevskyi | M | T4, T5 | done | COMMIT |
 | T8 | Wire the doses Riverpod providers: repository, history stream, save and delete use cases, form notifier | wiring | MykhailoYarushevskyi | S | T6, T7 | todo | — |
 | T9 | Build SCR-03 Dose history, route it, and open it by tapping a Medicine on SCR-01 | ui | MykhailoYarushevskyi | M | T1, T2, T8 | todo | — |
 | T10 | Build SCR-04 Dose form in log mode, its route, and the Log a Dose actions on SCR-01 and SCR-03 | ui | MykhailoYarushevskyi | M | T9 | todo | — |

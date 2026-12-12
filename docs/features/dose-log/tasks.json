@@ -161,7 +161,7 @@
         "test/features/doses/dose_fixtures.dart"
       ],
       "file": "docs/features/dose-log/tasks/t7-drift-dose-repository.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
