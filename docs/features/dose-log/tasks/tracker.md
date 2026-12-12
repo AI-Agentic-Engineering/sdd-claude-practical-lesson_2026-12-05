@@ -16,7 +16,7 @@
 | T6 | Add MedicineRepository.delete and the DeleteMedicineWithDoses use case | app | MykhailoYarushevskyi | S | T4, T5 | done | COMMIT |
 | T7 | Implement DriftDoseRepository and its mapper, with in-memory, ordering and restart tests | infra | MykhailoYarushevskyi | M | T4, T5 | done | COMMIT |
 | T8 | Wire the doses Riverpod providers: repository, history stream, save and delete use cases, form notifier | wiring | MykhailoYarushevskyi | S | T6, T7 | done | COMMIT |
-| T9 | Build SCR-03 Dose history, route it, and open it by tapping a Medicine on SCR-01 | ui | MykhailoYarushevskyi | M | T1, T2, T8 | todo | — |
+| T9 | Build SCR-03 Dose history, route it, and open it by tapping a Medicine on SCR-01 | ui | MykhailoYarushevskyi | M | T1, T2, T8 | done | COMMIT |
 | T10 | Build SCR-04 Dose form in log mode, its route, and the Log a Dose actions on SCR-01 and SCR-03 | ui | MykhailoYarushevskyi | M | T9 | todo | — |
 | T11 | Add the SCR-04 no-Medicine state and return from Add a Medicine with the new Medicine chosen | ui | MykhailoYarushevskyi | S | T10 | todo | — |
 | T12 | Add SCR-04 correct mode with Delete Dose and its SCR-05 confirmation | ui | MykhailoYarushevskyi | M | T10 | todo | — |

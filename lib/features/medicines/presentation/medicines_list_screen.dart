@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/db/backup_exclusion.dart';
-
+import '../../../core/routing/app_paths.dart';
 import '../domain/medicine.dart';
 import 'half_life_format.dart';
 import 'medicine_providers.dart';
@@ -50,7 +50,8 @@ class MedicinesListScreen extends ConsumerWidget {
       ),
       AsyncData(value: final list) => _MedicineList(
         medicines: list,
-        onTap: (m) => _openForm(context, MedicinesRoutes.edit(m.id)),
+        // dose-log ADR-0003: a Medicine opens its Dose history, by path.
+        onTap: (m) => context.push(AppPaths.doseHistory(m.id)),
       ),
       AsyncError() => const Center(
         child: Text("Couldn't load your Medicines."),

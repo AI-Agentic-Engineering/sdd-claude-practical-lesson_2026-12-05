@@ -215,7 +215,7 @@
         "test/features/medicines/medicines_flow_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t9-dose-history-screen.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

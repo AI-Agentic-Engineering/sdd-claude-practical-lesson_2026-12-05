@@ -26,10 +26,14 @@ String fieldText(WidgetTester tester, Finder field) =>
 
 void main() {
   late FakeMedicineRepository repository;
+  late GoRouter router;
+
+  /// What the edit form popped with: `true` after a save.
+  late Future<bool?> editResult;
 
   /// Pumps the real app (real routes) starting on the list.
   Future<void> pumpApp(WidgetTester tester, {String? initialLocation}) async {
-    final router = GoRouter(
+    router = GoRouter(
       initialLocation: initialLocation ?? MedicinesRoutes.list,
       routes: medicinesRoutes,
     );
@@ -55,8 +59,11 @@ void main() {
     expect(find.text('Add Medicine'), findsWidgets);
   }
 
+  /// Opens the edit form over the list by its path, as SCR-03's "Edit
+  /// Medicine" does (dose-log ADR-0003; that screen lives in `doses`).
   Future<void> openEdit(WidgetTester tester, String name) async {
-    await tester.tap(find.text(name));
+    final id = repository.all.firstWhere((m) => m.name.value == name).id;
+    editResult = router.push<bool>(MedicinesRoutes.edit(id));
     await tester.pumpAndSettle();
     expect(find.text('Edit Medicine'), findsOneWidget);
   }
@@ -266,7 +273,8 @@ void main() {
       expect(repository.writes.single.id, ibuprofen.id);
       expect(find.text('Ibuprofen'), findsOneWidget);
       expect(find.text('4 hours'), findsOneWidget);
-      expect(find.text('Medicine saved'), findsOneWidget);
+      // The caller (SCR-03) shows the saved confirmation for a `true` result.
+      expect(await editResult, isTrue);
     });
 
     testWidgets('AC-08: renaming "Paracetamol" to "IBUPROFEN" is refused and '
