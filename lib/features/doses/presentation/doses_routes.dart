@@ -16,4 +16,9 @@ final dosesRoutes = <RouteBase>[
     builder: (_, state) =>
         DoseFormScreen(medicineId: state.uri.queryParameters['medicine']),
   ),
+  GoRoute(
+    path: '/doses/:doseId/edit',
+    builder: (_, state) =>
+        DoseFormScreen(doseId: state.pathParameters['doseId']),
+  ),
 ];

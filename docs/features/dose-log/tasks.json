@@ -287,7 +287,7 @@
         "test/features/doses/presentation/dose_form_screen_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t12-correct-and-delete-dose.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

@@ -9,6 +9,7 @@ import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
 import '../domain/dose_amount.dart';
+import 'dose_form_screen.dart';
 import 'dose_providers.dart';
 
 /// A Dose amount as entered, without trailing zeros: "250 mg", "0.5 mg"
@@ -62,6 +63,24 @@ class DoseHistoryScreen extends ConsumerWidget {
       ..showSnackBar(const SnackBar(content: Text('Dose saved')));
   }
 
+  /// Opens a Dose in correct mode and confirms what happened to it.
+  static Future<void> _correctDose(BuildContext context, Dose dose) async {
+    final result = await context.push<DoseFormResult>(
+      AppPaths.correctDose(dose.id),
+    );
+    if (result == null || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(switch (result) {
+            DoseFormResult.saved => 'Dose saved',
+            DoseFormResult.deleted => 'Dose deleted',
+          }),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicines = ref.watch(medicinesProvider);
@@ -106,7 +125,10 @@ class DoseHistoryScreen extends ConsumerWidget {
           medicineName: name,
           onLog: () => _logDose(context),
         ),
-        AsyncData(value: final doses) => _DoseList(doses: doses),
+        AsyncData(value: final doses) => _DoseList(
+          doses: doses,
+          onTap: (dose) => _correctDose(context, dose),
+        ),
         AsyncError() => const Center(child: Text("Couldn't load the Doses.")),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -147,9 +169,10 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _DoseList extends StatelessWidget {
-  const _DoseList({required this.doses});
+  const _DoseList({required this.doses, required this.onTap});
 
   final List<Dose> doses;
+  final ValueChanged<Dose> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +186,7 @@ class _DoseList extends StatelessWidget {
           key: ValueKey(dose.id),
           title: Text(formatDoseAmount(dose.amount)),
           subtitle: Text(formatDoseTime(context, dose.takenAt)),
+          onTap: () => onTap(dose),
         );
       },
     );

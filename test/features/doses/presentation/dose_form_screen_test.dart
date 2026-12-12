@@ -16,6 +16,7 @@ import 'package:medicine_level_tracker/features/medicines/presentation/medicines
 
 import '../../medicines/fake_medicine_repository.dart';
 import '../../medicines/medicine_fixtures.dart';
+import '../dose_fixtures.dart';
 import '../fake_dose_repository.dart';
 
 final ibuprofen = medicine(id: fixtureIdFor(1), name: 'Ibuprofen');
@@ -373,6 +374,157 @@ void main() {
       expect(find.byType(DoseFormScreen), findsOneWidget);
       expect(find.text(noMedicineMessage), findsOneWidget);
       expect(medicines.writes, isEmpty);
+    });
+  });
+
+  group('correct mode', () {
+    final eightLocal = localMinuteToUtc(2026, 3, 1, 8, 0);
+    final fourteenLocal = localMinuteToUtc(2026, 3, 1, 14, 0);
+    late List<(String, String)> Function(WidgetTester) listed;
+
+    setUp(() {
+      // The 14:00 Dose is in the past once the clock reads 15:00.
+      clock.instant = localMinuteToUtc(2026, 3, 1, 15, 0);
+      doses = FakeDoseRepository([
+        dose(
+          id: doseIdFor(1),
+          medicineId: ibuprofen.id,
+          amountMg: 2500,
+          takenAt: eightLocal,
+        ),
+        dose(
+          id: doseIdFor(2),
+          medicineId: ibuprofen.id,
+          amountMg: 150,
+          takenAt: fourteenLocal,
+        ),
+      ]);
+      listed = (tester) => [
+        for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+          ((tile.title! as Text).data!, (tile.subtitle! as Text).data!),
+      ];
+    });
+
+    Finder inDialog(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text(text),
+    );
+
+    Future<void> openCorrect(WidgetTester tester, String amount) async {
+      await pumpApp(tester, AppPaths.doseHistory(ibuprofen.id));
+      await tester.tap(find.text(amount));
+      await tester.pumpAndSettle();
+      expect(find.byType(DoseFormScreen), findsOneWidget);
+    }
+
+    testWidgets('AC-09: tapping a Dose opens it filled with its amount and '
+        'time, the Medicine read-only', (tester) async {
+      await openCorrect(tester, '2500 mg');
+
+      expect(find.text('Correct Dose'), findsOneWidget);
+      expect(amountText(tester), '2500');
+      expect(find.text(shown(eightLocal)), findsOneWidget);
+      expect(chosenMedicine('Ibuprofen'), findsOneWidget);
+      expect(find.byType(DropdownButton<String>), findsNothing);
+    });
+
+    testWidgets('AC-09: 2500 mg at 08:00 corrected to 250 mg at 07:30 is '
+        'listed once, in its place by time', (tester) async {
+      await openCorrect(tester, '2500 mg');
+      await enterAmount(tester, '250');
+      await pickTime(tester, 7, 30);
+
+      await tapSave(tester);
+
+      expect(find.byType(DoseFormScreen), findsNothing);
+      expect(find.text('Dose saved'), findsOneWidget);
+      expect(listed(tester), [
+        ('150 mg', shown(fourteenLocal)),
+        ('250 mg', shown(localMinuteToUtc(2026, 3, 1, 7, 30))),
+      ]);
+      expect(doses.all, hasLength(2));
+      expect(doses.writes.single.id, doseIdFor(1));
+    });
+
+    for (final (what, amount, hour, message) in [
+      ('an invalid amount', '0', 8, amountMessage),
+      ('a future time', '250', 18, futureMessage),
+    ]) {
+      testWidgets('AC-10: $what is explained like when logging and the Dose '
+          'keeps 2500 mg at 08:00', (tester) async {
+        await openCorrect(tester, '2500 mg');
+        await enterAmount(tester, amount);
+        if (hour != 8) await pickTime(tester, hour, 0);
+
+        await tapSave(tester);
+
+        expect(find.byType(DoseFormScreen), findsOneWidget);
+        expect(find.text(message), findsOneWidget);
+        expect(amountText(tester), amount);
+        expect(doses.writes, isEmpty);
+        expect((await doses.findById(doseIdFor(1)))!.amount.mg, 2500);
+      });
+    }
+
+    testWidgets('AC-11: Delete Dose asks first; confirming removes only that '
+        'Dose', (tester) async {
+      await openCorrect(tester, '150 mg');
+
+      await tester.tap(find.byTooltip('Delete Dose'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(inDialog('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DoseFormScreen), findsNothing);
+      expect(find.text('Dose deleted'), findsOneWidget);
+      expect(listed(tester), [('2500 mg', shown(eightLocal))]);
+      expect(doses.deletes, [doseIdFor(2)]);
+    });
+
+    testWidgets('AC-11: cancelling Delete Dose stays on the form and keeps '
+        'the Dose', (tester) async {
+      await openCorrect(tester, '150 mg');
+
+      await tester.tap(find.byTooltip('Delete Dose'));
+      await tester.pumpAndSettle();
+      await tester.tap(inDialog('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(DoseFormScreen), findsOneWidget);
+      expect(doses.deletes, isEmpty);
+      expect(doses.all, hasLength(2));
+    });
+
+    testWidgets('AC-16: leaving a started correction keeps the Dose', (
+      tester,
+    ) async {
+      await openCorrect(tester, '2500 mg');
+      await enterAmount(tester, '250');
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(DoseFormScreen), findsNothing);
+      expect(doses.writes, isEmpty);
+      expect(listed(tester), [
+        ('150 mg', shown(fourteenLocal)),
+        ('2500 mg', shown(eightLocal)),
+      ]);
+    });
+
+    testWidgets('a Dose that no longer exists returns to the history', (
+      tester,
+    ) async {
+      await pumpApp(tester, AppPaths.doseHistory(ibuprofen.id));
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      router.push(AppPaths.correctDose(doseIdFor(99)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DoseFormScreen), findsNothing);
+      expect(find.text('Ibuprofen'), findsOneWidget);
     });
   });
 
