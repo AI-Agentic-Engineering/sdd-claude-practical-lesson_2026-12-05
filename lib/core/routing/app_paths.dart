@@ -20,7 +20,7 @@ abstract final class AppPaths {
   /// SCR-04 Dose form, log mode; [medicineId] is the Medicine chosen up front.
   static String logDose({String? medicineId}) => medicineId == null
       ? '/doses/new'
-      : '/doses/new?medicineId=${Uri.encodeQueryComponent(medicineId)}';
+      : '/doses/new?medicine=${Uri.encodeQueryComponent(medicineId)}';
 
   /// SCR-04 Dose form, correct mode.
   static String correctDose(String doseId) => '/doses/$doseId/edit';

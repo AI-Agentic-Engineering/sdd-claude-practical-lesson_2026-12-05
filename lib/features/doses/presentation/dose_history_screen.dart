@@ -44,6 +44,22 @@ class DoseHistoryScreen extends ConsumerWidget {
     }
   }
 
+  /// Opens the Dose form with this Medicine chosen. A save pops the saved
+  /// Dose's Medicine id: show its history with a saved confirmation.
+  Future<void> _logDose(BuildContext context) async {
+    final savedFor = await context.push<String>(
+      AppPaths.logDose(medicineId: medicineId),
+    );
+    if (savedFor == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    if (savedFor != medicineId) {
+      context.pushReplacement(AppPaths.doseHistory(savedFor));
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Dose saved')));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicines = ref.watch(medicinesProvider);
@@ -80,13 +96,13 @@ class DoseHistoryScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Log a Dose',
-        onPressed: null,
+        onPressed: () => _logDose(context),
         child: const Icon(Icons.add),
       ),
       body: switch (ref.watch(doseHistoryProvider(medicineId))) {
         AsyncData(value: final doses) when doses.isEmpty => _EmptyState(
           medicineName: name,
-          onLog: null,
+          onLog: () => _logDose(context),
         ),
         AsyncData(value: final doses) => _DoseList(doses: doses),
         AsyncError() => const Center(child: Text("Couldn't load the Doses.")),

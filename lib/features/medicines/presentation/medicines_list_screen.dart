@@ -23,11 +23,32 @@ class MedicinesListScreen extends ConsumerWidget {
     }
   }
 
+  /// Opens the Dose form by path (no `doses` import, dose-log ADR-0003). A
+  /// save pops the saved Dose's Medicine id: show that Medicine's Dose
+  /// history with a saved confirmation.
+  static Future<void> _logDose(BuildContext context) async {
+    final savedFor = await context.push<String>(AppPaths.logDose());
+    if (savedFor == null || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Dose saved')));
+    await context.push(AppPaths.doseHistory(savedFor));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicines = ref.watch(medicinesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Medicines')),
+      appBar: AppBar(
+        title: const Text('Medicines'),
+        actions: [
+          IconButton(
+            tooltip: 'Log a Dose',
+            icon: const Icon(Icons.medication),
+            onPressed: () => _logDose(context),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add Medicine',
         onPressed: () => _openForm(context, MedicinesRoutes.add),

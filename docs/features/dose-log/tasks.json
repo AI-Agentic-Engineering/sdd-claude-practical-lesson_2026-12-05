@@ -242,7 +242,7 @@
         "test/features/doses/presentation/dose_form_screen_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t10-dose-form-log-mode.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
