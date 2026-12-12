@@ -52,6 +52,10 @@ class DriftMedicineRepository implements MedicineRepository {
     }
   });
 
+  @override
+  Future<void> delete(String id) =>
+      (_db.delete(_db.medicines)..where((m) => m.id.equals(id))).go();
+
   /// Maps a UNIQUE violation of `medicines_name_key` to [DuplicateName];
   /// every other error is rethrown (it surfaces as `AsyncValue.error`).
   Future<DuplicateName?> _guardDuplicate(Future<void> Function() write) async {

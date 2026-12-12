@@ -18,4 +18,11 @@ abstract interface class MedicineRepository {
   /// Updates the Medicine with the same id in place (AC-09). Returns
   /// [DuplicateName] when the name key belongs to another Medicine.
   Future<DuplicateName?> update(Medicine medicine);
+
+  /// Deletes the Medicine with [id]; the database deletes its Doses in the
+  /// same statement (dose-log ADR-0001). An unknown id is a no-op.
+  ///
+  /// Called only by the doses feature's `DeleteMedicineWithDoses`, after the
+  /// Medicine taker confirmed the warning (dose-log ADR-0002, AC-12).
+  Future<void> delete(String id);
 }

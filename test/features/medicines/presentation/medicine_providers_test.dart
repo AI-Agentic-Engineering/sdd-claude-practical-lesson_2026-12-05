@@ -26,6 +26,8 @@ class _ThrowingRepository implements MedicineRepository {
   @override
   Future<DuplicateName?> update(Medicine medicine) =>
       Future.error(StateError('disk full'));
+  @override
+  Future<void> delete(String id) => Future.error(StateError('disk full'));
 }
 
 void main() {

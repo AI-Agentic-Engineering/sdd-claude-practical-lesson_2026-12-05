@@ -132,7 +132,7 @@
         "test/features/doses/domain/delete_medicine_with_doses_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t6-delete-medicine-with-doses.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

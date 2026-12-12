@@ -9,8 +9,8 @@ files_hint: ["lib/features/medicines/domain/medicine_repository.dart", "lib/feat
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-12; the source always wins. To the executing agent: work from
