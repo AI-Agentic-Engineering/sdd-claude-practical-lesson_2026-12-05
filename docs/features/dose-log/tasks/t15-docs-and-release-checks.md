@@ -9,8 +9,8 @@ files_hint: ["CLAUDE.md", "docs/features/medicines-register/ux-flows.md", "docs/
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-12; the source always wins. To the executing agent: work from

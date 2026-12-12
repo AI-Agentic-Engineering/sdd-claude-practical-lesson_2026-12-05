@@ -12,6 +12,8 @@ target_surfaces: [mobile-app]  # filled in §4 — subset of: backend-service | 
 > **Spec:** [spec.md](./spec.md) · **UX flows:** [ux-flows.md](./ux-flows.md) · **Glossary:** [CONTEXT](../../../CONTEXT.md) (project-wide; no feature-level CONTEXT.md)
 > **Foundation:** [architecture map](../../architecture-map.md) and project ADRs [P-0001](../../adr/0001-build-a-flutter-app-with-riverpod.md) (Flutter + Riverpod), [P-0002](../../adr/0002-organise-code-feature-first-with-layers.md) (feature-first, layered), [P-0003](../../adr/0003-persist-locally-in-sqlite-via-drift.md) (drift/SQLite, UUID v7, UTC). "P-NNNN" marks a project ADR in `docs/adr/`. A bare "ADR-NNNN" is one of this feature's ADRs in `./adr/`.
 > Interview depth: easy. Decisions taken by default are listed in the assumptions ledger at the end.
+>
+> **Superseded in part by dose-log (2026-12-12):** tap-to-edit on the list and the form's `true` pop result were replaced by dose-log [ADR-0003](../dose-log/adr/0003-open-a-medicines-dose-history-from-the-medicines-list.md) (the list opens a Dose history; the form pops the saved id); `MedicineRepository` gained `delete(id)`, used only by the doses feature ([dose-log ADR-0002](../dose-log/adr/0002-own-medicine-deletion-in-the-doses-feature.md)); the Half-life decimal parser and formatter moved to `lib/core/text/decimal_input.dart`. The text below is kept as written for step 2.
 
 ## 1. Introduction and goals
 

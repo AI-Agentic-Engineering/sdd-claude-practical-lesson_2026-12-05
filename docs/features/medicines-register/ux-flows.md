@@ -14,6 +14,8 @@ updated_at: "2026-12-05"
 >
 > **Source:** [spec.md](./spec.md) §4 (US-01…US-05), §5 (AC-01…AC-12). **Glossary:** [CONTEXT](../../../CONTEXT.md).
 > Interview depth: easy (decisions made by default are listed in the assumptions ledger at the end).
+>
+> **Superseded in part by dose-log (2026-12-12):** tapping a Medicine on SCR-01 now opens its Dose history, and SCR-02 is reached in edit mode from there; a saved SCR-02 pops the Medicine's id instead of `true` — see dose-log [ADR-0003](../dose-log/adr/0003-open-a-medicines-dose-history-from-the-medicines-list.md) and [`dose-log/ux-flows.md`](../dose-log/ux-flows.md). The flows below are kept as written for step 2.
 
 ## Platform decisions
 
