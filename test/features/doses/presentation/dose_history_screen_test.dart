@@ -210,4 +210,85 @@ void main() {
 
     expect(find.text("Couldn't load the Doses."), findsOneWidget);
   });
+
+  group('AC-12: Delete Medicine', () {
+    Finder inDialog(String text) => find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.text(text),
+    );
+
+    Future<void> openWarning(WidgetTester tester) async {
+      await pumpHistory(tester, ibuprofen.id);
+      await tester.tap(find.byTooltip('Delete Medicine'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+    }
+
+    void seedIbuprofenDoses(int count) {
+      doses = FakeDoseRepository([
+        for (var i = 1; i <= count; i++)
+          dose(
+            id: doseIdFor(i),
+            medicineId: ibuprofen.id,
+            takenAt: DateTime.utc(2026, 3, 1, 7 + i),
+          ),
+        dose(id: doseIdFor(9), medicineId: paracetamol.id),
+      ]);
+    }
+
+    testWidgets('the warning names how many Doses will also be deleted', (
+      tester,
+    ) async {
+      seedIbuprofenDoses(3);
+      await openWarning(tester);
+
+      expect(inDialog('Delete Ibuprofen?'), findsOneWidget);
+      expect(inDialog('Its 3 Doses will also be deleted.'), findsOneWidget);
+    });
+
+    testWidgets('one Dose is named in the singular', (tester) async {
+      seedIbuprofenDoses(1);
+      await openWarning(tester);
+
+      expect(inDialog('Its 1 Dose will also be deleted.'), findsOneWidget);
+    });
+
+    testWidgets('with no Doses it still asks to confirm', (tester) async {
+      await openWarning(tester);
+
+      expect(inDialog('Delete Ibuprofen?'), findsOneWidget);
+      expect(inDialog('It has no Doses.'), findsOneWidget);
+      expect(medicines.deletes, isEmpty);
+    });
+
+    testWidgets('cancel changes nothing and stays on the history', (
+      tester,
+    ) async {
+      seedIbuprofenDoses(3);
+      await openWarning(tester);
+
+      await tester.tap(inDialog('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(DoseHistoryScreen), findsOneWidget);
+      expect(find.byType(ListTile), findsNWidgets(3));
+      expect(medicines.deletes, isEmpty);
+      expect(medicines.all, [ibuprofen, paracetamol]);
+    });
+
+    testWidgets('AC-13: confirm deletes the Medicine and lands on the list, '
+        'Paracetamol\'s Doses unchanged', (tester) async {
+      seedIbuprofenDoses(3);
+      await openWarning(tester);
+
+      await tester.tap(inDialog('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(medicines.deletes, [ibuprofen.id]);
+      expect(medicines.all, [paracetamol]);
+      expect(find.text('stand-in list'), findsOneWidget);
+      expect(await doses.countForMedicine(paracetamol.id), 1);
+    });
+  });
 }

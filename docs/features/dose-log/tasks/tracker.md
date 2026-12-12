@@ -20,7 +20,7 @@
 | T10 | Build SCR-04 Dose form in log mode, its route, and the Log a Dose actions on SCR-01 and SCR-03 | ui | MykhailoYarushevskyi | M | T9 | done | COMMIT |
 | T11 | Add the SCR-04 no-Medicine state and return from Add a Medicine with the new Medicine chosen | ui | MykhailoYarushevskyi | S | T10 | done | COMMIT |
 | T12 | Add SCR-04 correct mode with Delete Dose and its SCR-05 confirmation | ui | MykhailoYarushevskyi | M | T10 | done | COMMIT |
-| T13 | Add Delete Medicine with its SCR-06 warning to the Dose history | ui | MykhailoYarushevskyi | S | T9 | todo | — |
+| T13 | Add Delete Medicine with its SCR-06 warning to the Dose history | ui | MykhailoYarushevskyi | S | T9 | done | COMMIT |
 | T14 | Add end-to-end widget tests through the real app for the dose flows, and the no-network-package guard | tests | MykhailoYarushevskyi | M | T11, T12, T13 | todo | — |
 | T15 | Record the dose-log changes in CLAUDE.md and the step-2 docs, and write the dose-log release checks | docs | MykhailoYarushevskyi | S | T14 | todo | — |
 

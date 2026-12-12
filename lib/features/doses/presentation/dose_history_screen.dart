@@ -81,6 +81,43 @@ class DoseHistoryScreen extends ConsumerWidget {
       );
   }
 
+  /// SCR-06: warns how many Doses go with the Medicine, and deletes both
+  /// only after a confirmation, also with no Doses (AC-12, dose-log
+  /// ADR-0002). A confirmed delete returns to the Medicines list.
+  Future<void> _deleteMedicine(
+    BuildContext context,
+    WidgetRef ref,
+    String name,
+  ) async {
+    final deleteMedicine = ref.read(deleteMedicineWithDosesProvider);
+    final count = await deleteMedicine.countDoses(medicineId);
+    if (!context.mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Delete $name?'),
+        content: Text(switch (count) {
+          0 => 'It has no Doses.',
+          1 => 'Its 1 Dose will also be deleted.',
+          _ => 'Its $count Doses will also be deleted.',
+        }),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await deleteMedicine(medicineId);
+    if (context.mounted) context.go(AppPaths.list);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicines = ref.watch(medicinesProvider);
@@ -111,7 +148,9 @@ class DoseHistoryScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Delete Medicine',
             icon: const Icon(Icons.delete_outline),
-            onPressed: null,
+            onPressed: medicine == null
+                ? null
+                : () => _deleteMedicine(context, ref, name),
           ),
         ],
       ),
