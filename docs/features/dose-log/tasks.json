@@ -184,7 +184,7 @@
         "test/features/doses/presentation/dose_providers_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t8-dose-providers.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
