@@ -11,7 +11,7 @@
 | T1 | Move the decimal parser and the trailing-zero formatter to lib/core/text/ and reuse them in HalfLife | domain | MykhailoYarushevskyi | S | — | done | COMMIT |
 | T2 | Add the local-minute helper: local date and time to a UTC minute and back, with the AC-02 clock-change rules | domain | MykhailoYarushevskyi | M | — | done | COMMIT |
 | T3 | Add the Dose entity, the DoseAmount value object and the sealed DoseFailure | domain | MykhailoYarushevskyi | S | T1 | done | COMMIT |
-| T4 | Create the doses table (schemaVersion 2 → 3) with the cascade foreign key and the history index | migration | MykhailoYarushevskyi | M | — | todo | — |
+| T4 | Create the doses table (schemaVersion 2 → 3) with the cascade foreign key and the history index | migration | MykhailoYarushevskyi | M | — | done | COMMIT |
 | T5 | Add the DoseRepository interface and the SaveDose use case (log, correct in place, failures collected) | app | MykhailoYarushevskyi | M | T3 | todo | — |
 | T6 | Add MedicineRepository.delete and the DeleteMedicineWithDoses use case | app | MykhailoYarushevskyi | S | T4, T5 | todo | — |
 | T7 | Implement DriftDoseRepository and its mapper, with in-memory, ordering and restart tests | infra | MykhailoYarushevskyi | M | T4, T5 | todo | — |

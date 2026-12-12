@@ -82,7 +82,7 @@
         "docs/features/dose-log/migrations/01_create_doses.down.sql"
       ],
       "file": "docs/features/dose-log/tasks/t4-doses-table-migration.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

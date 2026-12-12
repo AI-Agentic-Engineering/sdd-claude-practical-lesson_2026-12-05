@@ -62,31 +62,36 @@ void main() {
 
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('a version-1 database file upgrades to schemaVersion 2 with the '
-      'medicines table and its unique name-key index', () async {
-    // The skeleton's v1 file: no tables, user_version 1.
-    sqlite3.open(file.path)
-      ..execute('PRAGMA user_version = 1')
-      ..close();
+  test(
+    'a version-1 database file upgrades to the current schemaVersion with the '
+    'medicines table and its unique name-key index',
+    () async {
+      // The skeleton's v1 file: no tables, user_version 1.
+      sqlite3.open(file.path)
+        ..execute('PRAGMA user_version = 1')
+        ..close();
 
-    final db = AppDatabase(NativeDatabase(file));
-    final version = await db
-        .customSelect('PRAGMA user_version')
-        .map((row) => row.read<int>('user_version'))
-        .getSingle();
-    final objects = await db
-        .customSelect(
-          "SELECT type, name FROM sqlite_master WHERE tbl_name = 'medicines' "
-          'ORDER BY type, name',
-        )
-        .map((row) => '${row.read<String>('type')}:${row.read<String>('name')}')
-        .get();
-    await db.close();
+      final db = AppDatabase(NativeDatabase(file));
+      final version = await db
+          .customSelect('PRAGMA user_version')
+          .map((row) => row.read<int>('user_version'))
+          .getSingle();
+      final objects = await db
+          .customSelect(
+            "SELECT type, name FROM sqlite_master WHERE tbl_name = 'medicines' "
+            'ORDER BY type, name',
+          )
+          .map(
+            (row) => '${row.read<String>('type')}:${row.read<String>('name')}',
+          )
+          .get();
+      await db.close();
 
-    expect(version, 2);
-    expect(objects, contains('table:medicines'));
-    expect(objects, contains('index:medicines_name_key'));
-  });
+      expect(version, 3);
+      expect(objects, contains('table:medicines'));
+      expect(objects, contains('index:medicines_name_key'));
+    },
+  );
 
   test('the drift schema matches the staged 01_create_medicines.up.sql '
       '(columns, keys and indexes)', () async {
