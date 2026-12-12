@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Move the decimal parser and the trailing-zero formatter to lib/core/text/ and reuse them in HalfLife | domain | MykhailoYarushevskyi | S | — | todo | — |
+| T1 | Move the decimal parser and the trailing-zero formatter to lib/core/text/ and reuse them in HalfLife | domain | MykhailoYarushevskyi | S | — | done | COMMIT |
 | T2 | Add the local-minute helper: local date and time to a UTC minute and back, with the AC-02 clock-change rules | domain | MykhailoYarushevskyi | M | — | todo | — |
 | T3 | Add the Dose entity, the DoseAmount value object and the sealed DoseFailure | domain | MykhailoYarushevskyi | S | T1 | todo | — |
 | T4 | Create the doses table (schemaVersion 2 → 3) with the cascade foreign key and the history index | migration | MykhailoYarushevskyi | M | — | todo | — |

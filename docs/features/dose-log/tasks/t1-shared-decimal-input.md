@@ -9,8 +9,8 @@ files_hint: ["lib/core/text/decimal_input.dart", "lib/features/medicines/domain/
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-12; the source always wins. To the executing agent: work from

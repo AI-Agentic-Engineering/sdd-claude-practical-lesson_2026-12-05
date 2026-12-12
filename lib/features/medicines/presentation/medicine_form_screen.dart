@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/text/decimal_input.dart';
 import '../domain/half_life.dart';
 import '../domain/medicine.dart';
 import '../domain/medicine_failure.dart';
 import '../domain/save_medicine.dart';
-import 'half_life_format.dart';
 import 'medicine_providers.dart';
 import 'medicines_routes.dart';
 
@@ -47,7 +47,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
 
   void _prefill(Medicine medicine) {
     _name.text = medicine.name.value;
-    _amount.text = formatAmount(medicine.halfLife.amount);
+    _amount.text = formatDecimal(medicine.halfLife.amount);
     _unit = medicine.halfLife.unit;
     _prefilled = true;
   }

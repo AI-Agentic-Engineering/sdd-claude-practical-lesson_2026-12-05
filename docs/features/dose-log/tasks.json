@@ -20,7 +20,7 @@
         "test/features/medicines/presentation/half_life_format_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t1-shared-decimal-input.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",
