@@ -27,7 +27,8 @@ GoRouter _router() => GoRouter(
               children: [
                 const Text('stand-in add form'),
                 TextButton(
-                  onPressed: () => context.pop(true),
+                  // A saved add pops the new Medicine's id (dose-log AC-05).
+                  onPressed: () => context.pop(fixtureIdFor(42)),
                   child: const Text('pop saved'),
                 ),
                 TextButton(

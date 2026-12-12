@@ -13,7 +13,8 @@ import 'medicines_routes.dart';
 /// SCR-02 Medicine form: add mode, or edit mode for [medicineId]
 /// (ux-flows Flows US-01 and US-03).
 ///
-/// A save pops `true`; cancel or back pops without a result and discards
+/// A save pops the saved Medicine's id (dose-log ADR-0003: the Dose form
+/// chooses a Medicine added from it); cancel or back pops without a result and discards
 /// what was typed, without asking (AC-10). A rejected save stays on the form
 /// with every explanation and the input kept.
 class MedicineFormScreen extends ConsumerStatefulWidget {
@@ -63,8 +64,8 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
         );
     if (!mounted) return;
     switch (result) {
-      case Saved():
-        context.pop(true);
+      case Saved(:final medicine):
+        context.pop(medicine.id);
       case Rejected(:final failures):
         setState(() {
           _failures = failures;

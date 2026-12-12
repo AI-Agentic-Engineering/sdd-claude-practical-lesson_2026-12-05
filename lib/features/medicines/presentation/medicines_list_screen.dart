@@ -13,10 +13,10 @@ import 'medicines_routes.dart';
 class MedicinesListScreen extends ConsumerWidget {
   const MedicinesListScreen({super.key});
 
-  /// Opens the form at [location]; a `true` result means it saved.
+  /// Opens the form at [location]; a result (the saved id) means it saved.
   static Future<void> _openForm(BuildContext context, String location) async {
-    final saved = await context.push<bool>(location);
-    if (saved == true && context.mounted) {
+    final savedId = await context.push<String>(location);
+    if (savedId != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Medicine saved')));

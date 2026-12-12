@@ -10,6 +10,7 @@ import 'package:medicine_level_tracker/features/doses/presentation/dose_form_scr
 import 'package:medicine_level_tracker/features/doses/presentation/dose_providers.dart';
 import 'package:medicine_level_tracker/features/doses/presentation/doses_routes.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/medicine.dart';
+import 'package:medicine_level_tracker/features/medicines/presentation/medicine_form_screen.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicine_providers.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicines_routes.dart';
 
@@ -32,6 +33,7 @@ class _MovableClock implements Clock {
 
 const amountMessage = 'The amount must be a positive number of mg.';
 const medicineMessage = 'Choose a Medicine.';
+const noMedicineMessage = 'Register a Medicine first to log a Dose.';
 const futureMessage =
     'A Dose can only be logged for a time that has already passed.';
 
@@ -316,6 +318,61 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Medicines'), findsOneWidget);
+    });
+  });
+
+  group('AC-05: with no Medicine registered', () {
+    setUp(() => medicines = FakeMedicineRepository());
+
+    testWidgets('the form is not shown: a message offers Add a Medicine', (
+      tester,
+    ) async {
+      await openFromList(tester);
+
+      expect(find.text(noMedicineMessage), findsOneWidget);
+      expect(find.text('Add a Medicine'), findsOneWidget);
+      expect(find.byKey(DoseFormScreen.amountFieldKey), findsNothing);
+      expect(find.byKey(DoseFormScreen.medicineFieldKey), findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Save'), findsNothing);
+    });
+
+    testWidgets('after adding a Medicine the form shows with it chosen, and '
+        'a Dose can be logged for it', (tester) async {
+      await openFromList(tester);
+      await tester.tap(find.text('Add a Medicine'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(MedicineFormScreen.nameFieldKey),
+        'Ibuprofen',
+      );
+      await tester.enterText(
+        find.byKey(MedicineFormScreen.amountFieldKey),
+        '2',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DoseFormScreen), findsOneWidget);
+      expect(find.text(noMedicineMessage), findsNothing);
+      expect(chosenMedicine('Ibuprofen'), findsOneWidget);
+
+      await enterAmount(tester, '250');
+      await tapSave(tester);
+      expect(doses.writes.single.medicineId, medicines.all.single.id);
+      expect(find.text('Dose saved'), findsOneWidget);
+    });
+
+    testWidgets('leaving the add form returns to the message', (tester) async {
+      await openFromList(tester);
+      await tester.tap(find.text('Add a Medicine'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DoseFormScreen), findsOneWidget);
+      expect(find.text(noMedicineMessage), findsOneWidget);
+      expect(medicines.writes, isEmpty);
     });
   });
 

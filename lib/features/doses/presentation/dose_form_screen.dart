@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/routing/app_paths.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/local_minute.dart';
 import '../../medicines/domain/medicine.dart';
@@ -62,6 +63,16 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
     } else if (medicines.length == 1) {
       _medicineId = medicines.single.id;
     }
+  }
+
+  /// AC-05: adds a Medicine and, when it was saved, chooses it.
+  Future<void> _addMedicine() async {
+    final addedId = await context.push<String>(AppPaths.addMedicine);
+    if (addedId == null || !mounted) return;
+    setState(() {
+      _medicineId = addedId;
+      _medicineResolved = true;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -141,9 +152,17 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
     final medicines = ref.watch(medicinesProvider);
     if (medicines case AsyncData(value: final list)) _resolveMedicine(list);
     final saving = ref.watch(doseFormProvider).isLoading;
+    const title = Text('Log a Dose');
+
+    if (medicines case AsyncData(value: final list) when list.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: title),
+        body: _NoMedicine(onAdd: _addMedicine),
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Log a Dose')),
+      appBar: AppBar(title: title),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -231,6 +250,38 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// AC-05: with no Medicine registered the form is not shown.
+class _NoMedicine extends StatelessWidget {
+  const _NoMedicine({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Register a Medicine first to log a Dose.',
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add),
+              label: const Text('Add a Medicine'),
+            ),
+          ],
+        ),
       ),
     );
   }

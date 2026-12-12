@@ -28,8 +28,8 @@ void main() {
   late FakeMedicineRepository repository;
   late GoRouter router;
 
-  /// What the edit form popped with: `true` after a save.
-  late Future<bool?> editResult;
+  /// What the edit form popped with: the saved Medicine's id after a save.
+  late Future<String?> editResult;
 
   /// Pumps the real app (real routes) starting on the list.
   Future<void> pumpApp(WidgetTester tester, {String? initialLocation}) async {
@@ -63,7 +63,7 @@ void main() {
   /// Medicine" does (dose-log ADR-0003; that screen lives in `doses`).
   Future<void> openEdit(WidgetTester tester, String name) async {
     final id = repository.all.firstWhere((m) => m.name.value == name).id;
-    editResult = router.push<bool>(MedicinesRoutes.edit(id));
+    editResult = router.push<String>(MedicinesRoutes.edit(id));
     await tester.pumpAndSettle();
     expect(find.text('Edit Medicine'), findsOneWidget);
   }
@@ -112,6 +112,19 @@ void main() {
       expect(find.text('Medicine saved'), findsOneWidget);
       expect(find.text('Ibuprofen'), findsOneWidget);
       expect(find.text('2 hours'), findsOneWidget);
+    });
+
+    testWidgets('dose-log ADR-0003: a saved add pops the new Medicine\'s id', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      final added = router.push<String>(MedicinesRoutes.add);
+      await tester.pumpAndSettle();
+
+      await fill(tester, name: 'Ibuprofen', amount: '2');
+      await tapSave(tester);
+
+      expect(await added, repository.writes.single.id);
     });
 
     testWidgets('a Half-life in days with a comma is saved as entered', (
@@ -273,8 +286,8 @@ void main() {
       expect(repository.writes.single.id, ibuprofen.id);
       expect(find.text('Ibuprofen'), findsOneWidget);
       expect(find.text('4 hours'), findsOneWidget);
-      // The caller (SCR-03) shows the saved confirmation for a `true` result.
-      expect(await editResult, isTrue);
+      // The caller (SCR-03) shows the saved confirmation for a saved id.
+      expect(await editResult, ibuprofen.id);
     });
 
     testWidgets('AC-08: renaming "Paracetamol" to "IBUPROFEN" is refused and '

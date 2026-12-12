@@ -34,10 +34,12 @@ class DoseHistoryScreen extends ConsumerWidget {
 
   final String medicineId;
 
-  /// Opens the Medicine form; a `true` result means it saved.
+  /// Opens the Medicine form; a result (the saved id) means it saved.
   Future<void> _editMedicine(BuildContext context) async {
-    final saved = await context.push<bool>(AppPaths.editMedicine(medicineId));
-    if (saved == true && context.mounted) {
+    final savedId = await context.push<String>(
+      AppPaths.editMedicine(medicineId),
+    );
+    if (savedId != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Medicine saved')));

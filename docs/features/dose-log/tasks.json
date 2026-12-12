@@ -264,7 +264,7 @@
         "test/features/medicines/presentation/medicines_list_screen_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t11-no-medicine-state.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

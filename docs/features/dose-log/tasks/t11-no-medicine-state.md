@@ -9,8 +9,8 @@ files_hint: ["lib/features/doses/presentation/dose_form_screen.dart", "lib/featu
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-12; the source always wins. To the executing agent: work from
