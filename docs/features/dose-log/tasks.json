@@ -506,6 +506,64 @@
       ],
       "file": "docs/features/dose-log/tasks/t23-ac08-half-life.md",
       "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Delete Medicine: test the failed Doses count (no warning, a message, nothing deleted)",
+      "layer": "ui",
+      "deps": [
+        "T23"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/fake_dose_repository.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t24-delete-medicine-count-failure.md",
+      "status": "todo"
+    },
+    {
+      "id": "T25",
+      "title": "Delete Medicine: disable the button while a count or delete is running",
+      "layer": "ui",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_providers.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t25-delete-medicine-in-flight.md",
+      "status": "todo"
+    },
+    {
+      "id": "T26",
+      "title": "SCR-04: limit the Medicines load-error state to log mode so a Dose can still be corrected or deleted",
+      "layer": "ui",
+      "deps": [
+        "T25"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t26-correct-mode-medicines-error.md",
+      "status": "todo"
     }
   ]
 }
