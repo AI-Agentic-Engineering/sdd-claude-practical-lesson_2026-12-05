@@ -30,7 +30,7 @@
 | T20 | Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure | ui | MykhailoYarushevskyi | S | T19 | done | COMMIT |
 | T21 | End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top | tests | MykhailoYarushevskyi | S | T20 | done | COMMIT |
 | T22 | Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5 | tests | MykhailoYarushevskyi | S | T21 | done | COMMIT |
-| T23 | End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history | tests | MykhailoYarushevskyi | S | T22 | todo | — |
+| T23 | End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history | tests | MykhailoYarushevskyi | S | T22 | done | COMMIT |
 
 T16–T23 are follow-up tasks for the review-2026-12-13 *Fix now* findings (R8, R9, R5, R6, R7, R1, R2, R3).
 

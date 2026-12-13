@@ -505,7 +505,7 @@
         "test/features/doses/doses_flow_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t23-ac08-half-life.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

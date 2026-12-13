@@ -154,7 +154,8 @@ void main() {
   });
 
   testWidgets('Flows US-01..US-03 / AC-01, AC-07..AC-11: log from the empty '
-      'history, correct, delete a Dose, rename the Medicine', (tester) async {
+      'history, correct, delete a Dose, rename the Medicine, change its '
+      'Half-life', (tester) async {
     await tester.runAsync(
       () => seedMedicines(db, [medicine(id: fixtureIdFor(1))]),
     );
@@ -204,6 +205,29 @@ void main() {
     );
     await tapSave(tester);
     expect(find.text('Ibuprofen Forte'), findsOneWidget);
+    expect(history(tester), [('250 mg', shown(sevenThirty))]);
+
+    // AC-08: changing the Half-life (2 hours → 1.5 days) keeps them too.
+    await tap(tester, find.byTooltip('Edit Medicine'));
+    await tester.enterText(
+      find.byKey(MedicineFormScreen.amountFieldKey),
+      '1.5',
+    );
+    await tap(tester, find.text('Days'));
+    await tapSave(tester);
+    expect(find.text('Medicine saved'), findsOneWidget);
+    final medicineRows = (await tester.runAsync(
+      () => db
+          .customSelect(
+            'SELECT half_life_amount, half_life_unit FROM medicines',
+          )
+          .get(),
+    ))!;
+    expect(medicineRows.single.data, {
+      'half_life_amount': 1.5,
+      'half_life_unit': 'days',
+    });
+    expect(find.byType(DoseHistoryScreen), findsOneWidget);
     expect(history(tester), [('250 mg', shown(sevenThirty))]);
 
     final rows = await doseRows(tester);
