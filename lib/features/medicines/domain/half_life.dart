@@ -1,3 +1,4 @@
+import '../../../core/text/decimal_input.dart';
 import 'medicine_failure.dart';
 
 /// The unit a Half-life was entered in. Stored by name ('hours' / 'days'),
@@ -22,8 +23,8 @@ final class HalfLife {
   /// Parses typed text: trimmed, `,` or `.` as the decimal separator, and
   /// a finite number above 0. Never throws for user input.
   static Validated<HalfLife> parse(String amountText, HalfLifeUnit unit) {
-    final amount = double.tryParse(amountText.trim().replaceAll(',', '.'));
-    if (amount == null || !amount.isFinite || amount <= 0) {
+    final amount = parseDecimal(amountText);
+    if (amount == null || amount <= 0) {
       return const Invalid(InvalidHalfLife());
     }
     return Valid(HalfLife(amount, unit));

@@ -45,6 +45,9 @@ class FakeMedicineRepository implements MedicineRepository {
     rows[medicine.id] = medicine;
     return null;
   }
+
+  @override
+  Future<void> delete(String id) async => rows.remove(id);
 }
 
 const ibuprofenId = '01938f6e-0000-7000-8000-000000000001';

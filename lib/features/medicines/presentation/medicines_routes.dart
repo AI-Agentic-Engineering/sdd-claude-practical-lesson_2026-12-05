@@ -1,13 +1,14 @@
 import 'package:go_router/go_router.dart';
 
+import '../../../core/routing/app_paths.dart';
 import 'medicine_form_screen.dart';
 import 'medicines_list_screen.dart';
 
-/// Paths of the Medicines screens (ADR-0004).
+/// Paths of the Medicines screens (ADR-0004), kept in [AppPaths].
 abstract final class MedicinesRoutes {
-  static const list = '/';
-  static const add = '/medicines/new';
-  static String edit(String id) => '/medicines/$id/edit';
+  static const list = AppPaths.list;
+  static const add = AppPaths.addMedicine;
+  static String edit(String id) => AppPaths.editMedicine(id);
 }
 
 /// The Medicines feature's routes; `lib/app.dart` assembles them. The form

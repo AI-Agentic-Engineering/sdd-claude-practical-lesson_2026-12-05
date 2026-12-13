@@ -65,6 +65,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// dose-log ADR-0003: a Medicine is edited from its Dose history.
+  Future<void> openEdit(WidgetTester tester, String name) async {
+    await tester.tap(find.text(name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit Medicine'));
+    await tester.pumpAndSettle();
+  }
+
+  /// From the Dose history back to the Medicines list.
+  Future<void> backToList(WidgetTester tester) async {
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+  }
+
   Future<void> addIbuprofen(WidgetTester tester) async {
     await tester.tap(find.text('Add your first Medicine'));
     await tester.pumpAndSettle();
@@ -95,9 +109,12 @@ void main() {
     await pumpApp(tester);
     await addIbuprofen(tester);
 
-    await tester.tap(find.text('Ibuprofen'));
-    await tester.pumpAndSettle();
+    await openEdit(tester, 'Ibuprofen');
     await fillAndSave(tester, amount: '4');
+    // Back on the Dose history, with the saved confirmation.
+    expect(find.byType(MedicineFormScreen), findsNothing);
+    expect(find.text('Medicine saved'), findsOneWidget);
+    await backToList(tester);
 
     expect(find.text('Ibuprofen'), findsOneWidget);
     expect(find.text('4 hours'), findsOneWidget);
@@ -112,9 +129,11 @@ void main() {
     await addIbuprofen(tester);
     final id = (await rows(tester)).single['id'];
 
-    await tester.tap(find.text('Ibuprofen'));
-    await tester.pumpAndSettle();
+    await openEdit(tester, 'Ibuprofen');
     await fillAndSave(tester, name: 'Ibuprofen Forte', amount: '4');
+    // The Dose history shows the new name, then so does the list.
+    expect(find.text('Ibuprofen Forte'), findsOneWidget);
+    await backToList(tester);
 
     expect(find.text('Ibuprofen Forte'), findsOneWidget);
     expect(find.text('Ibuprofen'), findsNothing);
@@ -125,8 +144,7 @@ void main() {
     expect(stored.single['half_life_amount'], 4.0);
 
     // Reopening the edit form shows the new values.
-    await tester.tap(find.text('Ibuprofen Forte'));
-    await tester.pumpAndSettle();
+    await openEdit(tester, 'Ibuprofen Forte');
     expect(
       tester
           .widget<TextField>(find.byKey(MedicineFormScreen.nameFieldKey))
@@ -166,11 +184,11 @@ void main() {
     await tester.pumpAndSettle();
 
     // An edit of 2 to 4 hours, left with cancel.
-    await tester.tap(find.text('Ibuprofen'));
-    await tester.pumpAndSettle();
+    await openEdit(tester, 'Ibuprofen');
     await tester.enterText(find.byKey(MedicineFormScreen.amountFieldKey), '4');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
+    await backToList(tester);
 
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('Medicine saved'), findsNothing);

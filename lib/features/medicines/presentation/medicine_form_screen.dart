@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/text/decimal_input.dart';
 import '../domain/half_life.dart';
 import '../domain/medicine.dart';
 import '../domain/medicine_failure.dart';
 import '../domain/save_medicine.dart';
-import 'half_life_format.dart';
 import 'medicine_providers.dart';
 import 'medicines_routes.dart';
 
 /// SCR-02 Medicine form: add mode, or edit mode for [medicineId]
 /// (ux-flows Flows US-01 and US-03).
 ///
-/// A save pops `true`; cancel or back pops without a result and discards
+/// A save pops the saved Medicine's id (dose-log ADR-0003: the Dose form
+/// chooses a Medicine added from it); cancel or back pops without a result and discards
 /// what was typed, without asking (AC-10). A rejected save stays on the form
 /// with every explanation and the input kept.
 class MedicineFormScreen extends ConsumerStatefulWidget {
@@ -47,7 +48,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
 
   void _prefill(Medicine medicine) {
     _name.text = medicine.name.value;
-    _amount.text = formatAmount(medicine.halfLife.amount);
+    _amount.text = formatDecimal(medicine.halfLife.amount);
     _unit = medicine.halfLife.unit;
     _prefilled = true;
   }
@@ -63,8 +64,8 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
         );
     if (!mounted) return;
     switch (result) {
-      case Saved():
-        context.pop(true);
+      case Saved(:final medicine):
+        context.pop(medicine.id);
       case Rejected(:final failures):
         setState(() {
           _failures = failures;

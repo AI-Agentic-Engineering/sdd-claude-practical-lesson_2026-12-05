@@ -19,6 +19,9 @@ class FakeMedicineRepository implements MedicineRepository {
   /// Every insert and update, in order.
   final writes = <Medicine>[];
 
+  /// Every deleted id, in order.
+  final deletes = <String>[];
+
   /// When set, every write throws it (an unexpected storage failure).
   Object? failWith;
 
@@ -53,6 +56,14 @@ class FakeMedicineRepository implements MedicineRepository {
 
   @override
   Future<DuplicateName?> update(Medicine medicine) async => _write(medicine);
+
+  @override
+  Future<void> delete(String id) async {
+    if (failWith != null) throw failWith!;
+    deletes.add(id);
+    _rows.remove(id);
+    _changes.add(null);
+  }
 
   DuplicateName? _write(Medicine medicine) {
     if (failWith != null) throw failWith!;

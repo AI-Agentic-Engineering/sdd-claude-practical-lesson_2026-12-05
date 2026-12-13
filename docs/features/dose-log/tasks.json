@@ -1,0 +1,605 @@
+{
+  "slug": "dose-log",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Move the decimal parser and the trailing-zero formatter to lib/core/text/ and reuse them in HalfLife",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-03",
+        "AC-06"
+      ],
+      "dod": "`test/core/text/decimal_input_test.dart` passes; every step-2 Half-life test passes unchanged in what it asserts",
+      "files_hint": [
+        "lib/core/text/decimal_input.dart",
+        "lib/features/medicines/domain/half_life.dart",
+        "lib/features/medicines/presentation/half_life_format.dart",
+        "test/core/text/decimal_input_test.dart",
+        "test/features/medicines/domain/half_life_test.dart",
+        "test/features/medicines/presentation/half_life_format_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t1-shared-decimal-input.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Add the local-minute helper: local date and time to a UTC minute and back, with the AC-02 clock-change rules",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-06b"
+      ],
+      "dod": "`flutter test test/core/time/` passes on any host; `TZ=Europe/Kyiv flutter test test/core/time/` passes with the DST cases executed",
+      "files_hint": [
+        "lib/core/time/local_minute.dart",
+        "test/core/time/local_minute_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t2-local-minute-helper.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Add the Dose entity, the DoseAmount value object and the sealed DoseFailure",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04"
+      ],
+      "dod": "`flutter test test/features/doses/domain/` passes; `lib/features/doses/domain/` imports neither Flutter nor drift",
+      "files_hint": [
+        "lib/features/doses/domain/dose.dart",
+        "lib/features/doses/domain/dose_amount.dart",
+        "lib/features/doses/domain/dose_failure.dart",
+        "test/features/doses/domain/dose_amount_test.dart",
+        "test/features/doses/domain/dose_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t3-dose-entity-and-amount.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Create the doses table (schemaVersion 2 → 3) with the cascade foreign key and the history index",
+      "layer": "migration",
+      "deps": [],
+      "acs": [
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "`test/core/db/doses_migration_test.dart` and the existing `medicines_migration_test.dart` pass; the staged migration's DDL is what drift generates (schema test), and `drift_schemas/drift_schema_v3.json` is committed; `dart run build_runner build --delete-conflicting-outputs` leaves no diff",
+      "files_hint": [
+        "lib/core/db/doses_table.dart",
+        "lib/core/db/app_database.dart",
+        "lib/core/db/app_database.g.dart",
+        "drift_schemas/drift_schema_v3.json",
+        "test/core/db/doses_migration_test.dart",
+        "docs/features/dose-log/migrations/01_create_doses.up.sql",
+        "docs/features/dose-log/migrations/01_create_doses.down.sql"
+      ],
+      "file": "docs/features/dose-log/tasks/t4-doses-table-migration.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Add the DoseRepository interface and the SaveDose use case (log, correct in place, failures collected)",
+      "layer": "app",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-02b",
+        "AC-03",
+        "AC-04",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`flutter test test/features/doses/domain/` passes, one test per edge case above; `doses/domain` has no Flutter, drift or Riverpod import",
+      "files_hint": [
+        "lib/features/doses/domain/dose_repository.dart",
+        "lib/features/doses/domain/save_dose.dart",
+        "test/features/doses/domain/save_dose_test.dart",
+        "test/features/doses/fake_dose_repository.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t5-dose-repository-and-save-dose.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Add MedicineRepository.delete and the DeleteMedicineWithDoses use case",
+      "layer": "app",
+      "deps": [
+        "T4",
+        "T5"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "the cascade repository test and the use-case test pass; `lib/features/medicines/` still imports nothing from `lib/features/doses/`",
+      "files_hint": [
+        "lib/features/medicines/domain/medicine_repository.dart",
+        "lib/features/medicines/data/drift_medicine_repository.dart",
+        "test/features/medicines/fake_medicine_repository.dart",
+        "test/features/medicines/data/drift_medicine_repository_test.dart",
+        "lib/features/doses/domain/delete_medicine_with_doses.dart",
+        "test/features/doses/domain/delete_medicine_with_doses_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t6-delete-medicine-with-doses.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Implement DriftDoseRepository and its mapper, with in-memory, ordering and restart tests",
+      "layer": "infra",
+      "deps": [
+        "T4",
+        "T5"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02b",
+        "AC-06",
+        "AC-08",
+        "AC-09",
+        "AC-11",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "`flutter test test/features/doses/data/` passes, including the restart test and the query-plan check",
+      "files_hint": [
+        "lib/features/doses/data/dose_mapper.dart",
+        "lib/features/doses/data/drift_dose_repository.dart",
+        "test/features/doses/data/drift_dose_repository_test.dart",
+        "test/features/doses/data/dose_restart_test.dart",
+        "test/features/doses/dose_fixtures.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t7-drift-dose-repository.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Wire the doses Riverpod providers: repository, history stream, save and delete use cases, form notifier",
+      "layer": "wiring",
+      "deps": [
+        "T6",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-06",
+        "AC-09",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "`flutter test test/features/doses/presentation/dose_providers_test.dart` passes",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_providers.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t8-dose-providers.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Build SCR-03 Dose history, route it, and open it by tapping a Medicine on SCR-01",
+      "layer": "ui",
+      "deps": [
+        "T1",
+        "T2",
+        "T8"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-06b",
+        "AC-07",
+        "AC-08",
+        "AC-14"
+      ],
+      "dod": "`flutter test` passes, including the updated step-2 list and flow tests; `lib/features/medicines/` imports nothing from `lib/features/doses/`",
+      "files_hint": [
+        "lib/core/routing/app_paths.dart",
+        "lib/features/doses/presentation/doses_routes.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/app.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "lib/features/medicines/presentation/medicines_routes.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/medicines/presentation/medicines_list_screen_test.dart",
+        "test/features/medicines/medicines_flow_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t9-dose-history-screen.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Build SCR-04 Dose form in log mode, its route, and the Log a Dose actions on SCR-01 and SCR-03",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-02b",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-16"
+      ],
+      "dod": "`flutter test test/features/doses/presentation/dose_form_screen_test.dart` passes; the medicines feature still does not import doses",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "lib/features/doses/presentation/doses_routes.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t10-dose-form-log-mode.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Add the SCR-04 no-Medicine state and return from Add a Medicine with the new Medicine chosen",
+      "layer": "ui",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`flutter test test/features/` passes, including the updated step-2 widget tests",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "lib/features/medicines/presentation/medicine_form_screen.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart",
+        "test/features/medicines/presentation/medicine_form_screen_test.dart",
+        "test/features/medicines/presentation/medicines_list_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t11-no-medicine-state.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Add SCR-04 correct mode with Delete Dose and its SCR-05 confirmation",
+      "layer": "ui",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-10",
+        "AC-11",
+        "AC-16"
+      ],
+      "dod": "`flutter test test/features/doses/presentation/` passes",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "lib/features/doses/presentation/doses_routes.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t12-correct-and-delete-dose.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Add Delete Medicine with its SCR-06 warning to the Dose history",
+      "layer": "ui",
+      "deps": [
+        "T9"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "`flutter test test/features/doses/presentation/dose_history_screen_test.dart` passes",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t13-delete-medicine-warning.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Add end-to-end widget tests through the real app for the dose flows, and the no-network-package guard",
+      "layer": "tests",
+      "deps": [
+        "T11",
+        "T12",
+        "T13"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-07",
+        "AC-08",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-15",
+        "AC-16"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean; `flutter build apk --debug` succeeds",
+      "files_hint": [
+        "test/features/doses/doses_flow_test.dart",
+        "test/core/platform/no_network_packages_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t14-end-to-end-and-privacy-tests.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Record the dose-log changes in CLAUDE.md and the step-2 docs, and write the dose-log release checks",
+      "layer": "docs",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-14",
+        "AC-15"
+      ],
+      "dod": "every link added resolves; `release-checks.md` lists one row per manual NFR measurement",
+      "files_hint": [
+        "CLAUDE.md",
+        "docs/features/medicines-register/ux-flows.md",
+        "docs/features/medicines-register/sad.md",
+        "docs/features/dose-log/sad.md",
+        "docs/features/dose-log/release-checks.md"
+      ],
+      "file": "docs/features/dose-log/tasks/t15-docs-and-release-checks.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Move the Dose display formatters to dose_format.dart so the two doses screens stop importing each other",
+      "layer": "ui",
+      "deps": [
+        "T15"
+      ],
+      "acs": [],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_format.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_format_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t16-dose-format.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Extract the shared EmptyStateMessage into lib/core/widgets/ and use it on SCR-01, SCR-03 and SCR-04",
+      "layer": "ui",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-07"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/core/widgets/empty_state_message.dart",
+        "test/core/widgets/empty_state_message_test.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t17-empty-state-message.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Give Delete Medicine an error path: a storage failure shows a message, not a silent uncaught error",
+      "layer": "ui",
+      "deps": [
+        "T17"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_providers.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t18-delete-medicine-error.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "SCR-04 log mode: a failed Medicines load shows \"Couldn't load your Medicines.\" instead of an empty picker",
+      "layer": "ui",
+      "deps": [
+        "T18"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t19-form-medicines-load-error.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t20-delete-dose-failure.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-02b"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/doses_flow_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t21-ac02b-e2e.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5",
+      "layer": "tests",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-06b"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "docs/features/dose-log/release-checks.md"
+      ],
+      "file": "docs/features/dose-log/tasks/t22-ac06b-warsaw.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history",
+      "layer": "tests",
+      "deps": [
+        "T22"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/doses_flow_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t23-ac08-half-life.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Delete Medicine: test the failed Doses count (no warning, a message, nothing deleted)",
+      "layer": "ui",
+      "deps": [
+        "T23"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/fake_dose_repository.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t24-delete-medicine-count-failure.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "Delete Medicine: disable the button while a count or delete is running",
+      "layer": "ui",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_providers.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t25-delete-medicine-in-flight.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "SCR-04: limit the Medicines load-error state to log mode so a Dose can still be corrected or deleted",
+      "layer": "ui",
+      "deps": [
+        "T25"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-11"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t26-correct-mode-medicines-error.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "SCR-04 correct mode: show \"Medicine unavailable\" when the Medicine name cannot be loaded",
+      "layer": "ui",
+      "deps": [
+        "T26"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t27-correct-mode-medicine-name-unavailable.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "SCR-04 correct mode: keep \"Medicine unavailable\" for a failed load, not a load still in progress",
+      "layer": "ui",
+      "deps": [
+        "T27"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t28-correct-mode-medicine-name-loading.md",
+      "status": "done"
+    }
+  ]
+}

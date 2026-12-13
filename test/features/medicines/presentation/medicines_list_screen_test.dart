@@ -27,7 +27,8 @@ GoRouter _router() => GoRouter(
               children: [
                 const Text('stand-in add form'),
                 TextButton(
-                  onPressed: () => context.pop(true),
+                  // A saved add pops the new Medicine's id (dose-log AC-05).
+                  onPressed: () => context.pop(fixtureIdFor(42)),
                   child: const Text('pop saved'),
                 ),
                 TextButton(
@@ -42,6 +43,11 @@ GoRouter _router() => GoRouter(
           path: 'medicines/:id/edit',
           builder: (_, state) =>
               Text('stand-in edit form ${state.pathParameters['id']}'),
+        ),
+        GoRoute(
+          path: 'medicines/:id/doses',
+          builder: (_, state) =>
+              Text('stand-in dose history ${state.pathParameters['id']}'),
         ),
       ],
     ),
@@ -134,7 +140,7 @@ void main() {
     expect(find.text('stand-in add form'), findsOneWidget);
   });
 
-  testWidgets('tapping a Medicine opens the form in edit mode for its id', (
+  testWidgets('dose-log ADR-0003: tapping a Medicine opens its Dose history', (
     tester,
   ) async {
     repository = FakeMedicineRepository([medicine(id: fixtureIdFor(7))]);
@@ -143,7 +149,10 @@ void main() {
     await tester.tap(find.text('Ibuprofen'));
     await tester.pumpAndSettle();
 
-    expect(find.text('stand-in edit form ${fixtureIdFor(7)}'), findsOneWidget);
+    expect(
+      find.text('stand-in dose history ${fixtureIdFor(7)}'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('returning from a saved form shows a saved confirmation; '

@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/db/backup_exclusion.dart';
-
+import '../../../core/routing/app_paths.dart';
+import '../../../core/widgets/empty_state_message.dart';
 import '../domain/medicine.dart';
 import 'half_life_format.dart';
 import 'medicine_providers.dart';
@@ -13,21 +14,42 @@ import 'medicines_routes.dart';
 class MedicinesListScreen extends ConsumerWidget {
   const MedicinesListScreen({super.key});
 
-  /// Opens the form at [location]; a `true` result means it saved.
+  /// Opens the form at [location]; a result (the saved id) means it saved.
   static Future<void> _openForm(BuildContext context, String location) async {
-    final saved = await context.push<bool>(location);
-    if (saved == true && context.mounted) {
+    final savedId = await context.push<String>(location);
+    if (savedId != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(const SnackBar(content: Text('Medicine saved')));
     }
   }
 
+  /// Opens the Dose form by path (no `doses` import, dose-log ADR-0003). A
+  /// save pops the saved Dose's Medicine id: show that Medicine's Dose
+  /// history with a saved confirmation.
+  static Future<void> _logDose(BuildContext context) async {
+    final savedFor = await context.push<String>(AppPaths.logDose());
+    if (savedFor == null || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Dose saved')));
+    await context.push(AppPaths.doseHistory(savedFor));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicines = ref.watch(medicinesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Medicines')),
+      appBar: AppBar(
+        title: const Text('Medicines'),
+        actions: [
+          IconButton(
+            tooltip: 'Log a Dose',
+            icon: const Icon(Icons.medication),
+            onPressed: () => _logDose(context),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add Medicine',
         onPressed: () => _openForm(context, MedicinesRoutes.add),
@@ -45,12 +67,15 @@ class MedicinesListScreen extends ConsumerWidget {
 
   Widget _body(BuildContext context, AsyncValue<List<Medicine>> medicines) {
     return switch (medicines) {
-      AsyncData(value: final list) when list.isEmpty => _EmptyState(
-        onAdd: () => _openForm(context, MedicinesRoutes.add),
+      AsyncData(value: final list) when list.isEmpty => EmptyStateMessage(
+        message: 'No Medicine registered yet',
+        actionLabel: 'Add your first Medicine',
+        onAction: () => _openForm(context, MedicinesRoutes.add),
       ),
       AsyncData(value: final list) => _MedicineList(
         medicines: list,
-        onTap: (m) => _openForm(context, MedicinesRoutes.edit(m.id)),
+        // dose-log ADR-0003: a Medicine opens its Dose history, by path.
+        onTap: (m) => context.push(AppPaths.doseHistory(m.id)),
       ),
       AsyncError() => const Center(
         child: Text("Couldn't load your Medicines."),
@@ -75,37 +100,6 @@ class _BackupWarning extends StatelessWidget {
         title: Text(
           'Your Medicines may be included in iCloud backups.',
           style: TextStyle(color: colors.onErrorContainer),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onAdd});
-
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'No Medicine registered yet',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: const Text('Add your first Medicine'),
-            ),
-          ],
         ),
       ),
     );

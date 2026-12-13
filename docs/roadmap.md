@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-05"
+updated_at: "2026-12-13"
 ---
 
 # Roadmap — sdd-claude-practical-lesson (medicine-level-tracker)
@@ -21,7 +21,7 @@ The single Medicine taker can register their Medicines, log every Dose, and pick
 |---|---|---|:---:|---|
 | 1 | Project skeleton — an empty Flutter app (Android + iOS) with the feature-first layout, test harness, drift database at schemaVersion 1, UTC Clock and UUID v7 utilities, and CLAUDE.md | `docs/architecture-map.md` §Module inventory · `docs/features/_scaffold/tasks.json` | S | idea |
 | 2 | Medicines register — add a Medicine with name and Half-life, edit it and see the list; records survive a restart | `docs/features/medicines-register/spec.md` US-01 – US-05 (AC-01 – AC-12), refined from `medicine-level-tracker/spec.md` US-01, US-04, US-06 | S | shipped → [`medicines-register`](./features/medicines-register/) |
-| 3 | Dose log — log any number of Doses per Medicine, correct or delete a Dose, and delete a Medicine together with its Doses after a warning | `docs/features/dose-log/spec.md` US-01 – US-06 (AC-01 – AC-16), refined from `medicine-level-tracker/spec.md` US-02, US-04, US-06 (AC-04 – AC-07, AC-14, AC-15) | S | spec'd → [`dose-log`](./features/dose-log/) |
+| 3 | Dose log — log any number of Doses per Medicine, correct or delete a Dose, and delete a Medicine together with its Doses after a warning | `docs/features/dose-log/spec.md` US-01 – US-06 (AC-01 – AC-16), refined from `medicine-level-tracker/spec.md` US-02, US-04, US-06 (AC-04 – AC-07, AC-14, AC-15) | S | shipped → [`dose-log`](./features/dose-log/) |
 | 4 | Estimate view — pick a date (optionally a time) and see one Remaining amount in mg per Medicine, with the approximation notice | `docs/features/medicine-level-tracker/spec.md` US-03, US-04, US-05 (AC-08 – AC-13, AC-16), plus the handover from `dose-log/spec.md` §1: the Remaining-amount half of parent AC-14 (recalculate after a Dose is corrected or deleted) and recalculation after a Medicine is deleted with its Doses | S | spec'd → [`medicine-level-tracker`](./features/medicine-level-tracker/) |
 
 Privacy (AC-17: no account, nothing leaves the phone) is not its own step: every slice stores locally only, per ADR-0003, and each slice's review checks it.
@@ -80,3 +80,4 @@ No wave has two steps: the slices form a chain. Parallelism lives inside each st
 | Step | Shipped | Link |
 |---|---|---|
 | 2 · Medicines register | 2026-12-05 | [changelog](./features/medicines-register/_ship/changelog.md) · PR: pending |
+| 3 · Dose log | 2026-12-13 | [changelog](./features/dose-log/_ship/changelog.md) · [PR #1](https://github.com/AI-Agentic-Engineering/sdd-claude-practical-lesson_2026-12-05/pull/1) |

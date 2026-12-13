@@ -21,7 +21,9 @@ dart run build_runner build --delete-conflicting-outputs   # after any drift tab
 ## Layout and layering
 
 - `lib/main.dart` — `ProviderScope` entry point. `lib/app.dart` — the one Material 3 `ThemeData` and home.
-- `lib/core/` — `db/` (AppDatabase), `time/` (Clock), `ids/` (IdGenerator), `widgets/` (shared UI).
+- `lib/core/` — `db/` (AppDatabase), `time/` (Clock, local-minute ↔ UTC helper), `ids/` (IdGenerator),
+  `text/` (shared decimal parse/format), `routing/` (`AppPaths`: every screen path), `widgets/` (shared UI).
+  Features navigate to each other's screens by `AppPaths` only, never by importing another feature's widgets.
 - `lib/features/<feature>/{domain,data,presentation}/` — `medicines`, `doses`, `estimate` (no `data/`).
 - **Dependencies point inward:** presentation → domain ← data. `domain/` is pure Dart — no Flutter,
   no drift imports. Only `data/` repositories touch drift; mappers turn rows into entities.

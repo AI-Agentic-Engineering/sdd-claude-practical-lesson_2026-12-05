@@ -187,4 +187,74 @@ void main() {
       const DuplicateName(),
     );
   });
+
+  group('delete (dose-log ADR-0001/ADR-0002)', () {
+    Future<void> seedDose(String id, String medicineId, int hour) => db
+        .into(db.doses)
+        .insert(
+          DosesCompanion.insert(
+            id: id,
+            medicineId: medicineId,
+            amountMg: 250,
+            takenAt: DateTime.utc(2026, 3, 1, hour),
+          ),
+        );
+
+    Future<List<String>> doseIds() async => [
+      for (final row
+          in await db.customSelect('SELECT id FROM doses ORDER BY id').get())
+        row.read<String>('id'),
+    ];
+
+    test('AC-12/AC-13: deleting a Medicine with 3 Doses removes them and '
+        'leaves other Medicines\' Doses unchanged', () async {
+      await seedMedicines(db, [ibuprofen, paracetamol]);
+      await seedDose('i1', ibuprofen.id, 8);
+      await seedDose('i2', ibuprofen.id, 9);
+      await seedDose('i3', ibuprofen.id, 10);
+      await seedDose('p1', paracetamol.id, 8);
+
+      await repository.delete(ibuprofen.id);
+
+      expect(await repository.findById(ibuprofen.id), isNull);
+      expect(await repository.findById(paracetamol.id), paracetamol);
+      expect(await doseIds(), ['p1']);
+    });
+
+    test(
+      'a watch of the deleted Medicine\'s Doses emits an empty list',
+      () async {
+        await seedMedicines(db, [ibuprofen]);
+        await seedDose('i1', ibuprofen.id, 8);
+        final watched = (db.select(
+          db.doses,
+        )..where((d) => d.medicineId.equals(ibuprofen.id))).watch();
+        expect(await watched.first, hasLength(1));
+
+        await repository.delete(ibuprofen.id);
+
+        expect(await watched.first, isEmpty);
+      },
+    );
+
+    test('AC-13: a Medicine registered later with the same name has none of '
+        'the old Doses', () async {
+      await seedMedicines(db, [ibuprofen]);
+      await seedDose('i1', ibuprofen.id, 8);
+      await repository.delete(ibuprofen.id);
+
+      final again = medicine(id: fixtureIdFor(9), name: 'Ibuprofen');
+      await seedMedicines(db, [again]);
+
+      expect(await doseIds(), isEmpty);
+    });
+
+    test('deleting an unknown id is a no-op', () async {
+      await seedMedicines(db, [ibuprofen]);
+
+      await repository.delete(fixtureIdFor(99));
+
+      expect(await repository.watchAll().first, [ibuprofen]);
+    });
+  });
 }

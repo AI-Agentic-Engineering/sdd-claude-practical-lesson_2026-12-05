@@ -9,7 +9,7 @@ target_surfaces: [mobile-app]  # filled in §4 — subset of: backend-service | 
 
 # Software Architecture Document — dose-log
 
-> **Spec:** [spec.md](./spec.md) · **Glossary:** [CONTEXT](../../../CONTEXT.md) (project-wide; no feature-level CONTEXT.md) · **UX flows:** none (skipped on route `quick`; the step-2 [`medicines-register/ux-flows.md`](../medicines-register/ux-flows.md) is the closest precedent)
+> **Spec:** [spec.md](./spec.md) · **Glossary:** [CONTEXT](../../../CONTEXT.md) (project-wide; no feature-level CONTEXT.md) · **UX flows:** [ux-flows.md](./ux-flows.md) · **Release checks:** [release-checks.md](./release-checks.md)
 > **Foundation:** [architecture map](../../architecture-map.md) and project ADRs [P-0001](../../adr/0001-build-a-flutter-app-with-riverpod.md) (Flutter + Riverpod), [P-0002](../../adr/0002-organise-code-feature-first-with-layers.md) (feature-first, layered), [P-0003](../../adr/0003-persist-locally-in-sqlite-via-drift.md) (drift/SQLite, UUID v7, UTC). "P-NNNN" marks a project ADR in `docs/adr/`. "MR-NNNN" marks a `medicines-register` ADR in [`../medicines-register/adr/`](../medicines-register/adr/). A bare "ADR-NNNN" is one of this feature's ADRs in `./adr/`.
 > **Builds on:** the [`medicines-register` SAD](../medicines-register/sad.md) and its [data model](../medicines-register/data-model.md) (the `medicines` table, schema version 2). Both are designed but not yet implemented.
 > Interview depth: easy. Decisions taken by default are listed in the assumptions ledger at the end.
