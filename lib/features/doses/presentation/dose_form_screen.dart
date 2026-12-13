@@ -93,8 +93,16 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
     _stored = dose;
   }
 
+  /// Clears the failure messages of an earlier save or delete.
+  void _clearFailures() => setState(() {
+    _failures = const [];
+    _couldNotSave = false;
+    _couldNotDelete = false;
+  });
+
   /// SCR-05: asks first; a confirmed delete returns to the history (AC-11).
   Future<void> _delete() async {
+    _clearFailures();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -178,6 +186,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
   }
 
   Future<void> _save() async {
+    _clearFailures();
     final result = await ref
         .read(doseFormProvider.notifier)
         .save(
@@ -195,15 +204,9 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
           context.pop(dose.medicineId);
         }
       case DoseRejected(:final failures):
-        setState(() {
-          _failures = failures;
-          _couldNotSave = false;
-        });
+        setState(() => _failures = failures);
       case null:
-        setState(() {
-          _failures = const [];
-          _couldNotSave = true;
-        });
+        setState(() => _couldNotSave = true);
     }
   }
 

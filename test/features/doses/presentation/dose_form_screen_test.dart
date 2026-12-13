@@ -497,6 +497,28 @@ void main() {
       expect(doses.all, hasLength(2));
     });
 
+    testWidgets('review R7: a failed Delete Dose says so and stays; a later '
+        'failed save shows only the save error', (tester) async {
+      await openCorrect(tester, '150 mg');
+      doses.failWith = StateError('disk full');
+
+      await tester.tap(find.byTooltip('Delete Dose'));
+      await tester.pumpAndSettle();
+      await tester.tap(inDialog('Delete'));
+      await tester.pumpAndSettle();
+
+      const couldNotDelete = "Couldn't delete the Dose. Try again.";
+      const couldNotSave = "Couldn't save the Dose. Try again.";
+      expect(find.byType(DoseFormScreen), findsOneWidget);
+      expect(find.text(couldNotDelete), findsOneWidget);
+      expect(doses.all, hasLength(2));
+
+      await tapSave(tester);
+
+      expect(find.text(couldNotSave), findsOneWidget);
+      expect(find.text(couldNotDelete), findsNothing);
+    });
+
     testWidgets('AC-16: leaving a started correction keeps the Dose', (
       tester,
     ) async {
