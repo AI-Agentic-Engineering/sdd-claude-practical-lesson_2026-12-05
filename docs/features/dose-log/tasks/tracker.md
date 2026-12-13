@@ -26,7 +26,7 @@
 | T16 | Move the Dose display formatters to dose_format.dart so the two doses screens stop importing each other | ui | MykhailoYarushevskyi | S | T15 | done | COMMIT |
 | T17 | Extract the shared EmptyStateMessage into lib/core/widgets/ and use it on SCR-01, SCR-03 and SCR-04 | ui | MykhailoYarushevskyi | S | T16 | done | COMMIT |
 | T18 | Give Delete Medicine an error path: a storage failure shows a message, not a silent uncaught error | ui | MykhailoYarushevskyi | S | T17 | done | COMMIT |
-| T19 | SCR-04 log mode: a failed Medicines load shows "Couldn't load your Medicines." instead of an empty picker | ui | MykhailoYarushevskyi | S | T18 | todo | — |
+| T19 | SCR-04 log mode: a failed Medicines load shows "Couldn't load your Medicines." instead of an empty picker | ui | MykhailoYarushevskyi | S | T18 | done | COMMIT |
 | T20 | Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure | ui | MykhailoYarushevskyi | S | T19 | todo | — |
 | T21 | End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top | tests | MykhailoYarushevskyi | S | T20 | todo | — |
 | T22 | Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5 | tests | MykhailoYarushevskyi | S | T21 | todo | — |

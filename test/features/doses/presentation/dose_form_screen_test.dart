@@ -551,4 +551,16 @@ void main() {
     expect(find.byType(DoseFormScreen), findsNothing);
     expect(doses.writes, isEmpty);
   });
+
+  testWidgets('review R6: Medicines that cannot be loaded say so instead of '
+      'an empty picker', (tester) async {
+    medicines.listError = StateError('disk');
+
+    await pumpApp(tester, AppPaths.logDose());
+
+    expect(find.text("Couldn't load your Medicines."), findsOneWidget);
+    expect(find.byKey(DoseFormScreen.medicineFieldKey), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Save'), findsNothing);
+    expect(find.text(noMedicineMessage), findsNothing);
+  });
 }

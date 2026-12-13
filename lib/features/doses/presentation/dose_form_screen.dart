@@ -254,6 +254,14 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
       );
     }
 
+    if (medicines case AsyncError()) {
+      // Like SCR-01: never an empty picker that blames the Medicine taker.
+      return Scaffold(
+        appBar: AppBar(title: title),
+        body: const Center(child: Text("Couldn't load your Medicines.")),
+      );
+    }
+
     final list = medicines.value ?? const <Medicine>[];
     return Scaffold(
       appBar: AppBar(
