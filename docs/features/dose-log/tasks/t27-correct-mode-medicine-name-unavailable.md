@@ -9,8 +9,8 @@ files_hint: ["lib/features/doses/presentation/dose_form_screen.dart", "test/feat
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-13-r3.md F1"
 ---
 

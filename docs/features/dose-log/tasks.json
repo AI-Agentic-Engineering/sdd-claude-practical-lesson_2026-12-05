@@ -581,7 +581,7 @@
         "test/features/doses/presentation/dose_form_screen_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t27-correct-mode-medicine-name-unavailable.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

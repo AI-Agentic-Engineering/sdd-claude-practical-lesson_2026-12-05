@@ -296,7 +296,9 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
                         .firstOrNull
                         ?.name
                         .value ??
-                    '',
+                    // The name cannot be resolved, e.g. the Medicines
+                    // failed to load: never leave the field blank.
+                    'Medicine unavailable',
               ),
             )
           else

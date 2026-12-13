@@ -545,6 +545,8 @@ void main() {
         await openCorrect(tester, '2500 mg');
 
         expect(find.text("Couldn't load your Medicines."), findsNothing);
+        // Review r3 F1: the read-only Medicine field is never blank.
+        expect(chosenMedicine('Medicine unavailable'), findsOneWidget);
         expect(amountText(tester), '2500');
         expect(find.text(shown(eightLocal)), findsOneWidget);
 
