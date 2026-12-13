@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,19 @@ import '../fake_dose_repository.dart';
 
 final ibuprofen = medicine(id: fixtureIdFor(1), name: 'Ibuprofen');
 final paracetamol = medicine(id: fixtureIdFor(2), name: 'Paracetamol');
+
+/// A [FakeMedicineRepository] whose list stays loading until [gate] completes.
+class _HeldListMedicineRepository extends FakeMedicineRepository {
+  _HeldListMedicineRepository(super.seed, this.gate);
+
+  final Future<void> gate;
+
+  @override
+  Stream<List<Medicine>> watchAll() async* {
+    await gate;
+    yield* super.watchAll();
+  }
+}
 
 /// A clock the test can move between opening the form and saving.
 class _MovableClock implements Clock {
@@ -571,6 +586,23 @@ void main() {
         expect(find.text('Dose deleted'), findsOneWidget);
         expect(doses.deletes, [doseIdFor(2)]);
       });
+    });
+
+    testWidgets('review r4 G1: while the Medicines are still loading the '
+        'Medicine field does not claim they are unavailable', (tester) async {
+      final gate = Completer<void>();
+      medicines = _HeldListMedicineRepository([ibuprofen], gate.future);
+
+      await pumpApp(tester, AppPaths.correctDose(doseIdFor(1)));
+
+      expect(find.byKey(DoseFormScreen.medicineFieldKey), findsOneWidget);
+      expect(chosenMedicine('Medicine unavailable'), findsNothing);
+      expect(amountText(tester), '2500');
+
+      gate.complete();
+      await tester.pumpAndSettle();
+
+      expect(chosenMedicine('Ibuprofen'), findsOneWidget);
     });
 
     testWidgets('a Dose that no longer exists returns to the history', (

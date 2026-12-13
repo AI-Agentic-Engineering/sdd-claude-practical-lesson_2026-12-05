@@ -599,7 +599,7 @@
         "test/features/doses/presentation/dose_form_screen_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t28-correct-mode-medicine-name-loading.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }
