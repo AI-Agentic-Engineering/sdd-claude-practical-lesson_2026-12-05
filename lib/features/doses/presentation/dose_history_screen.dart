@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_paths.dart';
+import '../../../core/widgets/empty_state_message.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
@@ -142,9 +143,10 @@ class DoseHistoryScreen extends ConsumerWidget {
         child: const Icon(Icons.add),
       ),
       body: switch (ref.watch(doseHistoryProvider(medicineId))) {
-        AsyncData(value: final doses) when doses.isEmpty => _EmptyState(
-          medicineName: name,
-          onLog: () => _logDose(context),
+        AsyncData(value: final doses) when doses.isEmpty => EmptyStateMessage(
+          message: 'No Dose logged yet for $name',
+          actionLabel: 'Log the first Dose',
+          onAction: () => _logDose(context),
         ),
         AsyncData(value: final doses) => _DoseList(
           doses: doses,
@@ -153,38 +155,6 @@ class DoseHistoryScreen extends ConsumerWidget {
         AsyncError() => const Center(child: Text("Couldn't load the Doses.")),
         _ => const Center(child: CircularProgressIndicator()),
       },
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.medicineName, required this.onLog});
-
-  final String medicineName;
-  final VoidCallback? onLog;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'No Dose logged yet for $medicineName',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onLog,
-              icon: const Icon(Icons.add),
-              label: const Text('Log the first Dose'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

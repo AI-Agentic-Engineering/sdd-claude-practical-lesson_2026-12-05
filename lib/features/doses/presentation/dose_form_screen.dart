@@ -6,6 +6,7 @@ import '../../../core/routing/app_paths.dart';
 import '../../../core/text/decimal_input.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/local_minute.dart';
+import '../../../core/widgets/empty_state_message.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
@@ -245,7 +246,11 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
     if (medicines case AsyncData(value: final list) when list.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: title),
-        body: _NoMedicine(onAdd: _addMedicine),
+        body: EmptyStateMessage(
+          message: 'Register a Medicine first to log a Dose.',
+          actionLabel: 'Add a Medicine',
+          onAction: _addMedicine,
+        ),
       );
     }
 
@@ -374,38 +379,6 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// AC-05: with no Medicine registered the form is not shown.
-class _NoMedicine extends StatelessWidget {
-  const _NoMedicine({required this.onAdd});
-
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Register a Medicine first to log a Dose.',
-              style: Theme.of(context).textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.add),
-              label: const Text('Add a Medicine'),
-            ),
-          ],
-        ),
       ),
     );
   }

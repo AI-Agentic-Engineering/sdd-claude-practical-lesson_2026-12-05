@@ -396,7 +396,7 @@
         "lib/features/medicines/presentation/medicines_list_screen.dart"
       ],
       "file": "docs/features/dose-log/tasks/t17-empty-state-message.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",

@@ -9,8 +9,8 @@ files_hint: ["lib/core/widgets/empty_state_message.dart", "test/core/widgets/emp
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-13.md R9"
 ---
 

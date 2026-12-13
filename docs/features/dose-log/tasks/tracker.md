@@ -24,7 +24,7 @@
 | T14 | Add end-to-end widget tests through the real app for the dose flows, and the no-network-package guard | tests | MykhailoYarushevskyi | M | T11, T12, T13 | done | COMMIT |
 | T15 | Record the dose-log changes in CLAUDE.md and the step-2 docs, and write the dose-log release checks | docs | MykhailoYarushevskyi | S | T14 | done | COMMIT |
 | T16 | Move the Dose display formatters to dose_format.dart so the two doses screens stop importing each other | ui | MykhailoYarushevskyi | S | T15 | done | COMMIT |
-| T17 | Extract the shared EmptyStateMessage into lib/core/widgets/ and use it on SCR-01, SCR-03 and SCR-04 | ui | MykhailoYarushevskyi | S | T16 | todo | — |
+| T17 | Extract the shared EmptyStateMessage into lib/core/widgets/ and use it on SCR-01, SCR-03 and SCR-04 | ui | MykhailoYarushevskyi | S | T16 | done | COMMIT |
 | T18 | Give Delete Medicine an error path: a storage failure shows a message, not a silent uncaught error | ui | MykhailoYarushevskyi | S | T17 | todo | — |
 | T19 | SCR-04 log mode: a failed Medicines load shows "Couldn't load your Medicines." instead of an empty picker | ui | MykhailoYarushevskyi | S | T18 | todo | — |
 | T20 | Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure | ui | MykhailoYarushevskyi | S | T19 | todo | — |
