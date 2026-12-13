@@ -357,6 +357,155 @@
       ],
       "file": "docs/features/dose-log/tasks/t15-docs-and-release-checks.md",
       "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Move the Dose display formatters to dose_format.dart so the two doses screens stop importing each other",
+      "layer": "ui",
+      "deps": [
+        "T15"
+      ],
+      "acs": [],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_format.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_format_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t16-dose-format.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Extract the shared EmptyStateMessage into lib/core/widgets/ and use it on SCR-01, SCR-03 and SCR-04",
+      "layer": "ui",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-07"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/core/widgets/empty_state_message.dart",
+        "test/core/widgets/empty_state_message_test.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "lib/features/medicines/presentation/medicines_list_screen.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t17-empty-state-message.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Give Delete Medicine an error path: a storage failure shows a message, not a silent uncaught error",
+      "layer": "ui",
+      "deps": [
+        "T17"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_providers.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "test/features/doses/presentation/dose_providers_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t18-delete-medicine-error.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "SCR-04 log mode: a failed Medicines load shows \"Couldn't load your Medicines.\" instead of an empty picker",
+      "layer": "ui",
+      "deps": [
+        "T18"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-05"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t19-form-medicines-load-error.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure",
+      "layer": "ui",
+      "deps": [
+        "T19"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t20-delete-dose-failure.md",
+      "status": "todo"
+    },
+    {
+      "id": "T21",
+      "title": "End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-02b"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/doses_flow_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t21-ac02b-e2e.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5",
+      "layer": "tests",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-06b"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/presentation/dose_history_screen_test.dart",
+        "docs/features/dose-log/release-checks.md"
+      ],
+      "file": "docs/features/dose-log/tasks/t22-ac06b-warsaw.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history",
+      "layer": "tests",
+      "deps": [
+        "T22"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "test/features/doses/doses_flow_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t23-ac08-half-life.md",
+      "status": "todo"
     }
   ]
 }

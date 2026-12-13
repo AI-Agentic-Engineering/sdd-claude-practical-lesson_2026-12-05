@@ -23,5 +23,15 @@
 | T13 | Add Delete Medicine with its SCR-06 warning to the Dose history | ui | MykhailoYarushevskyi | S | T9 | done | COMMIT |
 | T14 | Add end-to-end widget tests through the real app for the dose flows, and the no-network-package guard | tests | MykhailoYarushevskyi | M | T11, T12, T13 | done | COMMIT |
 | T15 | Record the dose-log changes in CLAUDE.md and the step-2 docs, and write the dose-log release checks | docs | MykhailoYarushevskyi | S | T14 | done | COMMIT |
+| T16 | Move the Dose display formatters to dose_format.dart so the two doses screens stop importing each other | ui | MykhailoYarushevskyi | S | T15 | todo | — |
+| T17 | Extract the shared EmptyStateMessage into lib/core/widgets/ and use it on SCR-01, SCR-03 and SCR-04 | ui | MykhailoYarushevskyi | S | T16 | todo | — |
+| T18 | Give Delete Medicine an error path: a storage failure shows a message, not a silent uncaught error | ui | MykhailoYarushevskyi | S | T17 | todo | — |
+| T19 | SCR-04 log mode: a failed Medicines load shows "Couldn't load your Medicines." instead of an empty picker | ui | MykhailoYarushevskyi | S | T18 | todo | — |
+| T20 | Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure | ui | MykhailoYarushevskyi | S | T19 | todo | — |
+| T21 | End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top | tests | MykhailoYarushevskyi | S | T20 | todo | — |
+| T22 | Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5 | tests | MykhailoYarushevskyi | S | T21 | todo | — |
+| T23 | End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history | tests | MykhailoYarushevskyi | S | T22 | todo | — |
 
-**Total:** 15 tasks, ~11.5 person-days (S ≈ ½ day, M ≈ 1 day).
+T16–T23 are follow-up tasks for the review-2026-12-13 *Fix now* findings (R8, R9, R5, R6, R7, R1, R2, R3).
+
+**Total:** 23 tasks, ~15.5 person-days (S ≈ ½ day, M ≈ 1 day).
