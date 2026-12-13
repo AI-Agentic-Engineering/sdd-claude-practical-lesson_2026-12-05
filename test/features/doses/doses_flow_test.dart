@@ -13,6 +13,17 @@ import 'package:medicine_level_tracker/features/medicines/presentation/medicine_
 import '../medicines/medicine_fixtures.dart';
 import 'dose_fixtures.dart';
 
+/// A clock the test moves between saves, so real UUID v7 ids differ in
+/// their timestamp part.
+class _MovableClock implements Clock {
+  _MovableClock(this.instant);
+
+  DateTime instant;
+
+  @override
+  DateTime now() => instant;
+}
+
 /// End-to-end through the real app: real router, real providers, the drift
 /// repositories on a fresh in-memory database (ux-flows Flows US-01..US-04).
 void main() {
@@ -21,12 +32,12 @@ void main() {
   /// 10:00 local on 1 March 2026, whatever the host zone.
   final now = localMinuteToUtc(2026, 3, 1, 10, 0);
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(WidgetTester tester, {Clock? clock}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           appDatabaseProvider.overrideWithValue(db),
-          clockProvider.overrideWithValue(FixedClock(now)),
+          clockProvider.overrideWithValue(clock ?? FixedClock(now)),
         ],
         child: const App(),
       ),
@@ -199,6 +210,45 @@ void main() {
     expect(rows, hasLength(1));
     expect(rows.single['medicine_id'], fixtureIdFor(1));
     expect(rows.single['taken_at'], sevenThirty.millisecondsSinceEpoch ~/ 1000);
+    await tearDownApp(tester);
+  });
+
+  testWidgets('AC-02b: two 250 mg Doses at 08:00 save without a warning and '
+      'list separately, the one logged last first', (tester) async {
+    final clock = _MovableClock(now);
+    await tester.runAsync(
+      () => seedMedicines(db, [medicine(id: fixtureIdFor(1))]),
+    );
+    await pumpApp(tester, clock: clock);
+    await tap(tester, find.text('Ibuprofen'));
+
+    Future<String> logEightOClock() async {
+      final before = {for (final r in await doseRows(tester)) r['id']};
+      await tap(tester, find.byTooltip('Log a Dose'));
+      await enterAmount(tester, '250');
+      await pickTime(tester, 8, 0);
+      await tapSave(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Dose saved'), findsOneWidget);
+      final added = (await doseRows(
+        tester,
+      )).map((r) => r['id']! as String).where((id) => !before.contains(id));
+      return added.single;
+    }
+
+    final first = await logEightOClock();
+    clock.instant = now.add(const Duration(seconds: 5));
+    final second = await logEightOClock();
+
+    final eight = shown(localMinuteToUtc(2026, 3, 1, 8, 0));
+    expect(history(tester), [('250 mg', eight), ('250 mg', eight)]);
+    final tiles = tester.widgetList<ListTile>(
+      find.descendant(
+        of: find.byType(DoseHistoryScreen),
+        matching: find.byType(ListTile),
+      ),
+    );
+    expect([for (final t in tiles) t.key], [ValueKey(second), ValueKey(first)]);
     await tearDownApp(tester);
   });
 

@@ -28,7 +28,7 @@
 | T18 | Give Delete Medicine an error path: a storage failure shows a message, not a silent uncaught error | ui | MykhailoYarushevskyi | S | T17 | done | COMMIT |
 | T19 | SCR-04 log mode: a failed Medicines load shows "Couldn't load your Medicines." instead of an empty picker | ui | MykhailoYarushevskyi | S | T18 | done | COMMIT |
 | T20 | Clear the SCR-04 failure messages on each new save or delete, and widget-test the Delete Dose failure | ui | MykhailoYarushevskyi | S | T19 | done | COMMIT |
-| T21 | End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top | tests | MykhailoYarushevskyi | S | T20 | todo | — |
+| T21 | End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top | tests | MykhailoYarushevskyi | S | T20 | done | COMMIT |
 | T22 | Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5 | tests | MykhailoYarushevskyi | S | T21 | todo | — |
 | T23 | End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history | tests | MykhailoYarushevskyi | S | T22 | todo | — |
 

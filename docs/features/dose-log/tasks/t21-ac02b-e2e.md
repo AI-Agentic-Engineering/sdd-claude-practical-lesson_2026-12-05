@@ -9,8 +9,8 @@ files_hint: ["test/features/doses/doses_flow_test.dart"]
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-13.md R1"
 ---
 
