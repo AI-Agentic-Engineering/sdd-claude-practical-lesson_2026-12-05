@@ -135,6 +135,27 @@ void main() {
     expect(listedDoses(tester), [('250 mg', shown(takenAt))]);
   });
 
+  // The spec's outcome, not the conversion code: 08:00 Kyiv time (06:00
+  // UTC) is shown as 07:00 in Warsaw time. Runs when the host's offset on
+  // 1 March 2026 is +1h, e.g. TZ=Europe/Warsaw (release check DL-5).
+  final warsawOffset =
+      DateTime.utc(2026, 3, 1, 6).toLocal().timeZoneOffset ==
+      const Duration(hours: 1);
+  testWidgets(
+    'AC-06b: 08:00 Kyiv time is shown as 7:00 AM on 1 March in Warsaw time',
+    (tester) async {
+      doses = FakeDoseRepository([
+        dose(medicineId: ibuprofen.id, takenAt: DateTime.utc(2026, 3, 1, 6)),
+      ]);
+
+      await pumpHistory(tester, ibuprofen.id);
+
+      expect(listedDoses(tester), [('250 mg', 'Mar 1, 2026 · 7:00 AM')]);
+    },
+    // Skipped elsewhere: run with TZ=Europe/Warsaw to execute it.
+    skip: !warsawOffset,
+  );
+
   testWidgets('AC-07: with no Doses the history says so for this Medicine '
       'and offers to log the first one', (tester) async {
     await pumpHistory(tester, ibuprofen.id);

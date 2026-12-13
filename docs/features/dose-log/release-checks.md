@@ -24,7 +24,7 @@ The automated suite (`flutter test`) covers every acceptance criterion and the v
 | DL-2 | Time to show a Dose history | spec §6 "Time to show a Dose history"; SAD QG-3 | With the DL-2 data, open the history of the Medicine with 2,000 Doses 10 times. In Flutter DevTools' performance view, measure from the tap on SCR-01 to the first frame showing its newest Doses | every run ≤ 200 ms |
 | DL-3 | Offline operation | spec §6 "Offline operation"; SAD QG-2b; AC-15 | Turn on airplane mode. Log a Dose, view its history, correct it, delete it, delete a Medicine with its Doses | all five work with no error |
 | DL-4 | Durability across force-quit and restart | spec §6 "Durability"; SAD QG-2a; AC-14 | Log, correct and delete a few Doses, note the history, force-quit the app and reopen it. Then restart the phone and reopen it | the history is identical both times: 0 Doses lost, 0 deleted Doses back |
-| DL-5 | Clock-change rules in a pinned zone | sad.md §8 "Time"; §11 DST risk; AC-02 | On the development machine run `TZ=Europe/Kyiv flutter test test/core/time/` and check the output shows no skipped test | all tests pass, the two DST cases ran (not skipped) |
+| DL-5 | Clock-change rules and time zones in pinned zones | sad.md §8 "Time"; §11 DST risk; AC-02, AC-06b | On the development machine run `TZ=Europe/Kyiv flutter test test/core/time/` and then `TZ=Europe/Warsaw flutter test test/features/doses/presentation/dose_history_screen_test.dart`, and check neither output shows a skipped test | all tests pass; the two DST cases and the AC-06b Warsaw case ran (not skipped) |
 
 ## Results
 
