@@ -93,8 +93,8 @@ final doseFormProvider =
     );
 
 /// Delete Medicine on the Dose history (AC-12, dose-log ADR-0002): its
-/// state is `AsyncValue.error` when counting or deleting failed
-/// unexpectedly.
+/// state is loading while counting or deleting runs, and `AsyncValue.error`
+/// when either failed unexpectedly.
 class DeleteMedicineNotifier extends Notifier<AsyncValue<void>> {
   @override
   AsyncValue<void> build() => const AsyncData(null);
@@ -102,6 +102,7 @@ class DeleteMedicineNotifier extends Notifier<AsyncValue<void>> {
   /// How many Doses go with the Medicine, or `null` when counting failed
   /// (see [state]).
   Future<int?> countDoses(String medicineId) async {
+    state = const AsyncLoading();
     final next = await AsyncValue.guard(
       () => ref.read(deleteMedicineWithDosesProvider).countDoses(medicineId),
     );

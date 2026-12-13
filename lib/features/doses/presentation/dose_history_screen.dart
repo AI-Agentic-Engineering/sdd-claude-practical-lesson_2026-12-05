@@ -120,8 +120,8 @@ class DoseHistoryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Keeps the Delete Medicine notifier alive across its dialog.
-    ref.watch(deleteMedicineProvider);
+    // Also keeps the Delete Medicine notifier alive across its dialog.
+    final deleting = ref.watch(deleteMedicineProvider).isLoading;
     final medicines = ref.watch(medicinesProvider);
     final Medicine? medicine = switch (medicines) {
       AsyncData(value: final list) =>
@@ -150,7 +150,8 @@ class DoseHistoryScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Delete Medicine',
             icon: const Icon(Icons.delete_outline),
-            onPressed: medicine == null
+            // Disabled while a count or delete runs: one warning at a time.
+            onPressed: medicine == null || deleting
                 ? null
                 : () => _deleteMedicine(context, ref, name),
           ),

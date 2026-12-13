@@ -32,7 +32,7 @@
 | T22 | Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5 | tests | MykhailoYarushevskyi | S | T21 | done | COMMIT |
 | T23 | End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history | tests | MykhailoYarushevskyi | S | T22 | done | COMMIT |
 | T24 | Delete Medicine: test the failed Doses count (no warning, a message, nothing deleted) | ui | MykhailoYarushevskyi | S | T23 | done | COMMIT |
-| T25 | Delete Medicine: disable the button while a count or delete is running | ui | MykhailoYarushevskyi | S | T24 | todo | — |
+| T25 | Delete Medicine: disable the button while a count or delete is running | ui | MykhailoYarushevskyi | S | T24 | done | COMMIT |
 | T26 | SCR-04: limit the Medicines load-error state to log mode so a Dose can still be corrected or deleted | ui | MykhailoYarushevskyi | S | T25 | todo | — |
 
 T16–T23 are follow-up tasks for the review-2026-12-13 *Fix now* findings (R8, R9, R5, R6, R7, R1, R2, R3).

@@ -544,7 +544,7 @@
         "test/features/doses/presentation/dose_providers_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t25-delete-medicine-in-flight.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T26",

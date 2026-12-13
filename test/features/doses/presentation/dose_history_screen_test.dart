@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,19 @@ import '../../medicines/fake_medicine_repository.dart';
 import '../../medicines/medicine_fixtures.dart';
 import '../dose_fixtures.dart';
 import '../fake_dose_repository.dart';
+
+/// Holds every Doses count open until [release] completes.
+class _HeldCountDoseRepository extends FakeDoseRepository {
+  _HeldCountDoseRepository(super.seed);
+
+  final release = Completer<void>();
+
+  @override
+  Future<int> countForMedicine(String medicineId) async {
+    await release.future;
+    return super.countForMedicine(medicineId);
+  }
+}
 
 final ibuprofen = medicine(id: fixtureIdFor(1), name: 'Ibuprofen');
 final paracetamol = medicine(id: fixtureIdFor(2), name: 'Paracetamol');
@@ -350,6 +365,27 @@ void main() {
       expect(medicines.deletes, isEmpty);
       expect(medicines.all, [ibuprofen, paracetamol]);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('review r2 N2: Delete Medicine is disabled while it runs, so '
+        'a second tap opens no second warning', (tester) async {
+      final held = _HeldCountDoseRepository([
+        dose(id: doseIdFor(1), medicineId: ibuprofen.id),
+      ]);
+      doses = held;
+      await pumpHistory(tester, ibuprofen.id);
+      final button = find.widgetWithIcon(IconButton, Icons.delete_outline);
+
+      await tester.tap(button);
+      await tester.pump();
+
+      expect(tester.widget<IconButton>(button).onPressed, isNull);
+      await tester.tap(button, warnIfMissed: false);
+      held.release.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(inDialog('Its 1 Dose will also be deleted.'), findsOneWidget);
     });
   });
 }

@@ -258,5 +258,15 @@ void main() {
       expect(await notifier.countDoses(ibuprofen.id), 1);
       expect(c.read(deleteMedicineProvider), isA<AsyncData<void>>());
     });
+
+    test('review r2 N2: the state is loading while the count runs', () async {
+      final counting = c
+          .read(deleteMedicineProvider.notifier)
+          .countDoses(ibuprofen.id);
+
+      expect(c.read(deleteMedicineProvider), isA<AsyncLoading<void>>());
+      expect(await counting, 1);
+      expect(c.read(deleteMedicineProvider), isA<AsyncData<void>>());
+    });
   });
 }
