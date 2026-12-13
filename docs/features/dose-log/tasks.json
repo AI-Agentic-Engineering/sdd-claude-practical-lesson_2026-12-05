@@ -564,6 +564,24 @@
       ],
       "file": "docs/features/dose-log/tasks/t26-correct-mode-medicines-error.md",
       "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "SCR-04 correct mode: show \"Medicine unavailable\" when the Medicine name cannot be loaded",
+      "layer": "ui",
+      "deps": [
+        "T26"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "`flutter test` passes in full; `flutter analyze` and `dart format --set-exit-if-changed .` clean",
+      "files_hint": [
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/features/doses/presentation/dose_form_screen_test.dart"
+      ],
+      "file": "docs/features/dose-log/tasks/t27-correct-mode-medicine-name-unavailable.md",
+      "status": "todo"
     }
   ]
 }
