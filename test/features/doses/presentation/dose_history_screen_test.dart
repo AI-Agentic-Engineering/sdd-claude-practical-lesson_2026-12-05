@@ -330,5 +330,26 @@ void main() {
       expect(medicines.all, [ibuprofen, paracetamol]);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('review r2 N1: a failed Doses count shows no warning, says '
+        'so, and keeps the Medicine and its Doses', (tester) async {
+      seedIbuprofenDoses(3);
+      doses.failWith = StateError('disk full');
+      await pumpHistory(tester, ibuprofen.id);
+
+      await tester.tap(find.byTooltip('Delete Medicine'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.text("Couldn't delete the Medicine. Try again."),
+        findsOneWidget,
+      );
+      expect(find.byType(DoseHistoryScreen), findsOneWidget);
+      expect(find.byType(ListTile), findsNWidgets(3));
+      expect(medicines.deletes, isEmpty);
+      expect(medicines.all, [ibuprofen, paracetamol]);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

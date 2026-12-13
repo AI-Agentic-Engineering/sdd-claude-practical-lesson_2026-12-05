@@ -21,7 +21,8 @@ class FakeDoseRepository implements DoseRepository {
   /// Every deleted id, in order.
   final deletes = <String>[];
 
-  /// When set, every write throws it (an unexpected storage failure).
+  /// When set, every write and every count throws it (an unexpected storage
+  /// failure).
   Object? failWith;
 
   /// When set, `watchForMedicine` emits this error.
@@ -57,8 +58,10 @@ class FakeDoseRepository implements DoseRepository {
   Future<Dose?> findById(String id) async => _rows[id];
 
   @override
-  Future<int> countForMedicine(String medicineId) async =>
-      _rows.values.where((d) => d.medicineId == medicineId).length;
+  Future<int> countForMedicine(String medicineId) async {
+    if (failWith != null) throw failWith!;
+    return _rows.values.where((d) => d.medicineId == medicineId).length;
+  }
 
   @override
   Future<void> insert(Dose dose) async => _write(dose);

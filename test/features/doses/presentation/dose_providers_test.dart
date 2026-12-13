@@ -208,16 +208,16 @@ void main() {
 
   group('review R5: Delete Medicine through its notifier', () {
     late FakeMedicineRepository medicines;
+    late FakeDoseRepository doses;
     late ProviderContainer c;
 
     setUp(() {
       medicines = FakeMedicineRepository([ibuprofen]);
+      doses = FakeDoseRepository([dose(medicineId: ibuprofen.id)]);
       c = ProviderContainer(
         overrides: [
           medicineRepositoryProvider.overrideWithValue(medicines),
-          doseRepositoryProvider.overrideWithValue(
-            FakeDoseRepository([dose(medicineId: ibuprofen.id)]),
-          ),
+          doseRepositoryProvider.overrideWithValue(doses),
         ],
       );
       c.listen(deleteMedicineProvider, (_, _) {});
@@ -244,6 +244,19 @@ void main() {
 
       expect(deleted, isFalse);
       expect(c.read(deleteMedicineProvider).error, isA<StateError>());
+    });
+
+    test('review r2 N1: a failed count returns null with AsyncValue.error, '
+        'and a later successful count resets the state', () async {
+      final notifier = c.read(deleteMedicineProvider.notifier);
+      doses.failWith = StateError('disk full');
+
+      expect(await notifier.countDoses(ibuprofen.id), isNull);
+      expect(c.read(deleteMedicineProvider).error, isA<StateError>());
+
+      doses.failWith = null;
+      expect(await notifier.countDoses(ibuprofen.id), 1);
+      expect(c.read(deleteMedicineProvider), isA<AsyncData<void>>());
     });
   });
 }

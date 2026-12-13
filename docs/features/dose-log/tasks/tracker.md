@@ -31,7 +31,7 @@
 | T21 | End-to-end AC-02b: two 250 mg Doses at 08:00 through SCR-04, no warning, the one logged last on top | tests | MykhailoYarushevskyi | S | T20 | done | COMMIT |
 | T22 | Pin the AC-06b Kyiv-to-Warsaw outcome with a literal expected time, and add the TZ run to DL-5 | tests | MykhailoYarushevskyi | S | T21 | done | COMMIT |
 | T23 | End-to-end AC-08: changing the Medicine's Half-life keeps the same Dose history | tests | MykhailoYarushevskyi | S | T22 | done | COMMIT |
-| T24 | Delete Medicine: test the failed Doses count (no warning, a message, nothing deleted) | ui | MykhailoYarushevskyi | S | T23 | todo | — |
+| T24 | Delete Medicine: test the failed Doses count (no warning, a message, nothing deleted) | ui | MykhailoYarushevskyi | S | T23 | done | COMMIT |
 | T25 | Delete Medicine: disable the button while a count or delete is running | ui | MykhailoYarushevskyi | S | T24 | todo | — |
 | T26 | SCR-04: limit the Medicines load-error state to log mode so a Dose can still be corrected or deleted | ui | MykhailoYarushevskyi | S | T25 | todo | — |
 
