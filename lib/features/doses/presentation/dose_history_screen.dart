@@ -3,30 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_paths.dart';
-import '../../../core/text/decimal_input.dart';
-import '../../../core/time/local_minute.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
-import '../domain/dose_amount.dart';
 import 'dose_form_screen.dart';
+import 'dose_format.dart';
 import 'dose_providers.dart';
-
-/// A Dose amount as entered, without trailing zeros: "250 mg", "0.5 mg"
-/// (sad.md §8 Display formatting).
-String formatDoseAmount(DoseAmount amount) => '${formatDecimal(amount.mg)} mg';
-
-/// A stored UTC instant in the phone's current local time, with the
-/// platform's own date and time formats: "Mar 2, 2026 · 8:00 AM" (AC-06b).
-String formatDoseTime(BuildContext context, DateTime utc) {
-  final l10n = MaterialLocalizations.of(context);
-  final local = utcToLocal(utc);
-  final time = l10n.formatTimeOfDay(
-    TimeOfDay.fromDateTime(local),
-    alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-  );
-  return '${l10n.formatShortDate(local)} · $time';
-}
 
 /// SCR-03 Dose history: one Medicine's Doses, newest first (ux-flows
 /// Flow US-02).

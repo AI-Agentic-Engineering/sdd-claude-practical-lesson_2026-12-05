@@ -374,7 +374,7 @@
         "test/features/doses/presentation/dose_format_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t16-dose-format.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

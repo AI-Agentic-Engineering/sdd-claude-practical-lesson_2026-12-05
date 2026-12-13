@@ -11,7 +11,7 @@ import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
 import '../domain/dose_failure.dart';
 import '../domain/save_dose.dart';
-import 'dose_history_screen.dart';
+import 'dose_format.dart';
 import 'dose_providers.dart';
 
 /// What correct mode pops with.
