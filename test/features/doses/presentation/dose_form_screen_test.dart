@@ -537,6 +537,40 @@ void main() {
       ]);
     });
 
+    group('review r2 N3: with Medicines that cannot be loaded', () {
+      setUp(() => medicines.listError = StateError('disk'));
+
+      testWidgets('AC-09: the Dose still opens filled and a correction '
+          'saves', (tester) async {
+        await openCorrect(tester, '2500 mg');
+
+        expect(find.text("Couldn't load your Medicines."), findsNothing);
+        expect(amountText(tester), '2500');
+        expect(find.text(shown(eightLocal)), findsOneWidget);
+
+        await enterAmount(tester, '250');
+        await tapSave(tester);
+
+        expect(find.byType(DoseFormScreen), findsNothing);
+        expect(find.text('Dose saved'), findsOneWidget);
+        expect(doses.writes.single.id, doseIdFor(1));
+        expect(doses.writes.single.amount.mg, 250);
+      });
+
+      testWidgets('AC-11: Delete Dose still works', (tester) async {
+        await openCorrect(tester, '150 mg');
+
+        await tester.tap(find.byTooltip('Delete Dose'));
+        await tester.pumpAndSettle();
+        await tester.tap(inDialog('Delete'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(DoseFormScreen), findsNothing);
+        expect(find.text('Dose deleted'), findsOneWidget);
+        expect(doses.deletes, [doseIdFor(2)]);
+      });
+    });
+
     testWidgets('a Dose that no longer exists returns to the history', (
       tester,
     ) async {

@@ -257,8 +257,9 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
       );
     }
 
-    if (medicines case AsyncError()) {
+    if (!_isCorrect && medicines is AsyncError) {
       // Like SCR-01: never an empty picker that blames the Medicine taker.
+      // Correct mode needs no picker, so a Dose can still be corrected.
       return Scaffold(
         appBar: AppBar(title: title),
         body: const Center(child: Text("Couldn't load your Medicines.")),
