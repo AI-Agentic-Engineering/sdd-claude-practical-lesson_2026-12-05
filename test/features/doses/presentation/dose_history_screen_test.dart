@@ -290,5 +290,24 @@ void main() {
       expect(find.text('stand-in list'), findsOneWidget);
       expect(await doses.countForMedicine(paracetamol.id), 1);
     });
+
+    testWidgets('review R5: a storage failure says so and stays on the '
+        'history with the Medicine and its Doses', (tester) async {
+      seedIbuprofenDoses(3);
+      medicines.failWith = StateError('disk full');
+      await openWarning(tester);
+
+      await tester.tap(inDialog('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text("Couldn't delete the Medicine. Try again."),
+        findsOneWidget,
+      );
+      expect(find.byType(DoseHistoryScreen), findsOneWidget);
+      expect(find.byType(ListTile), findsNWidgets(3));
+      expect(medicines.all, [ibuprofen, paracetamol]);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

@@ -91,3 +91,44 @@ final doseFormProvider =
     NotifierProvider.autoDispose<DoseFormNotifier, AsyncValue<DoseSaveResult?>>(
       DoseFormNotifier.new,
     );
+
+/// Delete Medicine on the Dose history (AC-12, dose-log ADR-0002): its
+/// state is `AsyncValue.error` when counting or deleting failed
+/// unexpectedly.
+class DeleteMedicineNotifier extends Notifier<AsyncValue<void>> {
+  @override
+  AsyncValue<void> build() => const AsyncData(null);
+
+  /// How many Doses go with the Medicine, or `null` when counting failed
+  /// (see [state]).
+  Future<int?> countDoses(String medicineId) async {
+    final next = await AsyncValue.guard(
+      () => ref.read(deleteMedicineWithDosesProvider).countDoses(medicineId),
+    );
+    if (!ref.mounted) return next.value;
+    state = switch (next) {
+      AsyncError(:final error, :final stackTrace) => AsyncError(
+        error,
+        stackTrace,
+      ),
+      _ => const AsyncData(null),
+    };
+    return next.value;
+  }
+
+  /// Deletes the Medicine and its Doses. Returns `false` when deleting failed
+  /// unexpectedly (see [state]).
+  Future<bool> delete(String medicineId) async {
+    state = const AsyncLoading();
+    final next = await AsyncValue.guard(
+      () => ref.read(deleteMedicineWithDosesProvider).call(medicineId),
+    );
+    if (ref.mounted) state = next;
+    return !next.hasError;
+  }
+}
+
+final deleteMedicineProvider =
+    NotifierProvider.autoDispose<DeleteMedicineNotifier, AsyncValue<void>>(
+      DeleteMedicineNotifier.new,
+    );

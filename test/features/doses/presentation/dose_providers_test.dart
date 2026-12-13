@@ -8,7 +8,9 @@ import 'package:medicine_level_tracker/features/doses/domain/dose_amount.dart';
 import 'package:medicine_level_tracker/features/doses/domain/dose_failure.dart';
 import 'package:medicine_level_tracker/features/doses/domain/save_dose.dart';
 import 'package:medicine_level_tracker/features/doses/presentation/dose_providers.dart';
+import 'package:medicine_level_tracker/features/medicines/presentation/medicine_providers.dart';
 
+import '../../medicines/fake_medicine_repository.dart';
 import '../../medicines/medicine_fixtures.dart';
 import '../dose_fixtures.dart';
 import '../fake_dose_repository.dart';
@@ -202,5 +204,46 @@ void main() {
         );
       },
     );
+  });
+
+  group('review R5: Delete Medicine through its notifier', () {
+    late FakeMedicineRepository medicines;
+    late ProviderContainer c;
+
+    setUp(() {
+      medicines = FakeMedicineRepository([ibuprofen]);
+      c = ProviderContainer(
+        overrides: [
+          medicineRepositoryProvider.overrideWithValue(medicines),
+          doseRepositoryProvider.overrideWithValue(
+            FakeDoseRepository([dose(medicineId: ibuprofen.id)]),
+          ),
+        ],
+      );
+      c.listen(deleteMedicineProvider, (_, _) {});
+    });
+
+    tearDown(() => c.dispose());
+
+    test('counts the Doses and deletes the Medicine', () async {
+      final notifier = c.read(deleteMedicineProvider.notifier);
+
+      expect(await notifier.countDoses(ibuprofen.id), 1);
+      expect(await notifier.delete(ibuprofen.id), isTrue);
+      expect(medicines.deletes, [ibuprofen.id]);
+      expect(c.read(deleteMedicineProvider), isA<AsyncData<void>>());
+    });
+
+    test('a storage failure becomes AsyncValue.error and delete returns '
+        'false', () async {
+      medicines.failWith = StateError('disk full');
+
+      final deleted = await c
+          .read(deleteMedicineProvider.notifier)
+          .delete(ibuprofen.id);
+
+      expect(deleted, isFalse);
+      expect(c.read(deleteMedicineProvider).error, isA<StateError>());
+    });
   });
 }

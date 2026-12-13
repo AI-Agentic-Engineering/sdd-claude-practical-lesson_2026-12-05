@@ -416,7 +416,7 @@
         "test/features/doses/presentation/dose_providers_test.dart"
       ],
       "file": "docs/features/dose-log/tasks/t18-delete-medicine-error.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T19",

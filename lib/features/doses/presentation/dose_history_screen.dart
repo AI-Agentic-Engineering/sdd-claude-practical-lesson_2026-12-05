@@ -66,15 +66,17 @@ class DoseHistoryScreen extends ConsumerWidget {
 
   /// SCR-06: warns how many Doses go with the Medicine, and deletes both
   /// only after a confirmation, also with no Doses (AC-12, dose-log
-  /// ADR-0002). A confirmed delete returns to the Medicines list.
+  /// ADR-0002). A confirmed delete returns to the Medicines list; a failure
+  /// says so and stays here.
   Future<void> _deleteMedicine(
     BuildContext context,
     WidgetRef ref,
     String name,
   ) async {
-    final deleteMedicine = ref.read(deleteMedicineWithDosesProvider);
-    final count = await deleteMedicine.countDoses(medicineId);
+    final notifier = ref.read(deleteMedicineProvider.notifier);
+    final count = await notifier.countDoses(medicineId);
     if (!context.mounted) return;
+    if (count == null) return _couldNotDelete(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -97,12 +99,29 @@ class DoseHistoryScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    await deleteMedicine(medicineId);
-    if (context.mounted) context.go(AppPaths.list);
+    final deleted = await notifier.delete(medicineId);
+    if (!context.mounted) return;
+    if (deleted) {
+      context.go(AppPaths.list);
+    } else {
+      _couldNotDelete(context);
+    }
+  }
+
+  static void _couldNotDelete(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't delete the Medicine. Try again."),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps the Delete Medicine notifier alive across its dialog.
+    ref.watch(deleteMedicineProvider);
     final medicines = ref.watch(medicinesProvider);
     final Medicine? medicine = switch (medicines) {
       AsyncData(value: final list) =>
