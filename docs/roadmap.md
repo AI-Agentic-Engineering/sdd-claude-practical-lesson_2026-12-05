@@ -79,5 +79,5 @@ No wave has two steps: the slices form a chain. Parallelism lives inside each st
 
 | Step | Shipped | Link |
 |---|---|---|
-| 2 · Medicines register | 2026-12-05 | [changelog](./features/medicines-register/_ship/changelog.md) · PR: pending |
+| 2 · Medicines register | 2026-12-05 | [changelog](./features/medicines-register/_ship/changelog.md) · PR: done |
 | 3 · Dose log | 2026-12-13 | [changelog](./features/dose-log/_ship/changelog.md) · [PR #1](https://github.com/AI-Agentic-Engineering/sdd-claude-practical-lesson_2026-12-05/pull/1) |
