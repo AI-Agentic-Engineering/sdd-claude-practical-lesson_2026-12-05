@@ -2,7 +2,7 @@
 status: Draft
 owner: "MykhailoYarushevskyi"
 reviewers: ["Tech Lead", "Security Lead"]
-updated_at: "2026-12-14"
+updated_at: "2026-12-16"
 feature_size: "S"
 ---
 
@@ -104,7 +104,7 @@ The handovers are carried as follows. `dose-log` §1 asks for ACs showing that R
 
 **Given** at the Chosen moment the Medicine taker's Medicines have exact Remaining amounts of 12.5 mg, 0.374 mg and 0.004 mg, one more has Doses counted that have all but disappeared, and one has no Dose counted
 **When** they look at the estimate
-**Then** amounts are rounded to two decimals and shown without trailing zeros: "12.5 mg" and "0.37 mg". An amount above zero but under 0.01 mg is shown as "less than 0.01 mg", and so is the amount of any Medicine with at least one Dose counted, however little of it is left. "0 mg" is shown only for a Medicine with no Dose counted at the Chosen moment
+**Then** amounts are rounded to two decimals and shown without trailing zeros: "12.5 mg" and "0.37 mg". An amount above zero but under 0.01 mg is shown as "less than 0.01 mg", and so is the amount of any Medicine with at least one Dose counted, however little of it is left. "0 mg" is shown only for a Medicine with no Dose counted at the Chosen moment. An amount above 1,000,000 mg is shown as "more than 1,000,000 mg" (AC-11)
 
 ### AC-04 (US-01) — happy path ("now" follows the clock)
 
@@ -122,19 +122,19 @@ The handovers are carried as follows. `dose-log` §1 asks for ACs showing that R
 
 **Given** the Medicine taker has registered "Ibuprofen" and "Paracetamol" and has not logged any Dose
 **When** they open the estimate
-**Then** each Medicine shows 0 mg with 0 Doses counted, and the app tells them to log their first Dose and lets them go straight to the Dose form
+**Then** each Medicine shows 0 mg with 0 Doses counted, and the app tells them to log their first Dose and lets them go straight to the Dose form. This prompt depends only on whether any Dose has been logged for any Medicine, not on the Chosen moment: once one Medicine has a Dose, the prompt is gone, even at a moment before that Dose (AC-08) and even if other Medicines have no Dose
 
 ### AC-06 (US-01) — error (records cannot be read)
 
 **Given** the app cannot read the Medicine taker's Medicines or Doses, for example because the phone's storage fails
-**When** they open the estimate
-**Then** the app shows no Remaining amounts at all, neither partial amounts nor zeros. It says it couldn't load their records and lets them try again
+**When** they open the estimate, or the records stop loading while the estimate is shown
+**Then** the app shows no Remaining amounts at all, neither partial amounts, nor zeros, nor amounts it showed earlier. It says it couldn't load their records and lets them try again. This holds even if the records of only one Medicine cannot be read
 
 ### AC-07 (US-02) — happy path (choosing the moment)
 
 **Given** the Medicine taker opened the estimate at 10:30 on 14 March
 **When** they pick 1 March without changing the time
-**Then** the Chosen moment becomes 10:30 on 1 March and every amount is shown for that moment. They can also set the time to the minute. Any past or future date can be picked, with no earliest or latest limit. A picked moment stays fixed (it does not follow the clock) and is shown above the amounts, and one tap brings the estimate back to now. A local time that happens twice when the clocks go back is taken as its first occurrence, and a local time skipped when the clocks go forward is moved one hour later, as for Doses (dose-log AC-02)
+**Then** the Chosen moment becomes 10:30 on 1 March and every amount is shown for that moment. They can also set the time to the minute. Any date from 1 January 1900 to 31 December 2100 can be picked, in the past or the future. Confirming a pick always fixes the moment, even if it is today and the current minute, and a time left unchanged is the time of the Chosen moment shown just before the pick. A picked moment stays fixed (it does not follow the clock) and is shown above the amounts, and one tap brings the estimate back to now. A local time that happens twice when the clocks go back is taken as its first occurrence, and a local time skipped when the clocks go forward is moved one hour later, as for Doses (dose-log AC-02). If the phone's time zone changes while a picked moment is selected, it stays the same real moment: the local time shown for it changes, and the amounts do not
 
 ### AC-08 (US-02) — domain invariant (only Doses at or before the moment count)
 
@@ -146,19 +146,19 @@ The handovers are carried as follows. `dose-log` §1 asks for ACs showing that R
 
 **Given** "Ibuprofen" has a Half-life of 4 hours and a single 100 mg Dose logged at 08:00 today, and it is now 10:00
 **When** the Medicine taker picks 16:00 today
-**Then** "Ibuprofen" shows 25 mg, and the app states that no future Doses are assumed: only Doses already logged are counted
+**Then** "Ibuprofen" shows 25 mg, and the app states that no future Doses are assumed: only Doses already logged are counted. This statement is shown for as long as the Chosen moment is later than the phone's clock, and disappears once it no longer is
 
 ### AC-10 (US-03) — happy path (checking a value)
 
 **Given** "Ibuprofen" has a Half-life of 4 hours and "Amiodarone" a Half-life of 58 days, both with Doses
 **When** the Medicine taker looks at their rows and then taps "Ibuprofen"
-**Then** each row shows its Half-life as it was entered in the Medicines register ("4 hours", "58 days") and the number of Doses counted. The tap opens the Dose history of "Ibuprofen". Coming back shows the estimate for the same Chosen moment: a picked moment is kept, and "now" is still now
+**Then** each row shows its Half-life as it was entered in the Medicines register ("4 hours", "58 days") and the number of Doses counted. The tap opens the Dose history of "Ibuprofen". Coming back shows the estimate for the same Chosen moment: a picked moment is kept, and "now" is still now. A picked moment is also kept when they go from an empty state to the Medicine or Dose form and come back, and while the app is in the background. It goes back to now when they leave the estimate for the Medicines list or the app is started afresh
 
 ### AC-11 (US-03) — domain invariant (any positive Half-life gives a finite amount)
 
-**Given** "Fast" has a Half-life of 0.000001 hours, "Faster" 10^-300 hours, "Slow" 10,000,000,000 days and "Slower" 10^300 days, each with a single 100 mg Dose taken at 08:00 yesterday, and "Ibuprofen" is as in AC-01
+**Given** "Fast" has a Half-life of 0.000001 hours, "Faster" 10^-300 hours, "Slow" 10,000,000,000 days and "Slower" 10^300 days, each with a single 100 mg Dose taken at 08:00 yesterday, "Huge" has a Half-life of 4 hours and two Doses of 10^308 mg each taken at 08:00 yesterday, and "Ibuprofen" is as in AC-01
 **When** the Medicine taker opens the estimate
-**Then** "Fast" and "Faster" show "less than 0.01 mg", "Slow" and "Slower" show 100 mg, and "Ibuprofen" shows its normal amount. No row ever shows an error, a value that is not a number or an infinite value for any Half-life the Medicines register accepts, because a Half-life is always a positive duration. A problem with one Medicine never hides the others
+**Then** "Fast" and "Faster" show "less than 0.01 mg", "Slow" and "Slower" show 100 mg, "Huge" shows "more than 1,000,000 mg", and "Ibuprofen" shows its normal amount. No row ever shows an error, a value that is not a number or an infinite value for any Half-life the Medicines register accepts and any Doses the Dose log accepts, because a Half-life is always a positive duration and a Dose amount a positive number of mg. Any Remaining amount above 1,000,000 mg is shown as "more than 1,000,000 mg". So no row has an error state of its own: records that cannot be read are covered by AC-06
 
 ### AC-12 (US-04) — cross-context (a Dose is corrected or deleted)
 
@@ -197,7 +197,7 @@ The handovers are carried as follows. `dose-log` §1 asks for ACs showing that R
 | Accuracy of the Remaining amount | Within 0.01 mg of the half-life formula on 100% of the hand-calculated reference cases (AC-01, AC-02, AC-02b, AC-08, AC-09, AC-11, AC-13) | automated test suite |
 | Time to show the estimate | ≤ 200 ms for 20 Medicines and 10,000 Doses in total, from the tap that opens the estimate or picks a new moment to the first frame showing every amount | performance test in profile mode on the reference phone (the owner's own phone), its model and OS version recorded with the results |
 | Freshness | While "now" is selected, the moment used is never more than 60 s behind the phone's clock. A Dose or Medicine change made elsewhere shows on the first frame after coming back to the estimate (AC-04, AC-12 – AC-14) | automated tests with a controlled clock |
-| Extreme Half-lives | 0 error or non-finite values across the range the Medicines register accepts, including the reference Half-lives 0.000001 hours, 10^-300 hours, 10,000,000,000 days and 10^300 days (AC-11) | automated test suite |
+| Extreme Half-lives | 0 error or non-finite values across the range the Medicines register accepts, including the reference Half-lives 0.000001 hours, 10^-300 hours, 10,000,000,000 days and 10^300 days, and a total of two 10^308 mg Doses (AC-11) | automated test suite |
 | Notice visibility | The approximation notice is in view in 100% of the states that show an amount, including a list of 20 Medicines scrolled to its end (AC-15) | automated screen tests |
 | Offline operation | 100% of this slice's features work with no network connection | test pass with the phone in airplane mode |
 
@@ -222,4 +222,4 @@ The handovers are carried as follows. `dose-log` §1 asks for ACs showing that R
 
 ## 8. Open questions
 
-None. The scope question (roadmap D1) was decided by the owner on 2026-12-05. `medicines-register` §8 Q-1 (Half-lives at extreme values), which was due before this spec, is answered at product level by AC-11, and how to calculate it is left to `design`. Every other decision comes from the idea brief, the whole-product spec, the step-2 and step-3 handovers, or this spec's interview on 2026-12-14.
+None. The scope question (roadmap D1) was decided by the owner on 2026-12-05. `medicines-register` §8 Q-1 (Half-lives at extreme values), which was due before this spec, is answered at product level by AC-11, and how to calculate it is left to `design`. Every other decision comes from the idea brief, the whole-product spec, the step-2 and step-3 handovers, or this spec's interview on 2026-12-14. The clarify sweep on 2026-12-16 resolved nine ambiguities in place (AC-03, AC-05b, AC-06, AC-07, AC-09, AC-10, AC-11 and §6) and deferred none.
