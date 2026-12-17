@@ -9,8 +9,8 @@ files_hint: ["lib/core/time/local_date_time_format.dart", "lib/features/doses/pr
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-17; the source always wins. To the executing agent: work from

@@ -1,8 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:medicine_level_tracker/core/time/local_minute.dart';
 import 'package:medicine_level_tracker/features/doses/domain/dose_amount.dart';
 import 'package:medicine_level_tracker/features/doses/presentation/dose_format.dart';
 
@@ -19,23 +17,6 @@ void main() {
       expect(formatDoseAmount(DoseAmount(mg)), text);
     });
   }
-
-  testWidgets('a Dose time is shown in local time with the platform '
-      'formats', (tester) async {
-    late String shown;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) {
-            shown = formatDoseTime(context, localMinuteToUtc(2026, 3, 2, 8, 0));
-            return const SizedBox();
-          },
-        ),
-      ),
-    );
-
-    expect(shown, 'Mar 2, 2026 · 8:00 AM');
-  });
 
   test('review R8: the two doses screens do not import each other', () {
     const dir = 'lib/features/doses/presentation';

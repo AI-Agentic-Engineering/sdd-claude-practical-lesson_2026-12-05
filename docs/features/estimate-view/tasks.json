@@ -35,7 +35,7 @@
         "test/features/doses/presentation/dose_format_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t2-shared-date-time-format.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
