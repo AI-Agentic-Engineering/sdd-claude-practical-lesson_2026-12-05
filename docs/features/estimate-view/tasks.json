@@ -15,7 +15,7 @@
         "test/features/medicines/domain/half_life_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t1-half-life-hours.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

@@ -13,7 +13,7 @@ enum HalfLifeUnit {
 }
 
 /// A Medicine's Half-life, kept exactly as entered: an amount and its unit
-/// (ADR-0001). [elapsed] is the only conversion to elapsed time.
+/// (ADR-0001). [hours] is the only conversion to a common unit.
 final class HalfLife {
   const HalfLife(this.amount, this.unit);
 
@@ -30,11 +30,10 @@ final class HalfLife {
     return Valid(HalfLife(amount, unit));
   }
 
-  /// The Half-life as elapsed time (hours ×1, days ×24).
-  Duration get elapsed => Duration(
-    microseconds: (amount * unit.hoursPerUnit * Duration.microsecondsPerHour)
-        .round(),
-  );
+  /// The Half-life in hours (hours ×1, days ×24), never rounded, so every
+  /// accepted Half-life stays above 0 (estimate-view ADR-0002). An extremely
+  /// long one may overflow to infinity.
+  double get hours => amount * unit.hoursPerUnit;
 
   @override
   bool operator ==(Object other) =>
