@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/time/local_date_time_format.dart';
 import '../../../core/widgets/empty_state_message.dart';
+import '../../../core/widgets/load_failure_message.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/half_life_format.dart';
 import '../../medicines/presentation/medicine_providers.dart';
@@ -70,7 +71,8 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
     // Error first, and never `.value`: a failure shows no amounts (AC-06).
     return switch (ref.watch(estimateProvider)) {
       AsyncError() => _scaffold(
-        _LoadFailure(
+        LoadFailureMessage(
+          message: "Couldn't load your records.",
           onTryAgain: () => ref
             ..invalidate(medicinesProvider)
             ..invalidate(allDosesProvider),
@@ -299,33 +301,6 @@ class _Row extends StatelessWidget {
       ),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.push(AppPaths.doseHistory(medicine.id)),
-    );
-  }
-}
-
-/// The records cannot be read: no moment, row or notice (AC-06).
-class _LoadFailure extends StatelessWidget {
-  const _LoadFailure({required this.onTryAgain});
-
-  final VoidCallback onTryAgain;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              "Couldn't load your records.",
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            FilledButton(onPressed: onTryAgain, child: const Text('Try again')),
-          ],
-        ),
-      ),
     );
   }
 }

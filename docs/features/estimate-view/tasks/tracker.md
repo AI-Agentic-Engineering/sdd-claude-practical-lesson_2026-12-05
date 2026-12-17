@@ -25,7 +25,7 @@
 | T15 | Write the estimate release checks and update the docs the slice changes | docs | MykhailoYarushevskyi | S | T13, T14 | done | COMMIT |
 | T16 | Keep the future-Dose statement, the notice and the rows usable at enlarged text sizes | ui | MykhailoYarushevskyi | S | T11 | done | COMMIT |
 | T17 | Make the AC-14 first-frame test able to fail | tests | MykhailoYarushevskyi | S | T8 | done | COMMIT |
-| T18 | Let the Medicines list try again after a failed read | ui | MykhailoYarushevskyi | S | T12 | todo | — |
+| T18 | Let the Medicines list try again after a failed read | ui | MykhailoYarushevskyi | S | T12 | done | COMMIT |
 | T19 | Make release check EV-3 possible to carry out | docs | MykhailoYarushevskyi | S | T15 | done | COMMIT |
 
 **Total:** 19 tasks (T16 to T19 from the review of 2026-12-17), ~12 person-days of size (S ≈ ½ day, M ≈ 1 day for one developer).

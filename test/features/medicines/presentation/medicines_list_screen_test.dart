@@ -204,6 +204,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('review R-4: after a failed read, Try again reads the Medicines '
+      'again', (tester) async {
+    repository = FakeMedicineRepository([medicine()])
+      ..listError = Exception('disk I/O error');
+    await pumpApp(tester);
+    final tryAgain = find.widgetWithText(FilledButton, 'Try again');
+    expect(tryAgain, findsOneWidget);
+
+    // Still failing: the same message, and another try.
+    await tester.tap(tryAgain);
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't load your Medicines."), findsOneWidget);
+
+    repository.listError = null;
+    await tester.tap(tryAgain);
+    await tester.pumpAndSettle();
+    expect(find.text("Couldn't load your Medicines."), findsNothing);
+    expect(tryAgain, findsNothing);
+    expect(listedTitles(tester), ['Ibuprofen']);
+    expect(find.byTooltip('Remaining amounts'), findsOneWidget);
+  });
+
   testWidgets('a list that cannot be loaded shows an error, not a crash', (
     tester,
   ) async {

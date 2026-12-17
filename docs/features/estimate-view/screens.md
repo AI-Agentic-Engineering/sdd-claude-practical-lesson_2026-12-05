@@ -26,14 +26,14 @@ Times in the wireframes are examples. The app uses the phone's own date and time
 
 ### SCR-01 — Medicines list (shipped, changed)
 
-The only change is one `IconButton` in the app bar: icon `Icons.hourglass_bottom`, tooltip "Remaining amounts", placed left of "Log a Dose". It pushes `AppPaths.estimate`. Everything else on the screen stays as shipped, including the iCloud backup warning.
+The main change is one `IconButton` in the app bar: icon `Icons.hourglass_bottom`, tooltip "Remaining amounts", placed left of "Log a Dose". It pushes `AppPaths.estimate`. The error state also gets a "Try again" button (review R-4), because the Medicines are no longer read again automatically after a failure. Everything else on the screen stays as shipped, including the iCloud backup warning.
 
 | State | Trigger / condition | Components (from the inventory) | Source-ref |
 |---|---|---|---|
 | default | At least one Medicine is registered (AC-01, AC-05). The estimate action is shown | `AppBar`, `IconButton` (estimate, new here), `IconButton` (Log a Dose), `ListView`, `ListTile`, `FloatingActionButton` | wireframe SCR-01 default |
 | loading | The Medicines are being read. No estimate action, because it is not yet known whether a Medicine exists | `CircularProgressIndicator` | shipped, unchanged |
 | empty | No Medicine is registered (AC-05, flow US-04 `trNoAction`). No estimate action | `EmptyStateMessage` ("No Medicine registered yet", "Add your first Medicine") | shipped, unchanged |
-| error | The Medicines cannot be read. No estimate action | `Text` ("Couldn't load your Medicines.") | shipped, unchanged |
+| error | The Medicines cannot be read. No estimate action. "Try again" reads them again and shows the loading state meanwhile | `LoadFailureMessage` ("Couldn't load your Medicines.", "Try again") | shipped, changed (review R-4) |
 
 ```text
 SCR-01 default
@@ -105,7 +105,7 @@ App-bar title: "Remaining amounts". The back arrow returns to SCR-01 and resets 
 | future moment | A moment is picked and is later than the current minute (AC-09). It becomes "picked moment" when the clock reaches the picked minute, with no tap | As picked moment, plus the future statement | wireframe SCR-07 future |
 | no-Dose | At least one Medicine, and no Dose logged for **any** Medicine (AC-05b). Every row shows "0 mg" and "0 Doses counted". This does not depend on the Chosen moment, so it combines with now, picked and future | As the matching moment state, plus `EmptyStateMessage` ("No Dose logged yet", "Log the first Dose") above the rows | wireframe SCR-07 no-Dose |
 | no-Medicine (empty) | The last Medicine is gone while the estimate is open (AC-05). No moment, rows or notice | `EmptyStateMessage` ("Nothing to estimate until you register a Medicine.", "Add a Medicine") | wireframe SCR-07 no-Medicine |
-| error | The Medicines or the Doses cannot be read, on opening or later (AC-06). No moment, rows or notice, and never an earlier amount. "Try again" re-reads both | `Text` ("Couldn't load your records."), `FilledButton` "Try again" | wireframe SCR-07 error |
+| error | The Medicines or the Doses cannot be read, on opening or later (AC-06). No moment, rows or notice, and never an earlier amount. "Try again" re-reads both | `LoadFailureMessage` ("Couldn't load your records.", "Try again") | wireframe SCR-07 error |
 | success | N/A: the screen only reads. "Dose saved" and "Medicine saved" belong to the round trips below | — | — |
 | validation | N/A: there is no typed input on this screen. The moment is constrained in SCR-08 | — | — |
 | row error | N/A by design: no row has an error state of its own (AC-11) | — | — |
@@ -256,6 +256,7 @@ SCR-08 date                              SCR-08 time
 | Component | Why no existing primitive fits | Registered in design-system |
 |---|---|---|
 | `ApproximationNotice` | Material's `MaterialBanner` requires at least one action, and the notice must have no dismiss control (AC-15). `EmptyStateMessage` is centred and needs a button. SCR-01's backup warning is private to that screen and coloured as an error. It is a small `Material` + `ListTile` (leading `Icon(Icons.info_outline)`, `surfaceContainer` colour) in `estimate/presentation` | pending (there is no `docs/design-system.md` yet) |
+| `LoadFailureMessage` | `EmptyStateMessage` is for "nothing here yet" and has an add icon. A failed read needs a plain "Try again". Shared by SCR-01 and SCR-07 in `lib/core/widgets/` (review R-4) | pending (there is no `docs/design-system.md` yet) |
 
 ## Notes for `tasks`
 
