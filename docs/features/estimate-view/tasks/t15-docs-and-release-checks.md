@@ -9,8 +9,8 @@ files_hint: ["docs/features/estimate-view/release-checks.md", "docs/features/med
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-17; the source always wins. To the executing agent: work from

@@ -50,6 +50,10 @@ The Medicine taker enters a Half-life as a positive number of hours or days, usu
 - The amount is a floating-point number. Display formatting must drop a trailing ".0" ("2 hours", not "2.0 hours"). This is a `presentation/` formatting rule.
 - `data-model` fixes the exact column names and types. This ADR fixes only the shape: amount plus unit, no canonical duration.
 
+## Notes
+
+- **2026-12-17:** the conversion is now `HalfLife.hours`, a double-precision number of hours. It replaced `HalfLife.elapsed`, whose `Duration` could not hold every accepted Half-life ([estimate-view ADR-0002](../../estimate-view/adr/0002-compute-remaining-amounts-in-double-precision-hours.md)). The decision above is unchanged: the Half-life is stored as entered, and `HalfLife` holds its only conversion.
+
 ## Links
 
 - Spec: [[../spec.md]] US-01, US-02, AC-02, AC-05

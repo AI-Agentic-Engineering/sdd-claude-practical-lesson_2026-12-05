@@ -189,7 +189,7 @@ The open scope question (roadmap D1) was decided by the owner on 2026-12-05, and
 
 | # | Question | Owner | Due | Source |
 |---|---|---|---|---|
-| Q-1 | `HalfLife.elapsed` (`lib/features/medicines/domain/half_life.dart:33-36`) does not hold for every Half-life that `parse` accepts. With days as the unit, 1e10 saturates to the largest `Duration`, 1e300 throws `UnsupportedError`, and 1e-300 becomes `Duration.zero`. ADR-0001 tells step 4 to use `elapsed` for its maths. Step 4 decides how to handle this: for example, a `double hours` getter for the formula, or a deliberate clamp or refusal, each with tests for the extreme values. Nothing in step 2 calls `elapsed`. | owner (step 4 estimate) | before `specify` of step 4 (estimate) | review round 3, R3-3 (2026-12-05) |
+| Q-1 | `HalfLife.elapsed` (`lib/features/medicines/domain/half_life.dart:33-36`) does not hold for every Half-life that `parse` accepts. With days as the unit, 1e10 saturates to the largest `Duration`, 1e300 throws `UnsupportedError`, and 1e-300 becomes `Duration.zero`. ADR-0001 tells step 4 to use `elapsed` for its maths. Step 4 decides how to handle this: for example, a `double hours` getter for the formula, or a deliberate clamp or refusal, each with tests for the extreme values. Nothing in step 2 calls `elapsed`. **Resolved 2026-12-17** by step 4: a double-precision `HalfLife.hours` replaced `elapsed`, with tests for the extreme values → [estimate-view ADR-0002](../estimate-view/adr/0002-compute-remaining-amounts-in-double-precision-hours.md). | owner (step 4 estimate) | before `specify` of step 4 (estimate) | review round 3, R3-3 (2026-12-05) |
 
 ## Test plan
 
