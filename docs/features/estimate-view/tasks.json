@@ -81,7 +81,7 @@
         "test/features/estimate/domain/chosen_moment_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t4-remaining-amount-calculation.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

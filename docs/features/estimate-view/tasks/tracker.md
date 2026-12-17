@@ -11,7 +11,7 @@
 | T1 | Replace HalfLife.elapsed with a double-precision hours getter | domain | MykhailoYarushevskyi | S | — | done | COMMIT |
 | T2 | Move the local date-and-time formatter from doses to lib/core/time/ | ui | MykhailoYarushevskyi | S | — | done | COMMIT |
 | T3 | Add DoseRepository.watchAll, one watched stream of every Dose | infra | MykhailoYarushevskyi | S | — | done | COMMIT |
-| T4 | Calculate the estimate: Chosen moment, rows and the half-life sum in pure Dart | domain | MykhailoYarushevskyi | M | T1 | todo | — |
+| T4 | Calculate the estimate: Chosen moment, rows and the half-life sum in pure Dart | domain | MykhailoYarushevskyi | M | T1 | done | COMMIT |
 | T5 | Format a Remaining amount with the rounding, "less than" and "more than" rules | ui | MykhailoYarushevskyi | S | — | todo | — |
 | T6 | Wire the estimate providers: all Doses, the current minute, the Chosen moment and one combined result | wiring | MykhailoYarushevskyi | M | T3, T4 | todo | — |
 | T7 | Build the SCR-07 estimate view with its rows, notice, loading and error states, and its route | ui | MykhailoYarushevskyi | M | T2, T5, T6 | todo | — |
