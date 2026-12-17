@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/routing/app_paths.dart';
+import '../../../core/time/local_date_time_format.dart';
+import '../../medicines/domain/medicine.dart';
+import '../../medicines/presentation/half_life_format.dart';
+import '../../medicines/presentation/medicine_providers.dart';
+import '../domain/estimate.dart';
+import 'approximation_notice.dart';
+import 'estimate_providers.dart';
+import 'remaining_amount_format.dart';
+
+/// SCR-07 Estimate view: the Remaining amount of every Medicine at the
+/// Chosen moment (ux-flows Flow US-01).
+class EstimateScreen extends ConsumerWidget {
+  const EstimateScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Error first, and never `.value`: a failure shows no amounts (AC-06).
+    return switch (ref.watch(estimateProvider)) {
+      AsyncError() => _scaffold(
+        _LoadFailure(
+          onTryAgain: () => ref
+            ..invalidate(medicinesProvider)
+            ..invalidate(allDosesProvider),
+        ),
+      ),
+      AsyncData(value: final estimate) => _scaffold(
+        LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: [
+              // Fixed above the rows. At a very large text size it scrolls
+              // within half the height, so the rows always keep the rest.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight / 2,
+                ),
+                child: const SingleChildScrollView(child: _MomentHeader()),
+              ),
+              const Divider(height: 1),
+              Expanded(child: _Rows(estimate: estimate)),
+            ],
+          ),
+        ),
+        // Outside the scrolling body, so it is always in view (AC-15).
+        notice: const ApproximationNotice(),
+      ),
+      _ => _scaffold(const Center(child: CircularProgressIndicator())),
+    };
+  }
+
+  static Widget _scaffold(Widget body, {Widget? notice}) => Scaffold(
+    appBar: AppBar(title: const Text('Remaining amounts')),
+    body: body,
+    bottomNavigationBar: notice,
+  );
+}
+
+/// The Chosen moment, above the amounts.
+class _MomentHeader extends ConsumerWidget {
+  const _MomentHeader();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ListTile(
+      leading: const Icon(Icons.edit_calendar),
+      title: const Text('Now'),
+      subtitle: Text(
+        formatLocalDateTime(context, ref.watch(currentMinuteProvider)),
+      ),
+    );
+  }
+}
+
+class _Rows extends StatelessWidget {
+  const _Rows({required this.estimate});
+
+  final Estimate estimate;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      itemCount: estimate.rows.length,
+      itemBuilder: (context, index) => _Row(row: estimate.rows[index]),
+    );
+  }
+}
+
+/// One Medicine: its name, its Remaining amount and what that is based on. A
+/// tap opens its Dose history, by path (AC-10).
+class _Row extends StatelessWidget {
+  _Row({required this.row}) : super(key: ValueKey(row.medicine.id));
+
+  final EstimateRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final Medicine medicine = row.medicine;
+    final doses = row.dosesCounted == 1
+        ? '1 Dose'
+        : '${row.dosesCounted} Doses';
+    return ListTile(
+      // Plain Text: names are never interpreted as markup.
+      title: Text(medicine.name.value),
+      // The amount is not in the trailing slot: a long one at a large text
+      // size would leave no room for the name.
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            formatRemainingAmount(
+              row.remainingMg,
+              dosesCounted: row.dosesCounted,
+            ),
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(
+            'Half-life ${formatHalfLife(medicine.halfLife)} · $doses counted',
+          ),
+        ],
+      ),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push(AppPaths.doseHistory(medicine.id)),
+    );
+  }
+}
+
+/// The records cannot be read: no moment, row or notice (AC-06).
+class _LoadFailure extends StatelessWidget {
+  const _LoadFailure({required this.onTryAgain});
+
+  final VoidCallback onTryAgain;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              "Couldn't load your records.",
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onTryAgain, child: const Text('Try again')),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -151,7 +151,7 @@
         "test/features/estimate/presentation/estimate_screen_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t7-estimate-screen.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",
