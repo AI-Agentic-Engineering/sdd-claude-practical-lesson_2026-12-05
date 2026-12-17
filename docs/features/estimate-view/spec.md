@@ -2,7 +2,7 @@
 status: Draft
 owner: "MykhailoYarushevskyi"
 reviewers: ["Tech Lead", "Security Lead"]
-updated_at: "2026-12-16"
+updated_at: "2026-12-17"
 feature_size: "S"
 ---
 
@@ -223,3 +223,100 @@ The handovers are carried as follows. `dose-log` §1 asks for ACs showing that R
 ## 8. Open questions
 
 None. The scope question (roadmap D1) was decided by the owner on 2026-12-05. `medicines-register` §8 Q-1 (Half-lives at extreme values), which was due before this spec, is answered at product level by AC-11, and how to calculate it is left to `design`. Every other decision comes from the idea brief, the whole-product spec, the step-2 and step-3 handovers, or this spec's interview on 2026-12-14. The clarify sweep on 2026-12-16 resolved nine ambiguities in place (AC-03, AC-05b, AC-06, AC-07, AC-09, AC-10, AC-11 and §6) and deferred none.
+
+## Test plan
+
+Levels used (sad.md `target_surfaces: [mobile-app]`): unit, component, e2e-through-UI. The owner confirmed them on 2026-12-17.
+
+- **Integration** has no AC row of its own, by the owner's choice. The first-frame component tests and the e2e-through-UI tests run on a real in-memory database, so AC-12 and AC-14 are still proven against real storage. Task T3 keeps the repository test named in its Definition of Done.
+- **Contract** does not apply because the slice has no interface between participants.
+- **Visual-regression** does not apply because it is for web UIs only.
+
+### AC coverage
+
+| AC (spec.md §5) | Test name (intent-based) | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 (happy path) | one dose decays by half every half-life | unit | 100 mg at 08:00 with a 4-hour Half-life gives 25 mg at 16:00 with 1 Dose counted. A Medicine without Doses gives 0 mg with 0 Doses counted. There is one row per Medicine, in the order received |
+| AC-01 (happy path) | estimate opens at now with one row per medicine | component | The header shows "Now" with today's date and 16:00. Each row shows the name, amount, Half-life and Doses counted ("1 Dose counted", "0 Doses counted"), in the Medicines list's order |
+| AC-01 (happy path) | user opens the estimate from the medicines list | e2e-through-UI | Following list → estimate action → estimate (ux-flows Flow US-01) shows "Ibuprofen" with 25 mg and "Paracetamol" with 0 mg |
+| AC-02 (happy path) | repeated doses add up | unit | 100 mg at 08:00 and at 12:00 give 75 mg at 16:00 with 2 Doses counted |
+| AC-02b (happy path) | amount depends on real elapsed time | unit | A Dose at 08:00 Kyiv time, viewed at 15:00 Warsaw time, gives 25 mg with 1 Dose counted, because 8 hours have really passed |
+| AC-03 (happy path) | amount text follows the rounding rules | unit | 12.5 → "12.5 mg", 0.374 → "0.37 mg", 0.004 → "less than 0.01 mg". Exactly 0 with a Dose counted → "less than 0.01 mg". No Dose counted → "0 mg" |
+| AC-03 (happy path) | rows show the rounded amount text | component | A list with the five Medicines of AC-03 shows the five texts above, each in the right row |
+| AC-04 (happy path) | now moves on with the clock | unit | With a controlled clock, opening at 09:00:40 and letting 20 seconds pass changes the minute to 09:01. Resuming after 10 minutes in the background gives the current minute at once |
+| AC-04 (happy path) | first frame after coming back is for the current minute | component | Minutes pass and a 09:05 Dose is logged while another screen covers the estimate. The first frame after coming back at 09:06 counts that Dose and shows 09:06 |
+| AC-04 (happy path) | user logs a dose, comes back, then keeps the estimate open | e2e-through-UI | The estimate opened at 09:00 counts the 09:05 Dose (99.71 mg) on return at 09:06. Left open until 10:00, it shows 85.31 mg with no tap |
+| AC-05 (cross-context) | medicines list offers the estimate only with a medicine | component | The action is absent while loading, after a read failure and with no Medicine, where the invitation to add the first Medicine stays. It appears once a Medicine is registered and opens the estimate |
+| AC-05 (cross-context) | estimate says there is nothing to estimate | component | When the last Medicine disappears while the estimate is open, there is no moment, row, notice or empty list. The message and "Add a Medicine" are shown, and the button opens the Medicine form |
+| AC-05b (cross-context) | whether any dose exists ignores the chosen moment | unit | With no Dose at all, the result says that none is logged. One Dose for one Medicine changes that, even at a moment before that Dose |
+| AC-05b (cross-context) | prompt to log the first dose | component | Every row shows 0 mg with 0 Doses counted, and "Log the first Dose" opens the Dose form. With a Dose for any one Medicine the prompt is gone, even at a moment before that Dose |
+| AC-06 (error) | failed records leave no amounts behind | unit | A failure of the Medicines alone or of the Doses alone, on opening or after data, gives an error at once, with no earlier result attached and no silent retry first. Trying again gives loading, then data for the same Chosen moment |
+| AC-06 (error) | estimate cannot load on opening | component | Only "Couldn't load your records." and "Try again" are shown: no amount, zero, row, moment or notice. The outcome is the same when only the Medicines or only the Doses fail |
+| AC-06 (error) | records stop loading after amounts were shown | component | The amounts shown before disappear, and only the message and "Try again" are left |
+| AC-06 (error) | trying again brings the estimate back | component | After the failure is cleared, "Try again" shows the amounts for the same Chosen moment |
+| AC-07 (happy path) | a pick fixes the moment until back to now | unit | A picked moment does not change when the minute does, even if it was the current minute when picked. Going back to now follows the clock again |
+| AC-07 (happy path) | changing only the date keeps the time | component | From 10:30 on 14 March, picking 1 March and keeping the time shows 10:30 on 1 March above the amounts, with "Back to now". One tap on it returns to now. Another time can be set to the minute |
+| AC-07 (happy path) | moment picker covers 1900 to 2100 | component | 1 January 1900 and 31 December 2100 can be picked. The days just outside cannot |
+| AC-07 (happy path) | picked time on a clock-change day | component | In Kyiv time, 03:30 on 29 March 2026 (skipped) becomes 04:30, and 03:30 on 25 October 2026 (repeated) is its first occurrence |
+| AC-08 (domain invariant) | only doses at or before the moment count | unit | At 12:00 only the 08:00 Dose counts. A Dose exactly at the moment counts in full, and one a minute later does not. Before 08:00 the result is 0 mg with 0 Doses counted |
+| AC-09 (happy path) | a future moment only decays logged doses | unit | 100 mg at 08:00, viewed for 16:00 while it is 10:00, gives 25 mg with 1 Dose counted |
+| AC-09 (happy path) | future statement appears and disappears | component | For a moment later than the clock, the estimate says that no future Doses are assumed. When the clock reaches the picked minute, the statement disappears with no tap and the amounts stay |
+| AC-10 (happy path) | row shows its half-life as entered and opens the dose history | component | The rows show "4 hours" and "58 days" with their Doses counted. Tapping "Ibuprofen" opens the Dose history of "Ibuprofen" |
+| AC-10 (happy path) | picked moment survives a visit to a form | component | From the no-Medicine and no-Dose states, going to the form and back, with or without saving, keeps the picked moment |
+| AC-10 (happy path) | user checks a value and the moment is kept, then reset | e2e-through-UI | Following pick → row → Dose history → back (ux-flows Flows US-02 and US-03) keeps the picked moment, and so does sending the app to the background and resuming. Leaving for the Medicines list and reopening, or starting the app afresh, shows now |
+| AC-11 (domain invariant) | half-life in hours is never rounded or refused | unit | 0.000001 hours, 10^-300 hours, 10,000,000,000 days and 10^300 days all convert to a positive number of hours without an exception. 58 days is 1392 hours |
+| AC-11 (domain invariant) | extreme half-lives and doses give a usable amount | unit | "Fast" and "Faster" give less than 0.01 mg, and "Slow" and "Slower" give 100 mg. "Huge" gives more than 1,000,000 mg. No result is "not a number", and "Ibuprofen" beside them still gives 25 mg |
+| AC-11 (domain invariant) | very large amounts are capped in the text | unit | Any amount above 1,000,000, including an infinite sum, → "more than 1,000,000 mg". Exactly 1,000,000 → "1000000 mg" |
+| AC-12 (cross-context) | first frame after a dose is corrected or deleted | component | After the correction, the first frame on return shows 75 mg with 2 Doses counted. After the deletion it shows 25 mg with 1 Dose counted. 675 mg is never shown again |
+| AC-12 (cross-context) | user corrects and then deletes a dose | e2e-through-UI | Following row → Dose history → Dose form → back (ux-flows Flow US-04) shows 675 mg, then 75 mg, then 25 mg, with no restart |
+| AC-13 (cross-context) | a new half-life applies to every dose | unit | With 8 hours instead of 4, the two Doses give 120.71 mg |
+| AC-13 (cross-context) | first frame after a medicine is renamed or changed | component | After the rename there is one row, "Ibuprofen Forte", with 75 mg and 2 Doses counted, and none under the old name. After the Half-life change the first frame shows 120.71 mg |
+| AC-14 (cross-context) | deleted medicine is gone from the reopened estimate | component | After "Ibuprofen" is deleted with its Doses, the first frame of the reopened estimate has no row for it and the amount of "Paracetamol" is unchanged |
+| AC-14 (cross-context) | user deletes a medicine and registers its name again | e2e-through-UI | Following Dose history → delete → list → estimate (ux-flows Flow US-04) shows no "Ibuprofen". After "Ibuprofen" is registered again, its row shows 0 mg with 0 Doses counted |
+| AC-15 (happy path) | notice stays in view in every state with amounts | component | In the now, picked, future and no-Dose states, on a phone-size and a wide screen, with 20 Medicines scrolled to the end, the full notice is inside the screen and has no control to dismiss it |
+| AC-16 (authorization) | app has no way to send records out | unit | The shipped guard tests pass unchanged: no network, crash-reporting or analytics package, and no internet permission in the Android release manifest |
+| AC-16 (authorization) | looking at estimates stores nothing | e2e-through-UI | After the estimate is opened and several moments are picked, the stored Medicines and Doses are exactly as before |
+
+### Edge cases / error paths
+
+The error AC (AC-06), the authorization AC (AC-16) and the invariant ACs (AC-08, AC-11) have their own rows above. The cases below are the further boundaries and failures that the spec, SAD and screens imply.
+
+- **The picker is cancelled on the date or on the time** → expected: the Chosen moment is unchanged, even if a date had already been chosen. Level: component.
+- **The moment shown falls just outside the picker's range** (a moment picked at the edge, then a time-zone change) → expected: the picker opens on the nearest allowed date and does not fail. Level: component.
+- **The minute timer fires slightly early** → expected: the minute stays the same and the next check is scheduled, without a busy loop. Level: unit.
+- **A Dose counted exactly at the moment with a Half-life of 10^-300 hours** → expected: it counts in full. Level: unit.
+- **The smallest amount shown as a number** → expected: exactly 0.01 is shown as "0.01 mg". Level: unit.
+- **Leaving a form without saving** → expected: the estimate is in the same state as before, with no saved confirmation. Level: component.
+- **Long or odd content** → expected: a 100-character name, a name with markup, and "more than 1,000,000 mg" at double text size are shown as plain text with no layout error. Level: component.
+- **The layout changes at 600 dp** → expected: one column at 599 dp and two panes at 600 dp. On a sideways phone at double text size the left pane scrolls without overflow. Turning the phone keeps the Chosen moment. Level: component.
+- **A saved confirmation appears** → expected: it is above the notice and does not cover it. Level: component.
+- **The phone's time zone changes while a moment is picked** (AC-02b, AC-07) → expected: the local time shown changes and the amounts do not. Level: manual pre-release check EV-6, because an automated test cannot change the phone's time zone while the app is running.
+- **Ten minutes in the background on a real phone** (AC-04) → expected: the estimate shows the current minute on return. Level: manual pre-release check EV-4, in addition to the unit test.
+- **Airplane mode** (spec §6, offline operation) → expected: opening the estimate, picking a moment and both empty-state shortcuts work. Level: manual pre-release check EV-3.
+
+EV-n are the release checks that task T15 writes to `release-checks.md`.
+
+### Test data
+
+- **Seed strategy:** the shipped fixtures from data-model.md: the `medicine(...)` and `dose(...)` factories, and `seedMedicines` and `seedDoses` for tests with a database. No new factory is needed. The performance data (20 Medicines, 10,000 Doses) has its own batch seed with invented names (task T14).
+- **Storage:** the first-frame tests (AC-04, AC-12 – AC-14) and all e2e-through-UI tests use a real database created in memory. The other component tests and the unit tests of the combined state use the shipped hand-written repository fakes, extended so that an open stream can fail. They test what the app does with records or with a failure, not how records are stored.
+- **Failures must look like real ones:** the AC-06 tests fail with the kind of exception a storage failure raises. A programming error is not retried by the state library, so using one would hide the silent-retry problem that the AC-06 unit row checks for.
+- **First frame means one frame:** the first-frame tests let everything settle *before* going back, then render exactly one frame and check it. Waiting for the screen to settle *after* going back would hide an old amount shown for one frame.
+- **Clock and time zone:** tests use a fixed or movable clock, never the real one. The clock-change row only runs where the host time zone has such a change, so it must also be run with the host set to Kyiv time. A skipped case does not count as passed.
+- **Precision:** calculation tests compare with the hand-calculated value within 0.01 mg. For the infinite sum of AC-11 they check only that it is above 1,000,000 and is a number.
+- **Cleanup boundary:** per test. Each test creates its own database, fakes and clock, and closes them in teardown, so no state or running timer carries over.
+
+### NFR validation (load)
+
+The spec §6 time target is about latency on one phone, not throughput, so it is checked as two single-device performance scenarios with the performance tooling the repo already has. Both run in profile mode on the reference phone (the owner's own phone), on the separate seeded database of task T14, never on the owner's real records. The phone's model and OS version are recorded with the results.
+
+- **Opening the estimate ≤ 200 ms for 20 Medicines and 10,000 Doses** (EV-1) → scenario: open the estimate from the Medicines list 10 times, one after another, in one session, starting with the first opening after the app starts. Metric: time from the tap to the first frame showing every amount. Threshold: every run ≤ 200 ms.
+- **Picking a moment ≤ 200 ms for the same data** (EV-2) → scenario: confirm 10 different moments, one after another, in one session, with both past and future ones. Metric: time from the confirming tap to the first frame showing every amount. Threshold: every run ≤ 200 ms.
+- The accuracy, freshness, extreme Half-life and notice targets are covered by the AC rows above, and offline operation by EV-3. They are not load scenarios.
+
+### CI placement
+
+The repo has no CI (CLAUDE.md), so this is advice for the local checks.
+
+- **Before every commit (local checks):** unit, component and e2e-through-UI. All of them run with the repo's standard test command.
+- **Before release:** the two performance scenarios (EV-1, EV-2), the manual checks EV-3, EV-4 and EV-6, and the estimate tests run with the host set to Kyiv time with nothing skipped (EV-5).
