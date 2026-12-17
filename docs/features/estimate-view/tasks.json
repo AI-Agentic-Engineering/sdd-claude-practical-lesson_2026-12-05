@@ -172,7 +172,7 @@
         "test/features/estimate/presentation/estimate_freshness_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t8-first-frame-freshness.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

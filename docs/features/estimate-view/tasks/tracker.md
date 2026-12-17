@@ -15,7 +15,7 @@
 | T5 | Format a Remaining amount with the rounding, "less than" and "more than" rules | ui | MykhailoYarushevskyi | S | — | done | COMMIT |
 | T6 | Wire the estimate providers: all Doses, the current minute, the Chosen moment and one combined result | wiring | MykhailoYarushevskyi | M | T3, T4 | done | COMMIT |
 | T7 | Build the SCR-07 estimate view with its rows, notice, loading and error states, and its route | ui | MykhailoYarushevskyi | M | T2, T5, T6 | done | COMMIT |
-| T8 | Keep the estimate current while another screen covers it, so the first frame back is right | ui | MykhailoYarushevskyi | S | T7 | todo | — |
+| T8 | Keep the estimate current while another screen covers it, so the first frame back is right | ui | MykhailoYarushevskyi | S | T7 | done | COMMIT |
 | T9 | Add the SCR-08 moment picker and the picked and future states of SCR-07 | ui | MykhailoYarushevskyi | M | T7 | todo | — |
 | T10 | Add the no-Medicine and no-Dose states of SCR-07 with their shortcuts | ui | MykhailoYarushevskyi | S | T7 | todo | — |
 | T11 | Add the two-pane wide layout and test the notice in every state that shows an amount | ui | MykhailoYarushevskyi | S | T9, T10 | todo | — |

@@ -14,11 +14,26 @@ import 'remaining_amount_format.dart';
 
 /// SCR-07 Estimate view: the Remaining amount of every Medicine at the
 /// Chosen moment (ux-flows Flow US-01).
-class EstimateScreen extends ConsumerWidget {
+class EstimateScreen extends ConsumerStatefulWidget {
   const EstimateScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EstimateScreen> createState() => _EstimateScreenState();
+}
+
+class _EstimateScreenState extends ConsumerState<EstimateScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Not unused: Riverpod pauses what `ref.watch` listens to while another
+    // screen covers this one, so the first frame back would show the old
+    // amounts. This subscription is not paused and keeps them current
+    // (spec §6, Freshness). It closes with the screen.
+    ref.listenManual(estimateProvider, (_, _) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // Error first, and never `.value`: a failure shows no amounts (AC-06).
     return switch (ref.watch(estimateProvider)) {
       AsyncError() => _scaffold(
