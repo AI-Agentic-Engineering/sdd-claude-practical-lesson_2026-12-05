@@ -43,6 +43,13 @@ class MedicinesListScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Medicines'),
         actions: [
+          // Only once a Medicine is known to exist (estimate-view AC-05).
+          if (medicines case AsyncData(value: [_, ...]))
+            IconButton(
+              tooltip: 'Remaining amounts',
+              icon: const Icon(Icons.hourglass_bottom),
+              onPressed: () => context.push(AppPaths.estimate),
+            ),
           IconButton(
             tooltip: 'Log a Dose',
             icon: const Icon(Icons.medication),

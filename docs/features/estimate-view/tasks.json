@@ -252,7 +252,7 @@
         "test/features/medicines/presentation/medicines_list_screen_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t12-open-from-medicines-list.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T13",

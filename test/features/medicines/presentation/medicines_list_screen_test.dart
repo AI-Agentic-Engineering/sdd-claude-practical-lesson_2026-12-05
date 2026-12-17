@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,12 +7,20 @@ import 'package:go_router/go_router.dart';
 import 'package:medicine_level_tracker/app.dart';
 import 'package:medicine_level_tracker/core/db/backup_exclusion.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/half_life.dart';
+import 'package:medicine_level_tracker/features/medicines/domain/medicine.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicine_providers.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicines_list_screen.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicines_routes.dart';
 
 import '../fake_medicine_repository.dart';
 import '../medicine_fixtures.dart';
+
+/// Medicines that are still being read.
+class _LoadingMedicineRepository extends FakeMedicineRepository {
+  @override
+  Stream<List<Medicine>> watchAll() =>
+      StreamController<List<Medicine>>().stream;
+}
 
 /// The app's real list route plus stand-in form routes, so the list can be
 /// tested before (and independently of) the form screen.
@@ -43,6 +53,10 @@ GoRouter _router() => GoRouter(
           path: 'medicines/:id/edit',
           builder: (_, state) =>
               Text('stand-in edit form ${state.pathParameters['id']}'),
+        ),
+        GoRoute(
+          path: 'estimate',
+          builder: (_, _) => const Text('stand-in estimate'),
         ),
         GoRoute(
           path: 'medicines/:id/doses',
@@ -245,5 +259,76 @@ void main() {
         expect(find.text(warning), findsNothing);
       });
     }
+  });
+
+  group('AC-05 (estimate-view): the list offers the estimate only with a '
+      'Medicine', () {
+    final action = find.byTooltip('Remaining amounts');
+
+    testWidgets('with a Medicine it opens the estimate, left of Log a Dose', (
+      tester,
+    ) async {
+      repository = FakeMedicineRepository([medicine()]);
+      await pumpApp(tester);
+
+      expect(
+        tester.getCenter(action).dx,
+        lessThan(tester.getCenter(find.byTooltip('Log a Dose')).dx),
+      );
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      expect(find.text('stand-in estimate'), findsOneWidget);
+    });
+
+    testWidgets('it appears with the first Medicine and disappears with the '
+        'last', (tester) async {
+      repository = FakeMedicineRepository();
+      await pumpApp(tester);
+      expect(action, findsNothing);
+      expect(find.byTooltip('Log a Dose'), findsOneWidget);
+      expect(find.text('Add your first Medicine'), findsOneWidget);
+
+      await repository.insert(medicine());
+      await tester.pumpAndSettle();
+      expect(action, findsOneWidget);
+
+      await repository.delete(fixtureId);
+      await tester.pumpAndSettle();
+      expect(action, findsNothing);
+    });
+
+    testWidgets('not while the Medicines are loading', (tester) async {
+      repository = _LoadingMedicineRepository();
+      router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            medicineRepositoryProvider.overrideWithValue(repository),
+            routerProvider.overrideWithValue(router),
+          ],
+          child: const App(),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(action, findsNothing);
+      expect(find.byTooltip('Log a Dose'), findsOneWidget);
+    });
+
+    testWidgets('not when the Medicines cannot be read, also after they were '
+        'shown', (tester) async {
+      repository = FakeMedicineRepository([medicine()]);
+      await pumpApp(tester);
+      expect(action, findsOneWidget);
+
+      repository.failLists(Exception('disk I/O error'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Couldn't load your Medicines."), findsOneWidget);
+      expect(action, findsNothing);
+      expect(find.byTooltip('Log a Dose'), findsOneWidget);
+    });
   });
 }
