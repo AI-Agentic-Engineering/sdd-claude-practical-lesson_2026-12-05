@@ -7,9 +7,11 @@ import '../../../core/time/local_date_time_format.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/half_life_format.dart';
 import '../../medicines/presentation/medicine_providers.dart';
+import '../domain/chosen_moment.dart';
 import '../domain/estimate.dart';
 import 'approximation_notice.dart';
 import 'estimate_providers.dart';
+import 'moment_picker.dart';
 import 'remaining_amount_format.dart';
 
 /// SCR-07 Estimate view: the Remaining amount of every Medicine at the
@@ -30,6 +32,17 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
     // amounts. This subscription is not paused and keeps them current
     // (spec §6, Freshness). It closes with the screen.
     ref.listenManual(estimateProvider, (_, _) {});
+  }
+
+  /// Opens SCR-08 on the moment shown. It uses this screen's context, not the
+  /// header's: the header is rebuilt when the phone is turned.
+  Future<void> _pickMoment() async {
+    final shown = ref
+        .read(chosenMomentProvider)
+        .resolve(ref.read(currentMinuteProvider));
+    final picked = await pickMoment(context, shown);
+    if (picked == null || !mounted) return;
+    ref.read(chosenMomentProvider.notifier).pick(picked);
   }
 
   @override
@@ -53,7 +66,9 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
                 constraints: BoxConstraints(
                   maxHeight: constraints.maxHeight / 2,
                 ),
-                child: const SingleChildScrollView(child: _MomentHeader()),
+                child: SingleChildScrollView(
+                  child: _MomentHeader(onPick: _pickMoment),
+                ),
               ),
               const Divider(height: 1),
               Expanded(child: _Rows(estimate: estimate)),
@@ -74,18 +89,53 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
   );
 }
 
-/// The Chosen moment, above the amounts.
+/// The Chosen moment, above the amounts, and for a future one the statement
+/// that no future Doses are assumed (AC-07, AC-09).
 class _MomentHeader extends ConsumerWidget {
-  const _MomentHeader();
+  const _MomentHeader({required this.onPick});
+
+  final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ListTile(
-      leading: const Icon(Icons.edit_calendar),
-      title: const Text('Now'),
-      subtitle: Text(
-        formatLocalDateTime(context, ref.watch(currentMinuteProvider)),
-      ),
+    final currentMinute = ref.watch(currentMinuteProvider);
+    final moment = ref.watch(chosenMomentProvider);
+    final shown = moment.resolve(currentMinute);
+    final shownText = Text(formatLocalDateTime(context, shown));
+    final backToNow = TextButton(
+      onPressed: ref.read(chosenMomentProvider.notifier).backToNow,
+      child: const Text('Back to now'),
+    );
+    // Beside the moment, a much enlarged button would leave it no room.
+    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        switch (moment) {
+          Now() => ListTile(
+            leading: const Icon(Icons.edit_calendar),
+            title: const Text('Now'),
+            subtitle: shownText,
+            onTap: onPick,
+          ),
+          Picked() => ListTile(
+            leading: const Icon(Icons.edit_calendar),
+            title: shownText,
+            subtitle: const Text('Picked moment'),
+            trailing: stacked ? null : backToNow,
+            onTap: onPick,
+          ),
+        },
+        if (moment is Picked && stacked) backToNow,
+        if (shown.isAfter(currentMinute))
+          const ListTile(
+            leading: Icon(Icons.update),
+            title: Text(
+              'No future Doses are assumed. Only Doses already logged are '
+              'counted.',
+            ),
+          ),
+      ],
     );
   }
 }

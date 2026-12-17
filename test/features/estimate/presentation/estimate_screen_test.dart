@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medicine_level_tracker/core/time/local_minute.dart';
 import 'package:medicine_level_tracker/features/estimate/presentation/approximation_notice.dart';
+import 'package:medicine_level_tracker/features/estimate/presentation/estimate_providers.dart';
+import 'package:medicine_level_tracker/features/estimate/presentation/estimate_screen.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/half_life.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/medicine.dart';
 
@@ -264,5 +267,143 @@ void main() {
         expect(find.text(noticeText), findsOneWidget);
       });
     }
+  });
+
+  group('picked and future moments', () {
+    const futureText =
+        'No future Doses are assumed. Only Doses already logged are counted.';
+
+    testWidgets('AC-07: picking only another date keeps the time and fixes the '
+        'moment; one tap goes back to now', (tester) async {
+      final h = ac01(tester, now: march14(10, 30));
+      await h.open();
+      expect(find.text('Back to now'), findsNothing);
+
+      await pickMomentInUi(tester, '03/01/2026');
+
+      final picked = localMinuteToUtc(2026, 3, 1, 10, 30);
+      expect(find.text(shownTime(picked)), findsOneWidget);
+      expect(find.text('Picked moment'), findsOneWidget);
+      expect(find.text('Now'), findsNothing);
+      // AC-08: before every Dose; one is logged, so there is no prompt.
+      expect(h.rows.first, (
+        'Ibuprofen',
+        '0 mg',
+        'Half-life 4 hours · 0 Doses counted',
+      ));
+      expect(find.text('No Dose logged yet'), findsNothing);
+      expect(find.text(futureText), findsNothing);
+      expect(find.text(noticeText), findsOneWidget);
+
+      await h.elapse(const Duration(minutes: 5));
+      expect(find.text(shownTime(picked)), findsOneWidget);
+
+      await h.tap(find.text('Back to now'));
+      expect(find.text('Now'), findsOneWidget);
+      expect(find.text(shownTime(march14(10, 35))), findsOneWidget);
+      expect(find.text('Back to now'), findsNothing);
+    });
+
+    testWidgets('AC-07: OK twice fixes the current minute', (tester) async {
+      final h = ac01(tester);
+      await h.open();
+
+      await h.tap(find.byIcon(Icons.edit_calendar));
+      await h.tap(find.text('OK'));
+      await h.tap(find.text('OK'));
+      await h.elapse(const Duration(hours: 4));
+
+      expect(find.text('Picked moment'), findsOneWidget);
+      expect(find.text(shownTime(march14(16))), findsOneWidget);
+      expect(h.rows.first.$2, '25 mg');
+    });
+
+    testWidgets('cancelling on the date or on the time changes nothing', (
+      tester,
+    ) async {
+      final h = ac01(tester);
+      await h.open();
+      final before = h.rows;
+
+      await h.tap(find.byIcon(Icons.edit_calendar));
+      await h.tap(find.text('Cancel'));
+      expect(find.text('Now'), findsOneWidget);
+
+      await h.tap(find.byIcon(Icons.edit_calendar));
+      await typeDate(tester, '03/01/2026');
+      await h.tap(find.text('Cancel'));
+      expect(find.text('Now'), findsOneWidget);
+      expect(h.rows, before);
+    });
+
+    testWidgets('AC-09: a future moment says that no future Doses are assumed, '
+        'until the clock reaches it', (tester) async {
+      final h = ac01(tester, now: march14(15, 58));
+      await h.open();
+
+      await pickMomentInUi(tester, '03/14/2026', time: (16, 0));
+      expect(find.text(futureText), findsOneWidget);
+      expect(h.rows.first, (
+        'Ibuprofen',
+        '25 mg',
+        'Half-life 4 hours · 1 Dose counted',
+      ));
+
+      await h.elapse(const Duration(minutes: 1));
+      expect(find.text(futureText), findsOneWidget);
+
+      await h.elapse(const Duration(minutes: 1));
+      expect(find.text(futureText), findsNothing);
+      expect(find.text('Picked moment'), findsOneWidget);
+      expect(h.rows.first.$2, '25 mg');
+    });
+
+    testWidgets('AC-10: the picked moment is kept on a visit to a Dose '
+        'history', (tester) async {
+      final h = ac01(tester);
+      await h.open();
+      await pickMomentInUi(tester, '03/14/2026', time: (12, 0));
+      expect(h.rows.first.$2, '50 mg');
+
+      await h.tap(find.text('Ibuprofen'));
+      await h.tap(find.text('pop without saving'));
+
+      expect(find.text(shownTime(march14(12))), findsOneWidget);
+      expect(h.rows.first.$2, '50 mg');
+    });
+
+    testWidgets('AC-06: trying again keeps the picked moment', (tester) async {
+      final h = ac01(tester);
+      await h.open();
+      await pickMomentInUi(tester, '03/14/2026', time: (12, 0));
+      h.doses.failLists(failure);
+      await tester.pumpAndSettle();
+      expectCouldNotLoad(tester);
+
+      h.doses.listError = null;
+      await h.tap(find.text('Try again'));
+
+      expect(find.text(shownTime(march14(12))), findsOneWidget);
+      expect(h.rows.first.$2, '50 mg');
+    });
+
+    testWidgets('a picked moment fits a phone at text scale 2', (tester) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final h = ac01(tester);
+      await h.open();
+
+      ProviderScope.containerOf(tester.element(find.byType(EstimateScreen)))
+          .read(chosenMomentProvider.notifier)
+          .pick(localMinuteToUtc(2026, 3, 20, 16, 0));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Picked moment'), findsOneWidget);
+    });
   });
 }

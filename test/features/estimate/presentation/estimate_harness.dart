@@ -143,3 +143,44 @@ String shownTime(DateTime utc) {
   return '${l10n.formatShortDate(local)} · '
       '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(local))}';
 }
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Finder _dialogFields() =>
+    find.descendant(of: find.byType(Dialog), matching: find.byType(TextField));
+
+/// Types [text] (mm/dd/yyyy) into the open date picker and confirms it.
+Future<void> typeDate(WidgetTester tester, String text) async {
+  await _tap(tester, find.byTooltip('Switch to input'));
+  await tester.enterText(_dialogFields(), text);
+  await _tap(tester, find.text('OK'));
+}
+
+/// Types [hour]:[minute] (24-hour) into the open time picker and confirms it.
+Future<void> typeTime(WidgetTester tester, int hour, int minute) async {
+  await _tap(tester, find.byTooltip('Switch to text input mode'));
+  final fields = _dialogFields();
+  await tester.enterText(fields.at(0), '${hour % 12 == 0 ? 12 : hour % 12}');
+  await tester.enterText(fields.at(1), '$minute'.padLeft(2, '0'));
+  await tester.tap(find.text(hour < 12 ? 'AM' : 'PM'));
+  await _tap(tester, find.text('OK'));
+}
+
+/// Opens the moment picker from the header and picks a date, then [time] or,
+/// without one, the time already shown.
+Future<void> pickMomentInUi(
+  WidgetTester tester,
+  String date, {
+  (int hour, int minute)? time,
+}) async {
+  await _tap(tester, find.byIcon(Icons.edit_calendar));
+  await typeDate(tester, date);
+  if (time case (final hour, final minute)) {
+    await typeTime(tester, hour, minute);
+  } else {
+    await _tap(tester, find.text('OK'));
+  }
+}
