@@ -24,7 +24,7 @@
 | T14 | Add a profile-mode entry point seeded with 20 Medicines and 10,000 Doses | tests | MykhailoYarushevskyi | S | T9, T12 | done | COMMIT |
 | T15 | Write the estimate release checks and update the docs the slice changes | docs | MykhailoYarushevskyi | S | T13, T14 | done | COMMIT |
 | T16 | Keep the future-Dose statement, the notice and the rows usable at enlarged text sizes | ui | MykhailoYarushevskyi | S | T11 | done | COMMIT |
-| T17 | Make the AC-14 first-frame test able to fail | tests | MykhailoYarushevskyi | S | T8 | in_progress | GATE |
+| T17 | Make the AC-14 first-frame test able to fail | tests | MykhailoYarushevskyi | S | T8 | done | COMMIT |
 | T18 | Let the Medicines list try again after a failed read | ui | MykhailoYarushevskyi | S | T12 | todo | — |
 | T19 | Make release check EV-3 possible to carry out | docs | MykhailoYarushevskyi | S | T15 | todo | — |
 

@@ -11,6 +11,7 @@ import 'package:medicine_level_tracker/features/doses/domain/dose.dart';
 import 'package:medicine_level_tracker/features/doses/domain/dose_amount.dart';
 import 'package:medicine_level_tracker/features/doses/presentation/dose_history_screen.dart';
 import 'package:medicine_level_tracker/features/doses/presentation/dose_providers.dart';
+import 'package:medicine_level_tracker/features/estimate/presentation/estimate_screen.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/half_life.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/medicine.dart';
 import 'package:medicine_level_tracker/features/medicines/presentation/medicine_providers.dart';
@@ -235,9 +236,20 @@ void main() {
 
         // Back on the Medicines list; reopen the estimate.
         router.push(AppPaths.estimate);
+        // Every frame until it settles: an old row must not show even once.
         await tester.pump();
-        await tester.pump();
-        expect(find.text('675 mg'), findsNothing);
+        for (var frame = 1; frame <= 12; frame++) {
+          await tester.pump(const Duration(milliseconds: 30));
+          final estimate = find.byType(EstimateScreen);
+          expect(estimate, findsOneWidget, reason: 'frame $frame');
+          for (final old in ['Ibuprofen', '25 mg']) {
+            expect(
+              find.descendant(of: estimate, matching: find.text(old)),
+              findsNothing,
+              reason: 'frame $frame',
+            );
+          }
+        }
         await tester.pumpAndSettle();
         expect(shownRows(tester), [paracetamolBefore]);
 
