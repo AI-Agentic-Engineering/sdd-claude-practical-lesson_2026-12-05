@@ -292,7 +292,7 @@ The error AC (AC-06), the authorization AC (AC-16) and the invariant ACs (AC-08,
 - **A saved confirmation appears** → expected: it is above the notice and does not cover it. Level: component.
 - **The phone's time zone changes while a moment is picked** (AC-02b, AC-07) → expected: the local time shown changes and the amounts do not. Level: manual pre-release check EV-6, because an automated test cannot change the phone's time zone while the app is running.
 - **Ten minutes in the background on a real phone** (AC-04) → expected: the estimate shows the current minute on return. Level: manual pre-release check EV-4, in addition to the unit test.
-- **Airplane mode** (spec §6, offline operation) → expected: opening the estimate, picking a moment and both empty-state shortcuts work. Level: manual pre-release check EV-3.
+- **Airplane mode** (spec §6, offline operation) → expected: opening the estimate, picking a moment, adding a Medicine from the Medicines list and "Log the first Dose" work. Level: manual pre-release check EV-3. The estimate's own "Add a Medicine" shortcut cannot be reached by hand, because deleting the last Medicine closes the estimate. The component tests of AC-05 cover it.
 
 EV-n are the release checks that task T15 writes to `release-checks.md`.
 
