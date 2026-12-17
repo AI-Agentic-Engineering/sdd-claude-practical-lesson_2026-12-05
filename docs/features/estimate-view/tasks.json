@@ -234,7 +234,7 @@
         "test/features/estimate/presentation/estimate_layout_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t11-wide-layout-and-notice.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

@@ -417,6 +417,11 @@ void main() {
     testWidgets('every row shows 0 mg, with a prompt above them', (
       tester,
     ) async {
+      // One column; estimate_layout_test.dart covers the two panes.
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final h = noDose(tester);
       await h.open();
 

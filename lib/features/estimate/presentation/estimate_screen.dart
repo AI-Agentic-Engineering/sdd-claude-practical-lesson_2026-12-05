@@ -84,36 +84,18 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
         ),
       ),
       AsyncData(value: final estimate) => _scaffold(
-        LayoutBuilder(
-          builder: (context, constraints) => Column(
-            children: [
-              // Fixed above the rows. At a very large text size it scrolls
-              // within half the height, so the rows always keep the rest.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: constraints.maxHeight / 2,
+        _Amounts(
+          rows: estimate.rows,
+          onPick: _pickMoment,
+          // Depends only on whether any Dose exists, not on the Chosen
+          // moment (AC-05b).
+          prompt: estimate.anyDoseLogged
+              ? null
+              : EmptyStateMessage(
+                  message: 'No Dose logged yet',
+                  actionLabel: 'Log the first Dose',
+                  onAction: _logDose,
                 ),
-                child: SingleChildScrollView(
-                  child: _MomentHeader(onPick: _pickMoment),
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: _Rows(
-                  rows: estimate.rows,
-                  // Depends only on whether any Dose exists, not on the
-                  // Chosen moment (AC-05b).
-                  prompt: estimate.anyDoseLogged
-                      ? null
-                      : EmptyStateMessage(
-                          message: 'No Dose logged yet',
-                          actionLabel: 'Log the first Dose',
-                          onAction: _logDose,
-                        ),
-                ),
-              ),
-            ],
-          ),
         ),
         // Outside the scrolling body, so it is always in view (AC-15).
         notice: const ApproximationNotice(),
@@ -129,12 +111,76 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
   );
 }
 
+/// The moment and the rows: one column, or two panes from [_wideFrom].
+class _Amounts extends StatelessWidget {
+  const _Amounts({required this.rows, required this.onPick, this.prompt});
+
+  static const _wideFrom = 600.0;
+  static const _leftPaneWidth = 280.0;
+
+  final List<EstimateRow> rows;
+  final VoidCallback onPick;
+
+  /// The no-Dose prompt, when no Dose is logged.
+  final Widget? prompt;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: LayoutBuilder(
+        builder: (context, constraints) => constraints.maxWidth >= _wideFrom
+            ? _twoPanes()
+            : _oneColumn(constraints.maxHeight),
+      ),
+    );
+  }
+
+  Widget _oneColumn(double height) => Column(
+    children: [
+      // Fixed above the rows. At a very large text size it scrolls within
+      // half the height, so the rows always keep the rest.
+      ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: height / 2),
+        child: SingleChildScrollView(child: _MomentHeader(onPick: onPick)),
+      ),
+      const Divider(height: 1),
+      Expanded(
+        child: _Rows(rows: rows, prompt: prompt),
+      ),
+    ],
+  );
+
+  Widget _twoPanes() => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(
+        width: _leftPaneWidth,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              _MomentHeader(onPick: onPick, narrow: true),
+              ?prompt,
+            ],
+          ),
+        ),
+      ),
+      const VerticalDivider(width: 1),
+      Expanded(child: _Rows(rows: rows)),
+    ],
+  );
+}
+
 /// The Chosen moment, above the amounts, and for a future one the statement
 /// that no future Doses are assumed (AC-07, AC-09).
 class _MomentHeader extends ConsumerWidget {
-  const _MomentHeader({required this.onPick});
+  const _MomentHeader({required this.onPick, this.narrow = false});
 
   final VoidCallback onPick;
+
+  /// Too narrow for "Back to now" beside the moment: it goes below.
+  final bool narrow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -146,8 +192,8 @@ class _MomentHeader extends ConsumerWidget {
       onPressed: ref.read(chosenMomentProvider.notifier).backToNow,
       child: const Text('Back to now'),
     );
-    // Beside the moment, a much enlarged button would leave it no room.
-    final stacked = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    // Much enlarged, the button would leave the moment no room either.
+    final stacked = narrow || MediaQuery.textScalerOf(context).scale(1) > 1.5;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
