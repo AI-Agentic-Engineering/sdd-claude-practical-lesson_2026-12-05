@@ -28,6 +28,13 @@ class FakeMedicineRepository implements MedicineRepository {
   /// When set, `watchAll` emits this error.
   Object? listError;
 
+  /// Makes the open `watchAll` streams emit [error], and every new one
+  /// until [listError] is cleared: storage that stops working.
+  void failLists(Object error) {
+    listError = error;
+    _changes.addError(error);
+  }
+
   List<Medicine> get all =>
       _rows.values.toList()..sort((a, b) => a.name.key.compareTo(b.name.key));
 

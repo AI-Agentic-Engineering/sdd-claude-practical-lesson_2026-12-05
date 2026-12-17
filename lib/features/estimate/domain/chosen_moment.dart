@@ -1,6 +1,12 @@
 /// The moment the estimate is for (CONTEXT.md, Chosen moment).
 sealed class ChosenMoment {
   const ChosenMoment();
+
+  /// The UTC instant this moment stands for while it is [currentMinute].
+  DateTime resolve(DateTime currentMinute) => switch (this) {
+    Now() => currentMinute,
+    Picked(:final utc) => utc,
+  };
 }
 
 /// The current minute: it follows the clock (AC-04).

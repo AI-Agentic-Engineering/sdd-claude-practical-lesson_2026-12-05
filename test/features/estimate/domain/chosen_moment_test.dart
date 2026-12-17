@@ -25,4 +25,11 @@ void main() {
 
     expect(Picked(instant).utc, instant);
   });
+
+  test('Now resolves to the current minute, Picked to its own instant', () {
+    final minute = DateTime.utc(2026, 3, 14, 16);
+
+    expect(const Now().resolve(minute), minute);
+    expect(Picked(utc).resolve(minute), utc);
+  });
 }

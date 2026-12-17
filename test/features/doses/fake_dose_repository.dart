@@ -28,6 +28,13 @@ class FakeDoseRepository implements DoseRepository {
   /// When set, `watchForMedicine` and `watchAll` emit this error.
   Object? listError;
 
+  /// Makes the open `watchForMedicine` and `watchAll` streams emit [error], and every new one
+  /// until [listError] is cleared: storage that stops working.
+  void failLists(Object error) {
+    listError = error;
+    _changes.addError(error);
+  }
+
   List<Dose> get all => _sorted(_rows.values);
 
   /// Drops every Dose of [medicineId], as the database cascade does.

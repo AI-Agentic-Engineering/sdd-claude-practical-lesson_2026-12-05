@@ -14,8 +14,12 @@ final medicineRepositoryProvider = Provider<MedicineRepository>(
 );
 
 /// Every Medicine, sorted by name ignoring case; refreshes after each save.
+///
+/// No automatic retry: Riverpod would keep a failed read "loading" for many
+/// seconds, and the failure must show at once (estimate-view AC-06).
 final medicinesProvider = StreamProvider<List<Medicine>>(
   (ref) => ref.watch(medicineRepositoryProvider).watchAll(),
+  retry: (_, _) => null,
 );
 
 /// One Medicine by id (the edit form), or `null` if it no longer exists.
