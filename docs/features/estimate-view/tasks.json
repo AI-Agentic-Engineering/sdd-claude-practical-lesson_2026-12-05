@@ -97,7 +97,7 @@
         "test/features/estimate/presentation/remaining_amount_format_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t5-remaining-amount-text.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
