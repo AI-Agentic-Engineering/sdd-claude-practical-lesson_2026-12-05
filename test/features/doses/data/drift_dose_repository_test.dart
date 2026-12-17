@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Variable;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medicine_level_tracker/core/db/app_database.dart';
 import 'package:medicine_level_tracker/features/doses/data/drift_dose_repository.dart';
+import 'package:medicine_level_tracker/features/doses/domain/dose.dart';
 import 'package:medicine_level_tracker/features/doses/domain/dose_amount.dart';
 import 'package:medicine_level_tracker/features/medicines/data/drift_medicine_repository.dart';
 import 'package:medicine_level_tracker/features/medicines/domain/medicine_name.dart';
@@ -199,5 +202,86 @@ void main() {
 
     expect(plan.join('\n'), contains('doses_medicine_id_taken_at_id'));
     expect(plan.join('\n'), isNot(contains('TEMP B-TREE')));
+  });
+
+  group('watchAll', () {
+    final ibuprofenDose = dose(id: doseIdFor(1), medicineId: ibuprofen.id);
+    final paracetamolDose = dose(
+      id: doseIdFor(2),
+      medicineId: paracetamol.id,
+      amountMg: 500,
+      takenAt: march(1, 9),
+    );
+
+    /// Listens, waits for the first list, runs [change], and returns the
+    /// list emitted after it: the stream itself must re-emit.
+    Future<List<Dose>> afterChange(Future<void> Function() change) async {
+      final emitted = StreamIterator(repository.watchAll());
+      addTearDown(emitted.cancel);
+      await emitted.moveNext();
+      await change();
+      await emitted.moveNext();
+      return emitted.current;
+    }
+
+    test('with no Dose emits an empty list', () async {
+      expect(await repository.watchAll().first, isEmpty);
+    });
+
+    test('emits the Doses of every Medicine, with UTC times', () async {
+      await seedDoses(db, [ibuprofenDose, paracetamolDose]);
+
+      final all = await repository.watchAll().first;
+
+      expect(all, unorderedEquals([ibuprofenDose, paracetamolDose]));
+      expect(all.every((d) => d.takenAt.isUtc), isTrue);
+    });
+
+    test('re-emits after an insert', () async {
+      await seedDoses(db, [ibuprofenDose]);
+
+      expect(
+        await afterChange(() => repository.insert(paracetamolDose)),
+        unorderedEquals([ibuprofenDose, paracetamolDose]),
+      );
+    });
+
+    test('AC-12: re-emits after a correction', () async {
+      await seedDoses(db, [ibuprofenDose, paracetamolDose]);
+      final corrected = ibuprofenDose.copyWith(amount: DoseAmount(100));
+
+      expect(
+        await afterChange(() => repository.update(corrected)),
+        unorderedEquals([corrected, paracetamolDose]),
+      );
+    });
+
+    test('AC-12: re-emits after a deletion', () async {
+      await seedDoses(db, [ibuprofenDose, paracetamolDose]);
+
+      expect(await afterChange(() => repository.delete(ibuprofenDose.id)), [
+        paracetamolDose,
+      ]);
+    });
+
+    test('AC-14: re-emits without the Doses of a deleted Medicine', () async {
+      await seedDoses(db, [ibuprofenDose, paracetamolDose]);
+
+      expect(
+        await afterChange(
+          () => DriftMedicineRepository(db).delete(ibuprofen.id),
+        ),
+        [paracetamolDose],
+      );
+    });
+
+    test('a failing query emits the error and no list', () async {
+      await db.customStatement('DROP TABLE doses');
+
+      await expectLater(
+        repository.watchAll(),
+        emitsError(isA<SqliteException>()),
+      );
+    });
   });
 }

@@ -9,8 +9,8 @@ files_hint: ["lib/features/doses/domain/dose_repository.dart", "lib/features/dos
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 <!-- Inline is a snapshot taken 2026-12-17; the source always wins. To the executing agent: work from

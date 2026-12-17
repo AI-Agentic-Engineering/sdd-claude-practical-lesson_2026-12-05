@@ -54,7 +54,7 @@
         "test/features/doses/fake_dose_repository.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t3-watch-all-doses.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

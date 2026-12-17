@@ -25,7 +25,7 @@ class FakeDoseRepository implements DoseRepository {
   /// failure).
   Object? failWith;
 
-  /// When set, `watchForMedicine` emits this error.
+  /// When set, `watchForMedicine` and `watchAll` emit this error.
   Object? listError;
 
   List<Dose> get all => _sorted(_rows.values);
@@ -51,6 +51,15 @@ class FakeDoseRepository implements DoseRepository {
     yield _forMedicine(medicineId);
     await for (final _ in _changes.stream) {
       yield _forMedicine(medicineId);
+    }
+  }
+
+  @override
+  Stream<List<Dose>> watchAll() async* {
+    if (listError != null) throw listError!;
+    yield all;
+    await for (final _ in _changes.stream) {
+      yield all;
     }
   }
 
