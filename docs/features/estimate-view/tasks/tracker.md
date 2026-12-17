@@ -21,7 +21,7 @@
 | T11 | Add the two-pane wide layout and test the notice in every state that shows an amount | ui | MykhailoYarushevskyi | S | T9, T10 | done | COMMIT |
 | T12 | Offer the estimate on the Medicines list once a Medicine is registered | ui | MykhailoYarushevskyi | S | T7 | done | COMMIT |
 | T13 | Add end-to-end tests of the estimate flows through the real app | tests | MykhailoYarushevskyi | M | T8, T11, T12 | todo | — |
-| T14 | Add a profile-mode entry point seeded with 20 Medicines and 10,000 Doses | tests | MykhailoYarushevskyi | S | T9, T12 | todo | — |
+| T14 | Add a profile-mode entry point seeded with 20 Medicines and 10,000 Doses | tests | MykhailoYarushevskyi | S | T9, T12 | done | COMMIT |
 | T15 | Write the estimate release checks and update the docs the slice changes | docs | MykhailoYarushevskyi | S | T13, T14 | todo | — |
 
 **Total:** 15 tasks, ~10 person-days of size (S ≈ ½ day, M ≈ 1 day for one developer).

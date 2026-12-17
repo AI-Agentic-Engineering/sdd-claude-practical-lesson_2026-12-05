@@ -296,7 +296,7 @@
         "test/tool/estimate_perf_seed_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t14-performance-entry-point.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",
