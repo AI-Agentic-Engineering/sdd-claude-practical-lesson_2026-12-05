@@ -338,7 +338,7 @@
         "docs/features/estimate-view/screens.md"
       ],
       "file": "docs/features/estimate-view/tasks/t16-large-text-layout.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",
@@ -355,7 +355,7 @@
         "test/features/estimate/presentation/estimate_freshness_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t17-ac14-first-frame-test.md",
-      "status": "todo"
+      "status": "in_progress"
     },
     {
       "id": "T18",

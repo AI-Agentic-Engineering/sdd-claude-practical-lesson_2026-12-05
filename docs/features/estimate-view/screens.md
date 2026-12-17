@@ -122,8 +122,11 @@ App-bar title: "Remaining amounts". The back arrow returns to SCR-01 and resets 
 **Layout rules**
 
 - **The notice sits in the `Scaffold.bottomNavigationBar` slot at every width**, across the full width and inside the safe area. Scrolling cannot move it, and a "Dose saved" or "Medicine saved" snackbar appears above it instead of covering it (AC-15).
+- **The notice takes at most 40% of the screen height.** If it ever needs more, at a very large text size, it scrolls inside that height with a visible scrollbar (review R-1).
 - **Narrow (body under 600 dp wide):** the moment header, then the future statement when it applies, stay fixed above the list. The rows scroll. The no-Dose prompt is the first item of the list.
+- **Narrow with enlarged text, or a body under 320 dp high:** there is no room for a fixed header, so the header scrolls in one list with the rows (review R-1).
 - **Wide (body at least 600 dp wide, after the safe area):** two panes. The left pane is 280 dp wide and holds the moment header, the future statement and the no-Dose prompt. It scrolls on its own if its content is too tall. The rows scroll in the right pane.
+- **Enlarged text (the phone's text size above normal), at every width:** the future statement comes first, above the moment, so that it is in view as soon as the moment is shown (AC-09). The statement and the notice use the full width, without their icons, in `bodyMedium`.
 - The loading, no-Medicine and error states are centred at every width.
 - The amount is below the name, not in the `ListTile` trailing slot. "more than 1,000,000 mg" at a large text size could fill the whole row there, which `ListTile` rejects with an error.
 - There is no share, export or edit control (spec §3, §6.1).

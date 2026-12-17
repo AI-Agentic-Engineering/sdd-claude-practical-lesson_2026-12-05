@@ -9,8 +9,8 @@ files_hint: ["test/features/estimate/presentation/estimate_freshness_test.dart"]
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "in_progress"
+step: "GATE"
 source: "_review/review-2026-12-17.md R-2"
 ---
 

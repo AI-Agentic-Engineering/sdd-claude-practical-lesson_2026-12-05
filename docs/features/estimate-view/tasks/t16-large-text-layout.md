@@ -9,8 +9,8 @@ files_hint: ["lib/features/estimate/presentation/estimate_screen.dart", "lib/fea
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-17.md R-1"
 ---
 

@@ -226,7 +226,10 @@ void main() {
       await tester.scrollUntilVisible(
         find.text(long),
         100,
-        scrollable: find.byType(Scrollable).last,
+        scrollable: find.descendant(
+          of: find.byType(ListView),
+          matching: find.byType(Scrollable),
+        ),
       );
       expect(tester.takeException(), isNull);
     });

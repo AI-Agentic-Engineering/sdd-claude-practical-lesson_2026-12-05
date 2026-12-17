@@ -118,6 +118,9 @@ class _Amounts extends StatelessWidget {
   static const _wideFrom = 600.0;
   static const _leftPaneWidth = 280.0;
 
+  /// A shorter body has no room for a header that stays above the rows.
+  static const _fixedHeaderFrom = 320.0;
+
   final List<EstimateRow> rows;
   final VoidCallback onPick;
 
@@ -132,25 +135,33 @@ class _Amounts extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth >= _wideFrom
             ? _twoPanes()
-            : _oneColumn(constraints.maxHeight),
+            : _oneColumn(
+                fixedHeader:
+                    constraints.maxHeight >= _fixedHeaderFrom &&
+                    !_isTextEnlarged(context),
+              ),
       ),
     );
   }
 
-  Widget _oneColumn(double height) => Column(
-    children: [
-      // Fixed above the rows. At a very large text size it scrolls within
-      // half the height, so the rows always keep the rest.
-      ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: height / 2),
-        child: SingleChildScrollView(child: _MomentHeader(onPick: onPick)),
-      ),
-      const Divider(height: 1),
-      Expanded(
-        child: _Rows(rows: rows, prompt: prompt),
-      ),
-    ],
-  );
+  /// The header stays above the rows. Without room for that, it scrolls away
+  /// with them, so that neither is squeezed out of view (review R-1).
+  Widget _oneColumn({required bool fixedHeader}) {
+    final header = _MomentHeader(onPick: onPick);
+    const divider = Divider(height: 1);
+    if (!fixedHeader) {
+      return _Rows(rows: rows, before: [header, divider, ?prompt]);
+    }
+    return Column(
+      children: [
+        header,
+        divider,
+        Expanded(
+          child: _Rows(rows: rows, before: [?prompt]),
+        ),
+      ],
+    );
+  }
 
   Widget _twoPanes() => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,6 +182,9 @@ class _Amounts extends StatelessWidget {
     ],
   );
 }
+
+bool _isTextEnlarged(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(1) > 1;
 
 /// The Chosen moment, above the amounts, and for a future one the statement
 /// that no future Doses are assumed (AC-07, AC-09).
@@ -194,9 +208,20 @@ class _MomentHeader extends ConsumerWidget {
     );
     // Much enlarged, the button would leave the moment no room either.
     final stacked = narrow || MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    final enlarged = _isTextEnlarged(context);
+    final isFuture = shown.isAfter(currentMinute);
+    const statement = Text(
+      'No future Doses are assumed. Only Doses already logged are counted.',
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
+        // First when enlarged: below the moment it could start out of view.
+        if (isFuture && enlarged)
+          const SizedBox(
+            width: double.infinity,
+            child: EnlargedText(child: statement),
+          ),
         switch (moment) {
           Now() => ListTile(
             leading: const Icon(Icons.edit_calendar),
@@ -213,35 +238,28 @@ class _MomentHeader extends ConsumerWidget {
           ),
         },
         if (moment is Picked && stacked) backToNow,
-        if (shown.isAfter(currentMinute))
-          const ListTile(
-            leading: Icon(Icons.update),
-            title: Text(
-              'No future Doses are assumed. Only Doses already logged are '
-              'counted.',
-            ),
-          ),
+        if (isFuture && !enlarged)
+          const ListTile(leading: Icon(Icons.update), title: statement),
       ],
     );
   }
 }
 
 class _Rows extends StatelessWidget {
-  const _Rows({required this.rows, this.prompt});
+  const _Rows({required this.rows, this.before = const []});
 
   final List<EstimateRow> rows;
 
-  /// Shown above the rows and scrolls with them.
-  final Widget? prompt;
+  /// Shown above the rows and scroll with them.
+  final List<Widget> before;
 
   @override
   Widget build(BuildContext context) {
-    final prompt = this.prompt;
-    final before = prompt == null ? 0 : 1;
     return ListView.builder(
-      itemCount: before + rows.length,
-      itemBuilder: (context, index) =>
-          index < before ? prompt : _Row(row: rows[index - before]),
+      itemCount: before.length + rows.length,
+      itemBuilder: (context, index) => index < before.length
+          ? before[index]
+          : _Row(row: rows[index - before.length]),
     );
   }
 }
