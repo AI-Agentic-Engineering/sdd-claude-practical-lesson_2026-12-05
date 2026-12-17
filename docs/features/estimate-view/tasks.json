@@ -318,6 +318,84 @@
       ],
       "file": "docs/features/estimate-view/tasks/t15-docs-and-release-checks.md",
       "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Keep the future-Dose statement, the notice and the rows usable at enlarged text sizes",
+      "layer": "ui",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-15"
+      ],
+      "dod": "at text scales 1 to 3 on 360x640 and 390x844 the whole future statement is in view on opening, the notice stays in view and the last row can be reached",
+      "files_hint": [
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "lib/features/estimate/presentation/approximation_notice.dart",
+        "test/features/estimate/presentation/estimate_large_text_test.dart",
+        "docs/features/estimate-view/screens.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t16-large-text-layout.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Make the AC-14 first-frame test able to fail",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-14"
+      ],
+      "dod": "the AC-14 test checks every frame before settling, and fails when an old estimate is shown for one frame",
+      "files_hint": [
+        "test/features/estimate/presentation/estimate_freshness_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t17-ac14-first-frame-test.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Let the Medicines list try again after a failed read",
+      "layer": "ui",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "after a failed read SCR-01 offers \"Try again\", which shows the list once the Medicines can be read",
+      "files_hint": [
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "lib/core/widgets/load_failure_message.dart",
+        "test/features/medicines/presentation/medicines_list_screen_test.dart",
+        "docs/features/estimate-view/screens.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t18-medicines-list-try-again.md",
+      "status": "todo"
+    },
+    {
+      "id": "T19",
+      "title": "Make release check EV-3 possible to carry out",
+      "layer": "docs",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-16"
+      ],
+      "dod": "every step of EV-3 can be done in the app, and the spec edge case says the same",
+      "files_hint": [
+        "docs/features/estimate-view/release-checks.md",
+        "docs/features/estimate-view/spec.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t19-ev3-wording.md",
+      "status": "todo"
     }
   ]
 }
