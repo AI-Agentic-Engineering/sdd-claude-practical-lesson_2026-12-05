@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_paths.dart';
 import '../../../core/time/local_date_time_format.dart';
+import '../../../core/widgets/empty_state_message.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/half_life_format.dart';
 import '../../medicines/presentation/medicine_providers.dart';
@@ -45,6 +46,25 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
     ref.read(chosenMomentProvider.notifier).pick(picked);
   }
 
+  void _confirm(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
+  /// Opens the Medicine form; a result (the saved id) means it saved.
+  Future<void> _addMedicine() async {
+    final savedId = await context.push<String>(AppPaths.addMedicine);
+    if (savedId != null && mounted) _confirm('Medicine saved');
+  }
+
+  /// Opens the Dose form. A save pops the saved Dose's Medicine id: show that
+  /// Medicine's Dose history with a saved confirmation, as SCR-01 does.
+  Future<void> _logDose() async {
+    final savedFor = await context.push<String>(AppPaths.logDose());
+    if (savedFor == null || !mounted) return;
+    _confirm('Dose saved');
+    await context.push(AppPaths.doseHistory(savedFor));
+  }
+
   @override
   Widget build(BuildContext context) {
     // Error first, and never `.value`: a failure shows no amounts (AC-06).
@@ -54,6 +74,13 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
           onTryAgain: () => ref
             ..invalidate(medicinesProvider)
             ..invalidate(allDosesProvider),
+        ),
+      ),
+      AsyncData(value: Estimate(rows: [])) => _scaffold(
+        EmptyStateMessage(
+          message: 'Nothing to estimate until you register a Medicine.',
+          actionLabel: 'Add a Medicine',
+          onAction: _addMedicine,
         ),
       ),
       AsyncData(value: final estimate) => _scaffold(
@@ -71,7 +98,20 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
                 ),
               ),
               const Divider(height: 1),
-              Expanded(child: _Rows(estimate: estimate)),
+              Expanded(
+                child: _Rows(
+                  rows: estimate.rows,
+                  // Depends only on whether any Dose exists, not on the
+                  // Chosen moment (AC-05b).
+                  prompt: estimate.anyDoseLogged
+                      ? null
+                      : EmptyStateMessage(
+                          message: 'No Dose logged yet',
+                          actionLabel: 'Log the first Dose',
+                          onAction: _logDose,
+                        ),
+                ),
+              ),
             ],
           ),
         ),
@@ -141,15 +181,21 @@ class _MomentHeader extends ConsumerWidget {
 }
 
 class _Rows extends StatelessWidget {
-  const _Rows({required this.estimate});
+  const _Rows({required this.rows, this.prompt});
 
-  final Estimate estimate;
+  final List<EstimateRow> rows;
+
+  /// Shown above the rows and scrolls with them.
+  final Widget? prompt;
 
   @override
   Widget build(BuildContext context) {
+    final prompt = this.prompt;
+    final before = prompt == null ? 0 : 1;
     return ListView.builder(
-      itemCount: estimate.rows.length,
-      itemBuilder: (context, index) => _Row(row: estimate.rows[index]),
+      itemCount: before + rows.length,
+      itemBuilder: (context, index) =>
+          index < before ? prompt : _Row(row: rows[index - before]),
     );
   }
 }

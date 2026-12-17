@@ -406,4 +406,133 @@ void main() {
       expect(find.text('Picked moment'), findsOneWidget);
     });
   });
+
+  group('no Dose logged (AC-05b)', () {
+    const prompt = 'No Dose logged yet';
+
+    EstimateHarness noDose(WidgetTester tester) =>
+        EstimateHarness(tester)
+          ..medicines = FakeMedicineRepository([ibuprofen, paracetamol]);
+
+    testWidgets('every row shows 0 mg, with a prompt above them', (
+      tester,
+    ) async {
+      final h = noDose(tester);
+      await h.open();
+
+      expect(h.rows, [
+        ('Ibuprofen', '0 mg', 'Half-life 4 hours · 0 Doses counted'),
+        ('paracetamol', '0 mg', 'Half-life 2 hours · 0 Doses counted'),
+      ]);
+      expect(find.text('Now'), findsOneWidget);
+      expect(find.text(noticeText), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.text('Log the first Dose')).dy,
+        lessThan(tester.getTopLeft(find.text('Ibuprofen')).dy),
+      );
+    });
+
+    testWidgets('once any Medicine has a Dose the prompt is gone, even at a '
+        'moment before that Dose', (tester) async {
+      final h = noDose(tester);
+      await h.open();
+      expect(find.text(prompt), findsOneWidget);
+      await pickMomentInUi(tester, '03/01/2026');
+      expect(find.text(prompt), findsOneWidget);
+
+      await h.doses.insert(
+        dose(medicineId: paracetamol.id, takenAt: march14(8)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(prompt), findsNothing);
+      expect(h.rows.map((row) => row.$2), ['0 mg', '0 mg']);
+    });
+
+    testWidgets('logging the first Dose confirms it and opens that '
+        'Medicine\'s history; back keeps the picked moment (AC-10)', (
+      tester,
+    ) async {
+      final h = noDose(tester);
+      await h.open();
+      await pickMomentInUi(tester, '03/14/2026', time: (12, 0));
+
+      await h.tap(find.text('Log the first Dose'));
+      expect(find.text('stand-in dose form'), findsOneWidget);
+      await h.tap(find.text('pop saved'));
+      expect(find.text('Dose saved'), findsOneWidget);
+      expect(find.text('stand-in dose history saved-for'), findsOneWidget);
+
+      await h.tap(find.text('pop without saving'));
+      expect(find.text(shownTime(march14(12))), findsOneWidget);
+    });
+
+    testWidgets('leaving the Dose form without saving changes nothing', (
+      tester,
+    ) async {
+      final h = noDose(tester);
+      await h.open();
+      await pickMomentInUi(tester, '03/14/2026', time: (12, 0));
+
+      await h.tap(find.text('Log the first Dose'));
+      await h.tap(find.text('pop without saving'));
+
+      expect(find.text('Dose saved'), findsNothing);
+      expect(find.text(prompt), findsOneWidget);
+      expect(find.text(shownTime(march14(12))), findsOneWidget);
+    });
+  });
+
+  group('no Medicine left (AC-05)', () {
+    const nothing = 'Nothing to estimate until you register a Medicine.';
+
+    /// The last Medicine disappears while a picked moment is shown.
+    Future<EstimateHarness> emptied(WidgetTester tester) async {
+      final h = EstimateHarness(tester)
+        ..medicines = FakeMedicineRepository([ibuprofen]);
+      await h.open();
+      await pickMomentInUi(tester, '03/14/2026', time: (12, 0));
+      await h.medicines.delete(ibuprofen.id);
+      await tester.pumpAndSettle();
+      return h;
+    }
+
+    testWidgets('no moment, row, notice or empty list, only what to do', (
+      tester,
+    ) async {
+      await emptied(tester);
+
+      expectNoAmounts(tester);
+      expect(find.text('Picked moment'), findsNothing);
+      expect(find.byType(ListView), findsNothing);
+      expect(find.text('No Dose logged yet'), findsNothing);
+      expect(find.text(nothing), findsOneWidget);
+    });
+
+    testWidgets('adding a Medicine confirms it and keeps the picked moment '
+        '(AC-10)', (tester) async {
+      final h = await emptied(tester);
+
+      await h.tap(find.text('Add a Medicine'));
+      expect(find.text('stand-in add form'), findsOneWidget);
+      await h.medicines.insert(paracetamol);
+      await h.tap(find.text('pop saved'));
+
+      expect(find.text('Medicine saved'), findsOneWidget);
+      expect(h.rows.single.$1, 'paracetamol');
+      expect(find.text(shownTime(march14(12))), findsOneWidget);
+    });
+
+    testWidgets('leaving the Medicine form without saving changes nothing', (
+      tester,
+    ) async {
+      final h = await emptied(tester);
+
+      await h.tap(find.text('Add a Medicine'));
+      await h.tap(find.text('pop without saving'));
+
+      expect(find.text('Medicine saved'), findsNothing);
+      expect(find.text(nothing), findsOneWidget);
+    });
+  });
 }

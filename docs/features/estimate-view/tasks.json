@@ -215,7 +215,7 @@
         "test/features/estimate/presentation/estimate_screen_test.dart"
       ],
       "file": "docs/features/estimate-view/tasks/t10-empty-states.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
