@@ -2,7 +2,7 @@
 status: Draft
 owner: "MykhailoYarushevskyi"
 reviewers: ["Tech Lead", "Security Lead"]
-updated_at: "2026-12-16"
+updated_at: "2026-12-17"
 feature_size: "S"
 target_surfaces: [mobile-app]  # filled in §4 — subset of: backend-service | web-frontend | mobile-app | desktop-app | cli | worker | library-sdk. Read (never re-derived) by api/sequences/tasks/plan-tests/review → _shared/surfaces.md
 ---
@@ -254,6 +254,319 @@ sequenceDiagram
     end
     Note over UI,State: a picked moment survives a visit to a Dose history or a form and the background, and resets when the estimate is closed (AC-10)
 ```
+
+**Critical flow 3: calculate and show the amounts (US-01, US-03, US-05, AC-01, AC-02, AC-02b, AC-03, AC-08, AC-11, AC-15)**
+
+Added by `sequences`, like flows 4 to 8 and the cross-cutting flow. Participants are generic: `ui` is the Mobile app's presentation layer, `service` is the estimate providers and the estimate domain together with the `medicines` and `doses` repositories, and `data-store` is the Local database. Flow 1 shows how the records are read. This flow opens up its calculate step and the display rules.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (estimate view)
+    participant S as service (estimate)
+    participant D as data-store
+    Note over U,D: Precondition: Ibuprofen has a Half-life of 4 hours and one 100 mg Dose at 08:00, Paracetamol has no Dose, it is 16:00
+    U->>UI: opens the estimate from the Medicines list
+    UI->>S: watch the estimate at now
+    S->>D: read every Medicine in name order, and every Dose
+    D-->>S: Medicines with their Half-lives, Doses with amount and UTC taken-at
+    loop for each Medicine
+        S->>S: count only its Doses taken at or before the Chosen moment, one exactly at the moment included (AC-08)
+        S->>S: elapsed hours between two UTC instants, so a time-zone change does not matter (AC-02b)
+        S->>S: add up what is left of each counted Dose (AC-02)
+    end
+    S-->>UI: one row per Medicine with the exact sum and the number of Doses counted
+    loop for each row
+        alt no Dose counted (AC-03, AC-08)
+            UI->>UI: amount text is 0 mg
+        else the sum is above 1,000,000 mg, also when it overflows to infinity (AC-11)
+            UI->>UI: amount text is more than 1,000,000 mg
+        else the sum is under 0.01 mg, also when it is exactly 0 (AC-03, AC-11)
+            UI->>UI: amount text is less than 0.01 mg
+        else any other sum
+            UI->>UI: amount text is rounded to two decimals, without trailing zeros
+        end
+    end
+    UI-->>U: Ibuprofen 25 mg with 1 Dose counted, Paracetamol 0 mg with 0 Doses counted, each with its Half-life as entered (AC-01)
+    Note over U,UI: the approximation notice is in view the whole time, also while scrolling, and cannot be dismissed (AC-15)
+    Note over U,D: Postcondition: every Medicine has one row with a finite amount, no row has an error state, nothing is stored
+```
+
+**Critical flow 4: check a value in the Dose history and come back (US-03, AC-10)**
+
+The screens are SCR-07 (estimate view), SCR-03 (Dose history) and SCR-01 (Medicines list).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (estimate view, Dose history, Medicines list)
+    participant S as service (estimate, doses)
+    participant D as data-store
+    Note over U,D: Precondition: the estimate shows Ibuprofen (4 hours) and Amiodarone (58 days), at now or at a picked moment
+    U->>UI: taps the Ibuprofen row
+    UI->>S: watch the Doses of Ibuprofen by its Medicine id
+    S->>D: read the Doses by Medicine id, newest first
+    D-->>S: rows
+    S-->>UI: Doses of Ibuprofen
+    UI-->>U: the Dose history of Ibuprofen, the estimate stays open underneath
+    Note over UI,S: the Chosen moment is kept while the estimate is open, also in the background
+    alt goes back to the estimate
+        U->>UI: back
+        UI->>S: show the estimate again for the kept Chosen moment
+        alt a moment was picked
+            S-->>UI: the estimate for the same picked moment
+        else now was selected
+            S->>S: reads the clock, truncated to the minute
+            S-->>UI: the estimate for the current minute
+        end
+        UI-->>U: amounts from the current records
+    else sends the app to the background and returns
+        U->>UI: returns to the app
+        UI->>S: the app resumed, read the clock again
+        S-->>UI: the same Chosen moment, with now moved to the current minute
+        UI-->>U: the screen they left
+    end
+    opt leaves the estimate for the Medicines list, or the app is started afresh
+        U->>UI: back from the estimate, or a new start
+        UI->>S: the estimate is closed, drop the Chosen moment
+        Note over UI,S: the next opening starts at now
+    end
+    Note over U,D: Postcondition: looking at a value changes no record
+```
+
+**Critical flow 5: a record changes and the estimate follows (US-04, AC-12, AC-13, AC-14)**
+
+The writes belong to steps 2 and 3 and are unchanged (dose-log flows 3, 5 and 6). They are drawn only to show what the estimate reacts to.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (estimate view, Dose history, forms)
+    participant S as service (medicines, doses, estimate)
+    participant D as data-store
+    Note over U,D: Precondition: the estimate is open and shows Ibuprofen and Paracetamol, each with Doses
+    U->>UI: taps the Ibuprofen row, then changes a record on a step 2 or step 3 screen
+    alt corrects, deletes or logs a Dose (AC-12)
+        UI->>S: save or delete the Dose
+        S->>D: write the Dose
+        Note over S,D: persists Dose - insert, update in place by id or delete by id (step 3, unchanged)
+        D-->>S: ok
+    else renames Ibuprofen or changes its Half-life (AC-13)
+        UI->>S: save the Medicine
+        S->>D: write the Medicine
+        Note over S,D: persists Medicine - update in place by id, its Doses are untouched (step 2, unchanged)
+        D-->>S: ok
+    else deletes Ibuprofen with its Doses and confirms (AC-14)
+        UI->>S: delete the Medicine by its id
+        S->>D: delete the Medicine
+        Note over S,D: persists Medicine - delete by id, its Doses go with it (step 3, unchanged)
+        D-->>S: ok
+        UI-->>U: the Medicines list, the estimate is closed
+    end
+    alt the estimate is still open underneath
+        U->>UI: back to the estimate, same Chosen moment
+    else it was closed by the deletion, and a Medicine is left
+        U->>UI: opens the estimate again, at now
+    end
+    UI->>S: show the estimate
+    S->>D: read every Medicine and every Dose as they are now
+    D-->>S: current Medicines and Doses
+    S->>S: recalculate every row, no earlier amount is reused
+    S-->>UI: the estimate
+    alt a Dose was changed (AC-12)
+        UI-->>U: the new amount and number of Doses counted, on the first frame
+    else the Medicine was changed (AC-13)
+        UI-->>U: one row under the new name, the new Half-life applied to every Dose, earlier ones too
+    else the Medicine was deleted (AC-14)
+        UI-->>U: no Ibuprofen row, Paracetamol unchanged
+        Note over U,UI: a new Medicine named Ibuprofen gets a new id, so it shows 0 mg with 0 Doses counted
+    end
+    Note over U,D: Postcondition: the amounts match the current records, without a restart
+```
+
+**Critical flow 6: start from an empty state (US-01, AC-05, AC-05b, AC-10)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (Medicines list, estimate view, forms)
+    participant S as service (medicines, doses, estimate)
+    participant D as data-store
+    U->>UI: looks at the Medicines list
+    UI->>S: watch every Medicine
+    S->>D: read the Medicines in name order
+    D-->>S: rows
+    S-->>UI: Medicines
+    alt no Medicine registered (AC-05)
+        UI-->>U: invitation to add the first Medicine, no estimate action
+    else at least one Medicine
+        UI-->>U: the list with the estimate action
+        U->>UI: opens the estimate
+        UI->>S: watch the estimate at now
+        S->>D: read every Medicine and every Dose
+        D-->>S: rows
+        S-->>UI: the estimate, and whether any Dose exists for any Medicine
+        alt no Dose logged for any Medicine (AC-05b)
+            UI-->>U: every row 0 mg with 0 Doses counted, the notice, and Log the first Dose
+            U->>UI: taps Log the first Dose
+            UI-->>U: the Dose form in log mode
+            alt saves the Dose
+                U->>UI: saves a Dose
+                UI->>S: save the Dose
+                S->>D: insert the Dose
+                Note over S,D: persists Dose - insert with a new id (step 3, unchanged)
+                D-->>S: ok
+                UI-->>U: that Medicine's Dose history, back returns to the estimate
+                Note over U,UI: the prompt is gone at every Chosen moment, even one before this Dose
+            else leaves without saving
+                UI-->>U: the estimate, unchanged
+            end
+        else the last Medicine is gone while the estimate is open (AC-05)
+            UI-->>U: nothing to estimate yet, no amounts and no empty list, with Add a Medicine
+            U->>UI: taps Add a Medicine
+            UI-->>U: the Medicine form in add mode
+            alt saves the Medicine
+                U->>UI: saves a Medicine
+                UI->>S: save the Medicine
+                S->>D: insert the Medicine
+                Note over S,D: persists Medicine - insert with a new id (step 2, unchanged)
+                D-->>S: ok
+                UI-->>U: the estimate with one row for the new Medicine
+            else leaves without saving
+                UI-->>U: nothing to estimate yet, as before
+            end
+        end
+    end
+    Note over U,S: Postcondition: the Chosen moment is the same before and after the visit to a form (AC-10)
+```
+
+**Critical flow 7: the clocks or the time zone change (US-01, US-02, AC-02b, AC-07)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (estimate view, moment picker)
+    participant S as service (estimate)
+    Note over U,S: Precondition: the estimate is open and its records are in memory
+    U->>UI: taps the Chosen moment
+    UI-->>U: date, then time, starting at the Chosen moment shown before the pick
+    U->>UI: confirms a local date and time
+    alt the local time happens twice because the clocks go back (AC-07)
+        UI->>UI: takes its first occurrence
+    else the local time is skipped because the clocks go forward (AC-07)
+        UI->>UI: moves it one hour later
+    else an ordinary local time
+        UI->>UI: takes it as it is
+    end
+    UI->>S: pick this UTC minute, fixed even when it is the current minute
+    S-->>UI: the estimate for that minute
+    UI-->>U: the picked moment in local time, the amounts and Back to now
+    opt the phone's time zone changes
+        alt a picked moment is selected (AC-07)
+            UI->>UI: converts the same UTC minute to the new local time
+            UI-->>U: another local time for the moment, the same amounts
+        else now is selected (AC-02b)
+            UI->>S: the estimate at the current minute
+            S-->>UI: amounts from the real time elapsed since each Dose
+            UI-->>U: now in the new local time, every Dose counted once
+        end
+    end
+    Note over U,S: Postcondition: a picked moment is one fixed UTC minute, and nothing is written
+```
+
+**Critical flow 8: the records cannot be read, then Try again (US-01, AC-06)**
+
+Flow 1 shows the first failure. This flow adds a failure while amounts are already shown, and the retry.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as user (Medicine taker)
+    participant UI as ui (estimate view)
+    participant S as service (estimate)
+    participant D as data-store
+    Note over U,D: Precondition: the estimate is open and shows amounts
+    S->>D: read again after a record changed
+    D-->>S: storage error for the Medicines or for the Doses
+    S-->>UI: error for the whole estimate
+    UI-->>U: could not load your records, with Try again, and no earlier amounts, zeros or partial rows
+    loop each time the Medicine taker taps Try again
+        U->>UI: taps Try again
+        UI->>S: read both sources again
+        UI-->>U: loading, without amounts
+        S->>D: read every Medicine and every Dose
+        alt either read still fails
+            D-->>S: storage error
+            S-->>UI: error for the whole estimate
+            UI-->>U: the same message with Try again
+        else both reads succeed
+            D-->>S: Medicines and Doses
+            S-->>UI: the estimate for the same Chosen moment
+            UI-->>U: every row, with the notice
+        end
+    end
+    Note over U,D: Postcondition: amounts are shown only when every record was read
+```
+
+**Cross-cutting: the estimate stays on the phone (US-06, AC-16)**
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor O as someone outside the phone
+    participant S as service (Mobile app)
+    participant D as data-store
+    Note over S,D: Precondition: the Medicines and Doses are in the app-private database file on the phone
+    S->>D: read every Medicine and every Dose
+    D-->>S: rows
+    S->>S: calculates the estimate in memory
+    Note over S,D: nothing is written, the estimate is never stored
+    O->>S: tries to reach the estimate from another device, a computer or a web page
+    Note over O,S: the app has no account, no sign-in, no network endpoint, no share or export, and logs no names, amounts or moments
+    S-->>O: nothing reachable, no estimate is ever sent
+    Note over O,D: Postcondition: no estimate exists outside the running app
+```
+
+**Coverage (spec §4 and §5)**
+
+| Story / AC | Where it is shown |
+|---|---|
+| US-01 | Flows 1, 3, 6, 7 and 8 |
+| US-02 | Flows 2 and 7 |
+| US-03 | Flows 3 and 4 |
+| US-04 | Flows 1 and 5 |
+| US-05 | Flow 3, the notice. Flow 1 shows it in the no-Dose and amounts branches |
+| US-06 | Cross-cutting flow |
+| AC-01 | Flow 1, the at-least-one-Dose branch. Flow 3 with the AC's own values |
+| AC-02 | Flow 3, the step that adds up the counted Doses |
+| AC-02b | Flow 3, the elapsed-hours step. Flow 7, the time-zone option with now selected |
+| AC-03 | Flow 3, the four amount-text branches |
+| AC-04 | Flow 1, the minute and resume loop. Flow 4, back with now selected |
+| AC-05 | Flow 6, the no-Medicine branch and the last-Medicine-gone branch. Flow 1, the no-Medicine branch |
+| AC-05b | Flow 6, the no-Dose branch. Flow 1, the same branch |
+| AC-06 | Flow 1, the failed-read branch. Flow 8, a later failure and Try again |
+| AC-07 | Flow 2, the pick. Flow 7, the clock-change branches and the time-zone option with a picked moment |
+| AC-08 | Flow 3, the counting step and the no-Dose-counted branch. Flow 2, rows for the picked moment |
+| AC-09 | Flow 2, the later-than-the-clock branch and the clock passing the moment |
+| AC-10 | Flow 4, all branches. Flow 6, the moment kept after a visit to a form. Flow 3, the Half-life as entered |
+| AC-11 | Flow 3, the above-1,000,000 and under-0.01 branches, with no row error state |
+| AC-12 | Flow 5, the Dose branches |
+| AC-13 | Flow 5, the Medicine-changed branches |
+| AC-14 | Flow 5, the Medicine-deleted branches |
+| AC-15 | Flow 3, the notice. Its place on the screen is in [screens.md](./screens.md) |
+| AC-16 | Cross-cutting flow. Its guarantee is also enforced outside runtime: no network package and no release `INTERNET` permission (§7) |
+
+**Notes from `sequences` (flags for later stages, not decisions)**
+
+- **Persist steps for `data-model`: none are new.** The estimate only reads: every Medicine in name order, and every Dose with no filter. The writes in flows 5 and 6 are the shipped step-2 and step-3 ones. Reading the whole `doses` table needs no index, so there is no schema change.
+- **Open risk for `tasks`: coming back to the estimate may show old amounts for a moment (flow 5, AC-04, AC-12).** Riverpod 3 pauses the providers of a screen that another screen covers. While paused, the drift 2.34.0 watch query does not read again after a change. It reads only when the screen is back, and asynchronously. So the first frame on return could still use the Doses from before the change, although spec §6 asks for the current ones on that frame. This comes from reading the package sources (`flutter_riverpod` 3.3.2 `consumer.dart`, `drift` `stream_queries.dart`), not from a running test. It also qualifies the last note of flow 1, which says drift re-emits while the estimate is covered. `tasks` should plan the first-frame widget test of QG-2 early, with a real pushed route over SCR-07. If it fails, the all-Doses stream has to stay active while SCR-07 is covered.
+- **The no-Medicine state is hard to reach.** The shipped Dose history goes to the Medicines list after a deletion, which closes the estimate. So the last-Medicine-gone branch of flow 6 is a safeguard that AC-05 requires, not a normal path. Its test has to empty the Medicines stream while SCR-07 is shown.
+- **Participant labels.** Flows 1 and 2 (seeded by `design`) name the Mobile app layers. Flows 3 to 8 and the cross-cutting flow use the generic vocabulary. Both describe the same §5 building blocks, and no flow needs a participant that §5 does not declare.
 
 ## 7. Deployment view
 
