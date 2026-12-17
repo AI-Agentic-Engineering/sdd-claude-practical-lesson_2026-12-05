@@ -1,0 +1,323 @@
+{
+  "slug": "estimate-view",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Replace HalfLife.elapsed with a double-precision hours getter",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`flutter test test/features/medicines/domain/half_life_test.dart` passes with the AC-11 reference Half-lives",
+      "files_hint": [
+        "lib/features/medicines/domain/half_life.dart",
+        "test/features/medicines/domain/half_life_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t1-half-life-hours.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Move the local date-and-time formatter from doses to lib/core/time/",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "`flutter test test/core/time/ test/features/doses/` passes, including the moved formatter test (\"Mar 2, 2026 · 8:00 AM\")",
+      "files_hint": [
+        "lib/core/time/local_date_time_format.dart",
+        "lib/features/doses/presentation/dose_format.dart",
+        "lib/features/doses/presentation/dose_history_screen.dart",
+        "lib/features/doses/presentation/dose_form_screen.dart",
+        "test/core/time/local_date_time_format_test.dart",
+        "test/features/doses/presentation/dose_format_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t2-shared-date-time-format.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Add DoseRepository.watchAll, one watched stream of every Dose",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-12",
+        "AC-14"
+      ],
+      "dod": "`flutter test test/features/doses/data/drift_dose_repository_test.dart` passes with a re-emission test for insert, correction, deletion and Medicine deletion",
+      "files_hint": [
+        "lib/features/doses/domain/dose_repository.dart",
+        "lib/features/doses/data/drift_dose_repository.dart",
+        "test/features/doses/data/drift_dose_repository_test.dart",
+        "test/features/doses/fake_dose_repository.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t3-watch-all-doses.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Calculate the estimate: Chosen moment, rows and the half-life sum in pure Dart",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-02b",
+        "AC-08",
+        "AC-09",
+        "AC-11",
+        "AC-13"
+      ],
+      "dod": "`flutter test test/features/estimate/domain/` passes with one test per reference case (AC-01, AC-02, AC-02b, AC-08, AC-09, AC-11, AC-13)",
+      "files_hint": [
+        "lib/features/estimate/domain/chosen_moment.dart",
+        "lib/features/estimate/domain/estimate.dart",
+        "lib/features/estimate/domain/remaining_amount.dart",
+        "test/features/estimate/domain/remaining_amount_test.dart",
+        "test/features/estimate/domain/chosen_moment_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t4-remaining-amount-calculation.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Format a Remaining amount with the rounding, \"less than\" and \"more than\" rules",
+      "layer": "ui",
+      "deps": [],
+      "acs": [
+        "AC-03"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/remaining_amount_format_test.dart` passes with a case for each row of the edge-case table",
+      "files_hint": [
+        "lib/features/estimate/presentation/remaining_amount_format.dart",
+        "test/features/estimate/presentation/remaining_amount_format_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t5-remaining-amount-text.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Wire the estimate providers: all Doses, the current minute, the Chosen moment and one combined result",
+      "layer": "wiring",
+      "deps": [
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05b",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/estimate_providers_test.dart` passes with a test for each row of the edge-case table",
+      "files_hint": [
+        "lib/features/estimate/presentation/estimate_providers.dart",
+        "lib/features/medicines/presentation/medicine_providers.dart",
+        "test/features/estimate/presentation/estimate_providers_test.dart",
+        "test/core/time/movable_clock.dart",
+        "test/features/doses/fake_dose_repository.dart",
+        "test/features/medicines/fake_medicine_repository.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t6-estimate-providers.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Build the SCR-07 estimate view with its rows, notice, loading and error states, and its route",
+      "layer": "ui",
+      "deps": [
+        "T2",
+        "T5",
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-06",
+        "AC-10",
+        "AC-15"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/estimate_screen_test.dart` passes for the loading, default and error states, including amounts followed by a failure",
+      "files_hint": [
+        "lib/core/routing/app_paths.dart",
+        "lib/app.dart",
+        "lib/features/estimate/presentation/estimate_routes.dart",
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "lib/features/estimate/presentation/approximation_notice.dart",
+        "test/features/estimate/presentation/estimate_screen_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t7-estimate-screen.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Keep the estimate current while another screen covers it, so the first frame back is right",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/estimate_freshness_test.dart` passes, asserting after exactly one `pump()` following the pop",
+      "files_hint": [
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "test/features/estimate/presentation/estimate_freshness_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t8-first-frame-freshness.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Add the SCR-08 moment picker and the picked and future states of SCR-07",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/` passes, and `TZ=Europe/Kyiv flutter test test/features/estimate/presentation/moment_picker_test.dart` passes with the clock-change cases not skipped",
+      "files_hint": [
+        "lib/features/estimate/presentation/moment_picker.dart",
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "test/features/estimate/presentation/moment_picker_test.dart",
+        "test/features/estimate/presentation/estimate_screen_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t9-moment-picker.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Add the no-Medicine and no-Dose states of SCR-07 with their shortcuts",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-05b",
+        "AC-10"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/estimate_screen_test.dart` passes for both empty states and both round trips",
+      "files_hint": [
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "test/features/estimate/presentation/estimate_screen_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t10-empty-states.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Add the two-pane wide layout and test the notice in every state that shows an amount",
+      "layer": "ui",
+      "deps": [
+        "T9",
+        "T10"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "`flutter test test/features/estimate/presentation/estimate_layout_test.dart` passes: the notice is inside the screen, with no dismiss control, in all 8 combinations of state and size",
+      "files_hint": [
+        "lib/features/estimate/presentation/estimate_screen.dart",
+        "test/features/estimate/presentation/estimate_layout_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t11-wide-layout-and-notice.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Offer the estimate on the Medicines list once a Medicine is registered",
+      "layer": "ui",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "`flutter test test/features/medicines/presentation/medicines_list_screen_test.dart` passes with the action absent when loading, empty or failed and opening `/estimate` otherwise",
+      "files_hint": [
+        "lib/features/medicines/presentation/medicines_list_screen.dart",
+        "test/features/medicines/presentation/medicines_list_screen_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t12-open-from-medicines-list.md",
+      "status": "todo"
+    },
+    {
+      "id": "T13",
+      "title": "Add end-to-end tests of the estimate flows through the real app",
+      "layer": "tests",
+      "deps": [
+        "T8",
+        "T11",
+        "T12"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-10",
+        "AC-12",
+        "AC-14",
+        "AC-16"
+      ],
+      "dod": "`flutter test test/features/estimate/estimate_flow_test.dart test/core/platform/` passes, one test per listed AC",
+      "files_hint": [
+        "test/features/estimate/estimate_flow_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t13-end-to-end-tests.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Add a profile-mode entry point seeded with 20 Medicines and 10,000 Doses",
+      "layer": "tests",
+      "deps": [
+        "T9",
+        "T12"
+      ],
+      "acs": [
+        "AC-01"
+      ],
+      "dod": "`flutter test test/tool/estimate_perf_seed_test.dart` passes, with the counts and the second-call case",
+      "files_hint": [
+        "tool/estimate_perf_main.dart",
+        "tool/estimate_perf_seed.dart",
+        "test/tool/estimate_perf_seed_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t14-performance-entry-point.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Write the estimate release checks and update the docs the slice changes",
+      "layer": "docs",
+      "deps": [
+        "T13",
+        "T14"
+      ],
+      "acs": [
+        "AC-11"
+      ],
+      "dod": "`docs/features/estimate-view/release-checks.md` has EV-1 to EV-6 with a pass condition each, `medicines-register` Q-1 is marked resolved, and every added link resolves",
+      "files_hint": [
+        "docs/features/estimate-view/release-checks.md",
+        "docs/features/medicines-register/spec.md",
+        "docs/features/medicines-register/adr/0001-store-half-life-as-entered-amount-and-unit.md",
+        "CLAUDE.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t15-docs-and-release-checks.md",
+      "status": "todo"
+    }
+  ]
+}

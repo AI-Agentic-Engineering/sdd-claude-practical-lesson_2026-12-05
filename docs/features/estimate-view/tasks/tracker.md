@@ -1,0 +1,27 @@
+# Tracker — estimate-view
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Replace HalfLife.elapsed with a double-precision hours getter | domain | MykhailoYarushevskyi | S | — | todo | — |
+| T2 | Move the local date-and-time formatter from doses to lib/core/time/ | ui | MykhailoYarushevskyi | S | — | todo | — |
+| T3 | Add DoseRepository.watchAll, one watched stream of every Dose | infra | MykhailoYarushevskyi | S | — | todo | — |
+| T4 | Calculate the estimate: Chosen moment, rows and the half-life sum in pure Dart | domain | MykhailoYarushevskyi | M | T1 | todo | — |
+| T5 | Format a Remaining amount with the rounding, "less than" and "more than" rules | ui | MykhailoYarushevskyi | S | — | todo | — |
+| T6 | Wire the estimate providers: all Doses, the current minute, the Chosen moment and one combined result | wiring | MykhailoYarushevskyi | M | T3, T4 | todo | — |
+| T7 | Build the SCR-07 estimate view with its rows, notice, loading and error states, and its route | ui | MykhailoYarushevskyi | M | T2, T5, T6 | todo | — |
+| T8 | Keep the estimate current while another screen covers it, so the first frame back is right | ui | MykhailoYarushevskyi | S | T7 | todo | — |
+| T9 | Add the SCR-08 moment picker and the picked and future states of SCR-07 | ui | MykhailoYarushevskyi | M | T7 | todo | — |
+| T10 | Add the no-Medicine and no-Dose states of SCR-07 with their shortcuts | ui | MykhailoYarushevskyi | S | T7 | todo | — |
+| T11 | Add the two-pane wide layout and test the notice in every state that shows an amount | ui | MykhailoYarushevskyi | S | T9, T10 | todo | — |
+| T12 | Offer the estimate on the Medicines list once a Medicine is registered | ui | MykhailoYarushevskyi | S | T7 | todo | — |
+| T13 | Add end-to-end tests of the estimate flows through the real app | tests | MykhailoYarushevskyi | M | T8, T11, T12 | todo | — |
+| T14 | Add a profile-mode entry point seeded with 20 Medicines and 10,000 Doses | tests | MykhailoYarushevskyi | S | T9, T12 | todo | — |
+| T15 | Write the estimate release checks and update the docs the slice changes | docs | MykhailoYarushevskyi | S | T13, T14 | todo | — |
+
+**Total:** 15 tasks, ~10 person-days of size (S ≈ ½ day, M ≈ 1 day for one developer).
