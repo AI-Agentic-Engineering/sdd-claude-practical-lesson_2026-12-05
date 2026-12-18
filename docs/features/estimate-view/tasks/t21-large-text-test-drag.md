@@ -9,8 +9,8 @@ files_hint: ["test/features/estimate/presentation/estimate_large_text_test.dart"
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-18.md R-6"
 ---
 

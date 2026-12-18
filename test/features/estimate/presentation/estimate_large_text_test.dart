@@ -129,7 +129,7 @@ void main() {
   const bars = FakeViewPadding(top: 24, bottom: 48);
   for (final (size, scale, padding) in [
     for (final size in const [Size(390, 844), Size(360, 640)])
-      for (final scale in const [1.0, 1.3, 1.5, 2.0, 3.0])
+      for (final scale in const [1.0, 1.3, 1.5, 2.0, 3.0, 3.2])
         (size, scale, FakeViewPadding.zero),
     for (final scale in const [1.0, 1.3, 2.0])
       (const Size(360, 640), scale, bars),
@@ -168,8 +168,12 @@ void main() {
           );
         }
       } else {
-        await tester.ensureVisible(text);
-        await tester.drag(text, const Offset(0, -2000), warnIfMissed: false);
+        // From the part of the notice in view: the centre of the whole text
+        // can be below the screen (review R-6).
+        await tester.dragFrom(
+          tester.getRect(notice).center,
+          const Offset(0, -2000),
+        );
         await tester.pumpAndSettle();
         expect(tester.getRect(text).bottom, lessThanOrEqualTo(size.height));
       }
