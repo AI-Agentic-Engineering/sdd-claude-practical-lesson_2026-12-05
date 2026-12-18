@@ -396,6 +396,60 @@
       ],
       "file": "docs/features/estimate-view/tasks/t19-ev3-wording.md",
       "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Put the notice's safety clause first at enlarged text sizes",
+      "layer": "ui",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "at text scales 2.5 to 3.2 on 360x640 and 390x844 the \"Not medical advice\" clause is in view without scrolling",
+      "files_hint": [
+        "lib/features/estimate/presentation/approximation_notice.dart",
+        "test/features/estimate/presentation/estimate_large_text_test.dart",
+        "test/features/estimate/presentation/estimate_harness.dart",
+        "docs/features/estimate-view/screens.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t20-notice-safety-clause-first.md",
+      "status": "todo"
+    },
+    {
+      "id": "T21",
+      "title": "Drag the notice from its visible part in the large-text test, and test text scale 3.2",
+      "layer": "tests",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-15"
+      ],
+      "dod": "the large-text test passes at 3.0 and 3.2 on both phones, and its drag cannot miss silently",
+      "files_hint": [
+        "test/features/estimate/presentation/estimate_large_text_test.dart"
+      ],
+      "file": "docs/features/estimate-view/tasks/t21-large-text-test-drag.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "Describe the SCR-01 Try again and LoadFailureMessage in sad.md",
+      "layer": "docs",
+      "deps": [
+        "T18"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "sad.md matches the code and screens.md for SCR-01's error state and the shared widgets",
+      "files_hint": [
+        "docs/features/estimate-view/sad.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t22-sad-load-failure-message.md",
+      "status": "todo"
     }
   ]
 }
