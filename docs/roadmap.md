@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-13"
+updated_at: "2026-12-18"
 ---
 
 # Roadmap — sdd-claude-practical-lesson (medicine-level-tracker)
@@ -22,7 +22,7 @@ The single Medicine taker can register their Medicines, log every Dose, and pick
 | 1 | Project skeleton — an empty Flutter app (Android + iOS) with the feature-first layout, test harness, drift database at schemaVersion 1, UTC Clock and UUID v7 utilities, and CLAUDE.md | `docs/architecture-map.md` §Module inventory · `docs/features/_scaffold/tasks.json` | S | idea |
 | 2 | Medicines register — add a Medicine with name and Half-life, edit it and see the list; records survive a restart | `docs/features/medicines-register/spec.md` US-01 – US-05 (AC-01 – AC-12), refined from `medicine-level-tracker/spec.md` US-01, US-04, US-06 | S | shipped → [`medicines-register`](./features/medicines-register/) |
 | 3 | Dose log — log any number of Doses per Medicine, correct or delete a Dose, and delete a Medicine together with its Doses after a warning | `docs/features/dose-log/spec.md` US-01 – US-06 (AC-01 – AC-16), refined from `medicine-level-tracker/spec.md` US-02, US-04, US-06 (AC-04 – AC-07, AC-14, AC-15) | S | shipped → [`dose-log`](./features/dose-log/) |
-| 4 | Estimate view — pick a date (optionally a time) and see one Remaining amount in mg per Medicine, with the approximation notice | `docs/features/medicine-level-tracker/spec.md` US-03, US-04, US-05 (AC-08 – AC-13, AC-16), plus the handover from `dose-log/spec.md` §1: the Remaining-amount half of parent AC-14 (recalculate after a Dose is corrected or deleted) and recalculation after a Medicine is deleted with its Doses | S | spec'd → [`medicine-level-tracker`](./features/medicine-level-tracker/) |
+| 4 | Estimate view — pick a date (optionally a time) and see one Remaining amount in mg per Medicine, with the approximation notice | `docs/features/estimate-view/spec.md` US-01 – US-06 (AC-01 – AC-16, AC-02b, AC-05b), refined from `medicine-level-tracker/spec.md` US-03, US-04, US-05, US-06 (AC-08 – AC-14, AC-16, AC-17) plus the `dose-log/spec.md` and `medicines-register/spec.md` §1 handovers and `medicines-register` §8 Q-1 | S | shipped → [`estimate-view`](./features/estimate-view/) |
 
 Privacy (AC-17: no account, nothing leaves the phone) is not its own step: every slice stores locally only, per ADR-0003, and each slice's review checks it.
 
@@ -49,7 +49,7 @@ None open.
 ## Decisions so far
 
 - One whole-product spec (US-01 – US-06, AC-01 – AC-18), size S, route quick, is the parent spec each step refines → [`docs/features/medicine-level-tracker/spec.md`](./features/medicine-level-tracker/spec.md)
-- D1 decided (owner, 2026-12-05): re-cut per step — each roadmap step gets its own feature folder with its own spec, design and tasks; step 2 → [`medicines-register`](./features/medicines-register/spec.md), step 3 → [`dose-log`](./features/dose-log/spec.md), step 4 still points at the parent spec until it is specified
+- D1 decided (owner, 2026-12-05): re-cut per step — each roadmap step gets its own feature folder with its own spec, design and tasks; step 2 → [`medicines-register`](./features/medicines-register/spec.md), step 3 → [`dose-log`](./features/dose-log/spec.md), step 4 → [`estimate-view`](./features/estimate-view/spec.md) (specified 2026-12-14)
 - Flutter mobile app with Riverpod for state and DI → [`ADR-0001`](./adr/0001-build-a-flutter-app-with-riverpod.md)
 - Feature-first code layout with domain / data / presentation layers → [`ADR-0002`](./adr/0002-organise-code-feature-first-with-layers.md)
 - Local persistence in SQLite via drift; UTC instants, UUID v7 IDs → [`ADR-0003`](./adr/0003-persist-locally-in-sqlite-via-drift.md)
@@ -79,5 +79,6 @@ No wave has two steps: the slices form a chain. Parallelism lives inside each st
 
 | Step | Shipped | Link |
 |---|---|---|
-| 2 · Medicines register | 2026-12-05 | [changelog](./features/medicines-register/_ship/changelog.md) · PR: pending |
+| 2 · Medicines register | 2026-12-05 | [changelog](./features/medicines-register/_ship/changelog.md) · PR: done |
 | 3 · Dose log | 2026-12-13 | [changelog](./features/dose-log/_ship/changelog.md) · [PR #1](https://github.com/AI-Agentic-Engineering/sdd-claude-practical-lesson_2026-12-05/pull/1) |
+| 4 · Estimate view | 2026-12-18 | [changelog](./features/estimate-view/_ship/changelog.md) · [PR #2](https://github.com/AI-Agentic-Engineering/sdd-claude-practical-lesson_2026-12-05/pull/2) |

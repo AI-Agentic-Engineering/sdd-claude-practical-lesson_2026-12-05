@@ -30,6 +30,12 @@ class DriftDoseRepository implements DoseRepository {
   ).watch().map((rows) => [for (final row in rows) row.toDomain()]);
 
   @override
+  Stream<List<Dose>> watchAll() => _db
+      .select(_db.doses)
+      .watch()
+      .map((rows) => [for (final row in rows) row.toDomain()]);
+
+  @override
   Future<Dose?> findById(String id) async {
     final query = _db.select(_db.doses)..where((d) => d.id.equals(id));
     return (await query.getSingleOrNull())?.toDomain();

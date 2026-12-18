@@ -1,5 +1,10 @@
 {
   "enabledPlugins": {
     "sdd@sdd": true
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   }
 }

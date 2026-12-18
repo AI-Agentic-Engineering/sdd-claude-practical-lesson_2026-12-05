@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'features/doses/presentation/doses_routes.dart';
+import 'features/estimate/presentation/estimate_routes.dart';
 import 'features/medicines/presentation/medicines_routes.dart';
 
 /// The app's one router: every feature's routes (ADR-0004). Tests override
 /// it to start at another location.
 final routerProvider = Provider<GoRouter>((ref) {
-  final router = GoRouter(routes: [...medicinesRoutes, ...dosesRoutes]);
+  final router = GoRouter(
+    routes: [...medicinesRoutes, ...dosesRoutes, ...estimateRoutes],
+  );
   ref.onDispose(router.dispose);
   return router;
 });

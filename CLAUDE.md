@@ -21,7 +21,7 @@ dart run build_runner build --delete-conflicting-outputs   # after any drift tab
 ## Layout and layering
 
 - `lib/main.dart` — `ProviderScope` entry point. `lib/app.dart` — the one Material 3 `ThemeData` and home.
-- `lib/core/` — `db/` (AppDatabase), `time/` (Clock, local-minute ↔ UTC helper), `ids/` (IdGenerator),
+- `lib/core/` — `db/` (AppDatabase), `time/` (Clock, local-minute ↔ UTC helper, `formatLocalDateTime` for display), `ids/` (IdGenerator),
   `text/` (shared decimal parse/format), `routing/` (`AppPaths`: every screen path), `widgets/` (shared UI).
   Features navigate to each other's screens by `AppPaths` only, never by importing another feature's widgets.
 - `lib/features/<feature>/{domain,data,presentation}/` — `medicines`, `doses`, `estimate` (no `data/`).
@@ -38,6 +38,10 @@ dart run build_runner build --delete-conflicting-outputs   # after any drift tab
 - `appDatabaseProvider` (`lib/core/db/app_database.dart`), `clockProvider`
   (`lib/core/time/clock.dart`) and `idGeneratorProvider` (`lib/core/ids/id_generator.dart`) are
   the shared seams. Drift streams are exposed as `StreamProvider`s.
+- The estimate's two record streams, `medicinesProvider` and `allDosesProvider`, set
+  `retry: (_, _) => null`: Riverpod's automatic retry would show a storage failure as "loading".
+- Riverpod pauses what a covered screen watches. A screen that must be current on its first frame
+  back (`EstimateScreen`) also calls `ref.listenManual(provider, (_, _) {})` in `initState`.
 
 ## IDs and time
 

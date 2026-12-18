@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/text/decimal_input.dart';
 import '../../../core/time/clock.dart';
+import '../../../core/time/local_date_time_format.dart';
 import '../../../core/time/local_minute.dart';
 import '../../../core/widgets/empty_state_message.dart';
 import '../../medicines/domain/medicine.dart';
@@ -109,7 +110,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
         title: const Text('Delete this Dose?'),
         content: Text(
           '${formatDoseAmount(_stored!.amount)}, '
-          '${formatDoseTime(context, _stored!.takenAt)}',
+          '${formatLocalDateTime(context, _stored!.takenAt)}',
         ),
         actions: [
           TextButton(
@@ -351,7 +352,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
             ),
             child: Row(
               children: [
-                Expanded(child: Text(formatDoseTime(context, _takenAt))),
+                Expanded(child: Text(formatLocalDateTime(context, _takenAt))),
                 IconButton(
                   tooltip: 'Change date',
                   icon: const Icon(Icons.calendar_today),

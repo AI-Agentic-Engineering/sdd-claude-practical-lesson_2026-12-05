@@ -24,4 +24,7 @@ abstract final class AppPaths {
 
   /// SCR-04 Dose form, correct mode.
   static String correctDose(String doseId) => '/doses/$doseId/edit';
+
+  /// SCR-07 Estimate view: the Remaining amounts.
+  static const estimate = '/estimate';
 }

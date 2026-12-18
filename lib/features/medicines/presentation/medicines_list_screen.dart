@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/db/backup_exclusion.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/widgets/empty_state_message.dart';
+import '../../../core/widgets/load_failure_message.dart';
 import '../domain/medicine.dart';
 import 'half_life_format.dart';
 import 'medicine_providers.dart';
@@ -43,6 +44,13 @@ class MedicinesListScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Medicines'),
         actions: [
+          // Only once a Medicine is known to exist (estimate-view AC-05).
+          if (medicines case AsyncData(value: [_, ...]))
+            IconButton(
+              tooltip: 'Remaining amounts',
+              icon: const Icon(Icons.hourglass_bottom),
+              onPressed: () => context.push(AppPaths.estimate),
+            ),
           IconButton(
             tooltip: 'Log a Dose',
             icon: const Icon(Icons.medication),
@@ -59,13 +67,17 @@ class MedicinesListScreen extends ConsumerWidget {
         children: [
           if (ref.watch(backupExclusionProvider) == BackupExclusion.failed)
             const _BackupWarning(),
-          Expanded(child: _body(context, medicines)),
+          Expanded(child: _body(context, ref, medicines)),
         ],
       ),
     );
   }
 
-  Widget _body(BuildContext context, AsyncValue<List<Medicine>> medicines) {
+  Widget _body(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<List<Medicine>> medicines,
+  ) {
     return switch (medicines) {
       AsyncData(value: final list) when list.isEmpty => EmptyStateMessage(
         message: 'No Medicine registered yet',
@@ -77,8 +89,11 @@ class MedicinesListScreen extends ConsumerWidget {
         // dose-log ADR-0003: a Medicine opens its Dose history, by path.
         onTap: (m) => context.push(AppPaths.doseHistory(m.id)),
       ),
-      AsyncError() => const Center(
-        child: Text("Couldn't load your Medicines."),
+      // The only way back: medicinesProvider does not retry by itself. While
+      // it reads again it is still an AsyncError, but loading.
+      AsyncError(isLoading: false) => LoadFailureMessage(
+        message: "Couldn't load your Medicines.",
+        onTryAgain: () => ref.invalidate(medicinesProvider),
       ),
       _ => const Center(child: CircularProgressIndicator()),
     };

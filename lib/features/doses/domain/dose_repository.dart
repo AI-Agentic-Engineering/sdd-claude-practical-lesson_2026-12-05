@@ -7,6 +7,11 @@ abstract interface class DoseRepository {
   /// Re-emitted on each change.
   Stream<List<Dose>> watchForMedicine(String medicineId);
 
+  /// Every Dose of every Medicine, in no promised order (estimate-view
+  /// ADR-0001). Re-emitted after each insert, correction and deletion, and
+  /// after a Medicine is deleted with its Doses.
+  Stream<List<Dose>> watchAll();
+
   Future<Dose?> findById(String id);
 
   /// How many Doses [medicineId] has: the delete warning's count (AC-12).

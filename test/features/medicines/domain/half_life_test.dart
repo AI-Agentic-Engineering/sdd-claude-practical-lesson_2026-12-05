@@ -62,25 +62,32 @@ void main() {
     });
   });
 
-  group('HalfLife.elapsed is the only conversion to elapsed time', () {
-    test('58 days is 1392 hours', () {
-      expect(
-        const HalfLife(58, HalfLifeUnit.days).elapsed,
-        const Duration(hours: 1392),
-      );
+  group('HalfLife.hours is never rounded or refused (estimate-view AC-11)', () {
+    const cases = [
+      (58.0, HalfLifeUnit.days, 1392.0),
+      (2.0, HalfLifeUnit.hours, 2.0),
+      (1.5, HalfLifeUnit.hours, 1.5),
+      (0.000001, HalfLifeUnit.hours, 0.000001),
+      (1e-300, HalfLifeUnit.hours, 1e-300),
+      (1e10, HalfLifeUnit.days, 2.4e11),
+    ];
+
+    for (final (amount, unit, hours) in cases) {
+      test('$amount ${unit.name} is $hours hours', () {
+        expect(HalfLife(amount, unit).hours, hours);
+      });
+    }
+
+    test('1e300 days is 2.4e301 hours, without an exception', () {
+      final hours = const HalfLife(1e300, HalfLifeUnit.days).hours;
+
+      expect(hours / 2.4e301, closeTo(1, 1e-12));
     });
 
-    test('2 hours is 2 hours', () {
+    test('the largest double, in days, is infinite and still positive', () {
       expect(
-        const HalfLife(2, HalfLifeUnit.hours).elapsed,
-        const Duration(hours: 2),
-      );
-    });
-
-    test('1.5 hours is 90 minutes', () {
-      expect(
-        const HalfLife(1.5, HalfLifeUnit.hours).elapsed,
-        const Duration(minutes: 90),
+        const HalfLife(double.maxFinite, HalfLifeUnit.days).hours,
+        double.infinity,
       );
     });
   });

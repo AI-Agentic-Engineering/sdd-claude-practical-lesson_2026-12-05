@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_paths.dart';
+import '../../../core/time/local_date_time_format.dart';
 import '../../../core/widgets/empty_state_message.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
@@ -196,7 +197,7 @@ class _DoseList extends StatelessWidget {
         return ListTile(
           key: ValueKey(dose.id),
           title: Text(formatDoseAmount(dose.amount)),
-          subtitle: Text(formatDoseTime(context, dose.takenAt)),
+          subtitle: Text(formatLocalDateTime(context, dose.takenAt)),
           onTap: () => onTap(dose),
         );
       },
