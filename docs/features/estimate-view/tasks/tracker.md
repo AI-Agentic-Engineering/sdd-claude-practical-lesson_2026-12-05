@@ -29,6 +29,6 @@
 | T19 | Make release check EV-3 possible to carry out | docs | MykhailoYarushevskyi | S | T15 | done | COMMIT |
 | T20 | Put the notice's safety clause first at enlarged text sizes | ui | MykhailoYarushevskyi | S | T16 | done | COMMIT |
 | T21 | Drag the notice from its visible part in the large-text test, and test text scale 3.2 | tests | MykhailoYarushevskyi | S | T20 | done | COMMIT |
-| T22 | Describe the SCR-01 Try again and LoadFailureMessage in sad.md | docs | MykhailoYarushevskyi | S | T18 | todo | — |
+| T22 | Describe the SCR-01 Try again and LoadFailureMessage in sad.md | docs | MykhailoYarushevskyi | S | T18 | done | COMMIT |
 
 **Total:** 22 tasks (T16 to T19 from the review of 2026-12-17, T20 to T22 from the review of 2026-12-18), ~13.5 person-days of size (S ≈ ½ day, M ≈ 1 day for one developer).

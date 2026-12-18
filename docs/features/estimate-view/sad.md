@@ -44,7 +44,7 @@ target_surfaces: [mobile-app]  # filled in §4 — subset of: backend-service | 
 - `go_router` 17.5.0 for navigation (MR-0004). Each feature exports its routes from `presentation/`; `lib/app.dart` assembles them. Every screen path is a constant in `lib/core/routing/app_paths.dart` (DL-0003).
 - SQLite through `drift` **2.34.0** / `drift_dev` **2.34.0**, pinned together (P-0003). The database is at schema version 3 (`medicines`, `doses`). This slice needs no schema change.
 - Feature-first, layered code: this slice fills the empty `lib/features/estimate/{domain,presentation}/` (no `data/`, as the architecture map plans). `domain/` is pure Dart with no Flutter or drift imports, and dependencies point inward: presentation → domain ← data (P-0002).
-- Shipped helpers reused as they are: `clockProvider` / `FixedClock` and `truncateToMinute`, `localMinuteToUtc`, `utcToLocal` in `lib/core/time/` (the dose-log daylight-saving rules), `formatDecimal` in `lib/core/text/`, `EmptyStateMessage` in `lib/core/widgets/`, and `formatHalfLife` in `medicines/presentation/`.
+- Shipped helpers reused as they are: `clockProvider` / `FixedClock` and `truncateToMinute`, `localMinuteToUtc`, `utcToLocal` in `lib/core/time/` (the dose-log daylight-saving rules), `formatDecimal` in `lib/core/text/`, `EmptyStateMessage` in `lib/core/widgets/`, and `formatHalfLife` in `medicines/presentation/`. The slice adds one shared widget, `LoadFailureMessage` in `lib/core/widgets/`: the error message with "Try again" that SCR-01 and SCR-07 both show (review 2026-12-17 R-4).
 
 **Organisational.**
 - Size S: about 1 week and 2–5 PRs (`.size`). Route `standard` (`.route`). S still holds: of new module / new API / migration, only the module `estimate` is new, and the architecture map planned it from the start. `HalfLife.hours` and `DoseRepository.watchAll()` are internal methods with no outside consumer, not a new API, and there is no migration. If `tasks` produces more than 5 PRs, re-run `/sdd:classify-size estimate-view` (critic finding, owner decision 2026-12-16).
@@ -93,7 +93,7 @@ C4Context
 
 **Target surface: `mobile-app` (one surface).** The owner requires a mobile app (idea brief §5), P-0001 targets Android and iOS, and steps 2 and 3 declared `[mobile-app]`. Every spec §4 story is a touch interaction by the Medicine taker on their own phone, and nothing leaves the phone (US-06), so there is no backend, worker or other surface. The ux-flows posture "responsive-both" (tablet, or a phone in landscape) changes only the layout inside SCR-07. It is the same app on the same devices, not another surface. A single surface fixed by an existing constraint needs no ADR.
 
-**UI architecture (mobile-app).** This is inherited: cross-platform Flutter with Material 3, Riverpod for state and dependency injection (P-0001), and `go_router` (MR-0004) with every path in `AppPaths` (DL-0003). The slice adds two screens, SCR-07 (estimate view) and SCR-08 (moment picker, the Material date and time pickers over SCR-07), and one action on the shipped SCR-01. SCR-07 is a pushed drill-down from SCR-01, not a tab and not the home screen (spec §3). It composes Material 3 and `lib/core/widgets/` (`EmptyStateMessage` for its empty states), modelled on the Medicines list and the Dose history (the closest UI precedents). The wide layout is a `screens` decision.
+**UI architecture (mobile-app).** This is inherited: cross-platform Flutter with Material 3, Riverpod for state and dependency injection (P-0001), and `go_router` (MR-0004) with every path in `AppPaths` (DL-0003). The slice adds two screens, SCR-07 (estimate view) and SCR-08 (moment picker, the Material date and time pickers over SCR-07), and, on the shipped SCR-01, the estimate action and "Try again" in its error state. SCR-07 is a pushed drill-down from SCR-01, not a tab and not the home screen (spec §3). It composes Material 3 and `lib/core/widgets/` (`EmptyStateMessage` for its empty states, and the new `LoadFailureMessage` for the error state that SCR-01 shares), modelled on the Medicines list and the Dose history (the closest UI precedents). The wide layout is a `screens` decision.
 
 **Top strategic choices (the seeds for ADRs):**
 
@@ -114,13 +114,17 @@ The slice fills the empty `estimate` feature module in the layered, feature-firs
 lib/
 ├── app.dart                               ✱ assembles the estimate routes too (MR-0004)
 ├── core/
-│   └── routing/app_paths.dart             ✱ + estimate = '/estimate' (SCR-07)
+│   ├── routing/app_paths.dart             ✱ + estimate = '/estimate' (SCR-07)
+│   └── widgets/load_failure_message.dart  + LoadFailureMessage: "Couldn't load your records." with
+│                                            Try again, the error state of SCR-01 and SCR-07 (AC-06)
 └── features/
     ├── medicines/
     │   ├── domain/half_life.dart          ✱ + double get hours (amount × 1 or × 24), − elapsed (ADR-0002)
     │   └── presentation/
     │       └── medicines_list_screen.dart ✱ SCR-01: an app-bar action that opens the estimate by path,
-    │                                        shown only while at least one Medicine is registered (AC-05)
+    │                                        shown only while at least one Medicine is registered (AC-05);
+    │                                        its error state shows LoadFailureMessage, whose Try again
+    │                                        invalidates medicinesProvider (no automatic retry, AC-06)
     ├── doses/
     │   ├── domain/dose_repository.dart    ✱ + watchAll(): every Dose, re-emitted on each change (ADR-0001)
     │   └── data/drift_dose_repository.dart ✱ + watchAll(): one drift watch query over the doses table
