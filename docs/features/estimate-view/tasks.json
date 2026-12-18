@@ -450,6 +450,23 @@
       ],
       "file": "docs/features/estimate-view/tasks/t22-sad-load-failure-message.md",
       "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Give LoadFailureMessage's per-screen messages in sad.md",
+      "layer": "docs",
+      "deps": [
+        "T22"
+      ],
+      "acs": [
+        "AC-06"
+      ],
+      "dod": "sad.md §5 describes LoadFailureMessage's message as passed in by each screen, matching the code and screens.md",
+      "files_hint": [
+        "docs/features/estimate-view/sad.md"
+      ],
+      "file": "docs/features/estimate-view/tasks/t23-sad-load-failure-messages.md",
+      "status": "todo"
     }
   ]
 }
