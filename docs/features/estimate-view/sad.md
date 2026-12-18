@@ -115,8 +115,9 @@ lib/
 ├── app.dart                               ✱ assembles the estimate routes too (MR-0004)
 ├── core/
 │   ├── routing/app_paths.dart             ✱ + estimate = '/estimate' (SCR-07)
-│   └── widgets/load_failure_message.dart  + LoadFailureMessage: "Couldn't load your records." with
-│                                            Try again, the error state of SCR-01 and SCR-07 (AC-06)
+│   └── widgets/load_failure_message.dart  + LoadFailureMessage: a failed-read message passed in by the
+│                                            caller, with Try again; SCR-01 "Couldn't load your Medicines.",
+│                                            SCR-07 "Couldn't load your records." (AC-06)
 └── features/
     ├── medicines/
     │   ├── domain/half_life.dart          ✱ + double get hours (amount × 1 or × 24), − elapsed (ADR-0002)

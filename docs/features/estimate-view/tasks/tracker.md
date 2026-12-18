@@ -30,6 +30,6 @@
 | T20 | Put the notice's safety clause first at enlarged text sizes | ui | MykhailoYarushevskyi | S | T16 | done | COMMIT |
 | T21 | Drag the notice from its visible part in the large-text test, and test text scale 3.2 | tests | MykhailoYarushevskyi | S | T20 | done | COMMIT |
 | T22 | Describe the SCR-01 Try again and LoadFailureMessage in sad.md | docs | MykhailoYarushevskyi | S | T18 | done | COMMIT |
-| T23 | Give LoadFailureMessage's per-screen messages in sad.md | docs | MykhailoYarushevskyi | S | T22 | todo | SELECT |
+| T23 | Give LoadFailureMessage's per-screen messages in sad.md | docs | MykhailoYarushevskyi | S | T22 | done | COMMIT |
 
 **Total:** 23 tasks (T16 to T19 from the review of 2026-12-17, T20 to T23 from the reviews of 2026-12-18), ~14 person-days of size (S ≈ ½ day, M ≈ 1 day for one developer).

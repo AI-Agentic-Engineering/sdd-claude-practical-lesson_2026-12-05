@@ -9,8 +9,8 @@ files_hint: ["docs/features/estimate-view/sad.md"]
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "SELECT"
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-18-r3.md R-9"
 ---
 
