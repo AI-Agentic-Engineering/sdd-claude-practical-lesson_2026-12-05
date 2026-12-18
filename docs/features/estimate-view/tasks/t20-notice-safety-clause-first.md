@@ -9,8 +9,8 @@ files_hint: ["lib/features/estimate/presentation/approximation_notice.dart", "te
 owner: "MykhailoYarushevskyi"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 source: "_review/review-2026-12-18.md R-5"
 ---
 

@@ -17,6 +17,13 @@ import '../../medicines/fake_medicine_repository.dart';
 const noticeText =
     'These amounts are approximations from a simple half-life model, not '
     'measured values and not medical advice.';
+
+/// The notice at an enlarged text size: the safety clause first, so that it
+/// is in view even when the rest of the notice has to scroll (review R-5).
+const noticeClause = 'Not medical advice.';
+const enlargedNoticeText =
+    '$noticeClause These amounts are approximations from a simple half-life '
+    'model, not measured values.';
 const couldNotLoad = "Couldn't load your records.";
 
 /// One row as shown: name, amount, then the Half-life and Doses counted.

@@ -93,7 +93,7 @@ App-bar title: "Remaining amounts". The back arrow returns to SCR-01 and resets 
 | Moment header | With now selected: title "Now", subtitle the current date and minute. With a picked moment: title that date and minute, subtitle "Picked moment", and a "Back to now" button. Tapping the header opens SCR-08. The date and time read as in the Dose history ("Mar 14, 2026 · 10:30 AM"), in the phone's current local time (AC-01, AC-07) | `ListTile` with leading `Icon(Icons.edit_calendar)`; `TextButton` as trailing |
 | Future statement | "No future Doses are assumed. Only Doses already logged are counted." (AC-09) | `ListTile` with leading `Icon(Icons.update)` |
 | Row | Title: the Medicine's name as plain text. Below it the amount in larger text, then "Half-life 4 hours · 1 Dose counted" ("0 Doses counted", "2 Doses counted"). A tap opens SCR-03 for that Medicine (AC-10) | `ListTile` with trailing `Icon(Icons.chevron_right)` |
-| Notice | "These amounts are approximations from a simple half-life model, not measured values and not medical advice." There is no close control (AC-15) | `NEW: ApproximationNotice` |
+| Notice | "These amounts are approximations from a simple half-life model, not measured values and not medical advice." With enlarged text it starts with the safety clause instead: "Not medical advice. These amounts are approximations from a simple half-life model, not measured values." (review R-5). There is no close control (AC-15) | `NEW: ApproximationNotice` |
 
 **States**
 
@@ -122,7 +122,7 @@ App-bar title: "Remaining amounts". The back arrow returns to SCR-01 and resets 
 **Layout rules**
 
 - **The notice sits in the `Scaffold.bottomNavigationBar` slot at every width**, across the full width and inside the safe area. Scrolling cannot move it, and a "Dose saved" or "Medicine saved" snackbar appears above it instead of covering it (AC-15).
-- **The notice takes at most 40% of the screen height.** If it ever needs more, at a very large text size, it scrolls inside that height with a visible scrollbar (review R-1).
+- **The notice takes at most 40% of the screen height.** If it ever needs more, at a very large text size, it scrolls inside that height with a visible scrollbar (review R-1). It then starts with "Not medical advice.", so the safety clause is in view without scrolling at every text size up to 3.2 (review R-5).
 - **Narrow (body under 600 dp wide):** the moment header, then the future statement when it applies, stay fixed above the list. The rows scroll. The no-Dose prompt is the first item of the list.
 - **Narrow with enlarged text, or a body under 320 dp high:** there is no room for a fixed header, so the header scrolls in one list with the rows (review R-1).
 - **Wide (body at least 600 dp wide, after the safe area):** two panes. The left pane is 280 dp wide and holds the moment header, the future statement and the no-Dose prompt. It scrolls on its own if its content is too tall. The rows scroll in the right pane.

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -88,6 +89,43 @@ void main() {
     }
   }
 
+  // Review R-5: however large the text, the safety clause is whole inside
+  // the part of the notice that can be seen, without scrolling it.
+  for (final size in const [Size(390, 844), Size(360, 640)]) {
+    for (final scale in const [2.5, 3.0, 3.2]) {
+      testWidgets('${size.width.round()}x${size.height.round()} at text scale '
+          '$scale: the notice starts with its safety clause', (tester) async {
+        await openFuture(tester, size, scale);
+        expect(tester.takeException(), isNull);
+
+        final text = find.descendant(
+          of: notice,
+          matching: find.text(enlargedNoticeText),
+        );
+        expect(text, findsOneWidget);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: text, matching: find.byType(RichText)),
+        );
+        final clause = paragraph
+            .getBoxesForSelection(
+              const TextSelection(
+                baseOffset: 0,
+                extentOffset: noticeClause.length,
+              ),
+            )
+            .map((b) => b.toRect())
+            .reduce((a, b) => a.expandToInclude(b))
+            .shift(paragraph.localToGlobal(Offset.zero));
+        final shown = tester.getRect(
+          find.descendant(of: notice, matching: find.byType(Scrollable)),
+        );
+        expect(clause.top, greaterThanOrEqualTo(shown.top));
+        expect(clause.bottom, lessThanOrEqualTo(shown.bottom));
+        expect(clause.bottom, lessThanOrEqualTo(size.height));
+      });
+    }
+  }
+
   const bars = FakeViewPadding(top: 24, bottom: 48);
   for (final (size, scale, padding) in [
     for (final size in const [Size(390, 844), Size(360, 640)])
@@ -109,7 +147,7 @@ void main() {
 
       // Up to text scale 2 the notice is whole; beyond that at least its
       // start is in view, and the rest scrolls into view.
-      final text = find.text(noticeText);
+      final text = find.text(scale > 1 ? enlargedNoticeText : noticeText);
       expect(tester.getRect(notice).bottom, size.height);
       expect(
         tester.getRect(text).top,
