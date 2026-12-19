@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/time/local_date_time_format.dart';
 import '../../../core/widgets/empty_state_message.dart';
+import '../../../l10n/l10n.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
@@ -27,7 +28,7 @@ class DoseHistoryScreen extends ConsumerWidget {
     if (savedId != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Medicine saved')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.medicineSaved)));
     }
   }
 
@@ -44,7 +45,7 @@ class DoseHistoryScreen extends ConsumerWidget {
     }
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Dose saved')));
+      ..showSnackBar(SnackBar(content: Text(context.l10n.doseSaved)));
   }
 
   /// Opens a Dose in correct mode and confirms what happened to it.
@@ -58,8 +59,8 @@ class DoseHistoryScreen extends ConsumerWidget {
       ..showSnackBar(
         SnackBar(
           content: Text(switch (result) {
-            DoseFormResult.saved => 'Dose saved',
-            DoseFormResult.deleted => 'Dose deleted',
+            DoseFormResult.saved => context.l10n.doseSaved,
+            DoseFormResult.deleted => context.l10n.doseDeleted,
           }),
         ),
       );
@@ -81,20 +82,16 @@ class DoseHistoryScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete $name?'),
-        content: Text(switch (count) {
-          0 => 'It has no Doses.',
-          1 => 'Its 1 Dose will also be deleted.',
-          _ => 'Its $count Doses will also be deleted.',
-        }),
+        title: Text(context.l10n.deleteMedicineTitle(name)),
+        content: Text(context.l10n.deleteMedicineDoses(count)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -113,9 +110,7 @@ class DoseHistoryScreen extends ConsumerWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text("Couldn't delete the Medicine. Try again."),
-        ),
+        SnackBar(content: Text(context.l10n.couldNotDeleteMedicine)),
       );
   }
 
@@ -138,18 +133,19 @@ class DoseHistoryScreen extends ConsumerWidget {
     }
 
     final name = medicine?.name.value ?? '';
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
         // Plain Text: names are never interpreted as markup.
         title: Text(name),
         actions: [
           IconButton(
-            tooltip: 'Edit Medicine',
+            tooltip: l10n.editMedicine,
             icon: const Icon(Icons.edit),
             onPressed: () => _editMedicine(context),
           ),
           IconButton(
-            tooltip: 'Delete Medicine',
+            tooltip: l10n.deleteMedicineTooltip,
             icon: const Icon(Icons.delete_outline),
             // Disabled while a count or delete runs: one warning at a time.
             onPressed: medicine == null || deleting
@@ -159,21 +155,21 @@ class DoseHistoryScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Log a Dose',
+        tooltip: l10n.logDose,
         onPressed: () => _logDose(context),
         child: const Icon(Icons.add),
       ),
       body: switch (ref.watch(doseHistoryProvider(medicineId))) {
         AsyncData(value: final doses) when doses.isEmpty => EmptyStateMessage(
-          message: 'No Dose logged yet for $name',
-          actionLabel: 'Log the first Dose',
+          message: l10n.noDoseYetFor(name),
+          actionLabel: l10n.logFirstDose,
           onAction: () => _logDose(context),
         ),
         AsyncData(value: final doses) => _DoseList(
           doses: doses,
           onTap: (dose) => _correctDose(context, dose),
         ),
-        AsyncError() => const Center(child: Text("Couldn't load the Doses.")),
+        AsyncError() => Center(child: Text(l10n.couldNotLoadDoses)),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );
@@ -196,7 +192,7 @@ class _DoseList extends StatelessWidget {
         final dose = doses[index];
         return ListTile(
           key: ValueKey(dose.id),
-          title: Text(formatDoseAmount(dose.amount)),
+          title: Text(formatDoseAmount(context.l10n, dose.amount)),
           subtitle: Text(formatLocalDateTime(context, dose.takenAt)),
           onTap: () => onTap(dose),
         );
