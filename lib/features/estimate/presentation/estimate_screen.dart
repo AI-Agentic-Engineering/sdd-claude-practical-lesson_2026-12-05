@@ -6,6 +6,7 @@ import '../../../core/routing/app_paths.dart';
 import '../../../core/time/local_date_time_format.dart';
 import '../../../core/widgets/empty_state_message.dart';
 import '../../../core/widgets/load_failure_message.dart';
+import '../../../l10n/l10n.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/half_life_format.dart';
 import '../../medicines/presentation/medicine_providers.dart';
@@ -54,7 +55,7 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
   /// Opens the Medicine form; a result (the saved id) means it saved.
   Future<void> _addMedicine() async {
     final savedId = await context.push<String>(AppPaths.addMedicine);
-    if (savedId != null && mounted) _confirm('Medicine saved');
+    if (savedId != null && mounted) _confirm(context.l10n.medicineSaved);
   }
 
   /// Opens the Dose form. A save pops the saved Dose's Medicine id: show that
@@ -62,17 +63,18 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
   Future<void> _logDose() async {
     final savedFor = await context.push<String>(AppPaths.logDose());
     if (savedFor == null || !mounted) return;
-    _confirm('Dose saved');
+    _confirm(context.l10n.doseSaved);
     await context.push(AppPaths.doseHistory(savedFor));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Error first, and never `.value`: a failure shows no amounts (AC-06).
     return switch (ref.watch(estimateProvider)) {
       AsyncError() => _scaffold(
         LoadFailureMessage(
-          message: "Couldn't load your records.",
+          message: l10n.couldNotLoadRecords,
           onTryAgain: () => ref
             ..invalidate(medicinesProvider)
             ..invalidate(allDosesProvider),
@@ -80,8 +82,8 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
       ),
       AsyncData(value: Estimate(rows: [])) => _scaffold(
         EmptyStateMessage(
-          message: 'Nothing to estimate until you register a Medicine.',
-          actionLabel: 'Add a Medicine',
+          message: l10n.nothingToEstimate,
+          actionLabel: l10n.addAMedicine,
           onAction: _addMedicine,
         ),
       ),
@@ -94,8 +96,8 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
           prompt: estimate.anyDoseLogged
               ? null
               : EmptyStateMessage(
-                  message: 'No Dose logged yet',
-                  actionLabel: 'Log the first Dose',
+                  message: l10n.noDoseYet,
+                  actionLabel: l10n.logFirstDose,
                   onAction: _logDose,
                 ),
         ),
@@ -106,8 +108,8 @@ class _EstimateScreenState extends ConsumerState<EstimateScreen> {
     };
   }
 
-  static Widget _scaffold(Widget body, {Widget? notice}) => Scaffold(
-    appBar: AppBar(title: const Text('Remaining amounts')),
+  Widget _scaffold(Widget body, {Widget? notice}) => Scaffold(
+    appBar: AppBar(title: Text(context.l10n.remainingAmountsTitle)),
     body: body,
     bottomNavigationBar: notice,
   );
@@ -206,42 +208,40 @@ class _MomentHeader extends ConsumerWidget {
     final shownText = Text(formatLocalDateTime(context, shown));
     final backToNow = TextButton(
       onPressed: ref.read(chosenMomentProvider.notifier).backToNow,
-      child: const Text('Back to now'),
+      child: Text(context.l10n.backToNow),
     );
     // Much enlarged, the button would leave the moment no room either.
     final stacked = narrow || MediaQuery.textScalerOf(context).scale(1) > 1.5;
     final enlarged = _isTextEnlarged(context);
     final isFuture = shown.isAfter(currentMinute);
-    const statement = Text(
-      'No future Doses are assumed. Only Doses already logged are counted.',
-    );
+    final statement = Text(context.l10n.noFutureDoses);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         // First when enlarged: below the moment it could start out of view.
         if (isFuture && enlarged)
-          const SizedBox(
+          SizedBox(
             width: double.infinity,
             child: EnlargedText(child: statement),
           ),
         switch (moment) {
           Now() => ListTile(
             leading: const Icon(Icons.edit_calendar),
-            title: const Text('Now'),
+            title: Text(context.l10n.now),
             subtitle: shownText,
             onTap: onPick,
           ),
           Picked() => ListTile(
             leading: const Icon(Icons.edit_calendar),
             title: shownText,
-            subtitle: const Text('Picked moment'),
+            subtitle: Text(context.l10n.pickedMoment),
             trailing: stacked ? null : backToNow,
             onTap: onPick,
           ),
         },
         if (moment is Picked && stacked) backToNow,
         if (isFuture && !enlarged)
-          const ListTile(leading: Icon(Icons.update), title: statement),
+          ListTile(leading: const Icon(Icons.update), title: statement),
       ],
     );
   }
@@ -276,9 +276,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Medicine medicine = row.medicine;
-    final doses = row.dosesCounted == 1
-        ? '1 Dose'
-        : '${row.dosesCounted} Doses';
+    final l10n = context.l10n;
     return ListTile(
       // Plain Text: names are never interpreted as markup.
       title: Text(medicine.name.value),
@@ -289,13 +287,17 @@ class _Row extends StatelessWidget {
         children: [
           Text(
             formatRemainingAmount(
+              l10n,
               row.remainingMg,
               dosesCounted: row.dosesCounted,
             ),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(
-            'Half-life ${formatHalfLife(medicine.halfLife)} · $doses counted',
+            l10n.estimateRowDetails(
+              formatHalfLife(l10n, medicine.halfLife),
+              row.dosesCounted,
+            ),
           ),
         ],
       ),

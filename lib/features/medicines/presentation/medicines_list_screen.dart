@@ -6,6 +6,7 @@ import '../../../core/db/backup_exclusion.dart';
 import '../../../core/routing/app_paths.dart';
 import '../../../core/widgets/empty_state_message.dart';
 import '../../../core/widgets/load_failure_message.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/medicine.dart';
 import 'half_life_format.dart';
 import 'medicine_providers.dart';
@@ -21,7 +22,7 @@ class MedicinesListScreen extends ConsumerWidget {
     if (savedId != null && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Medicine saved')));
+        ..showSnackBar(SnackBar(content: Text(context.l10n.medicineSaved)));
     }
   }
 
@@ -33,33 +34,34 @@ class MedicinesListScreen extends ConsumerWidget {
     if (savedFor == null || !context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('Dose saved')));
+      ..showSnackBar(SnackBar(content: Text(context.l10n.doseSaved)));
     await context.push(AppPaths.doseHistory(savedFor));
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final medicines = ref.watch(medicinesProvider);
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Medicines'),
+        title: Text(l10n.medicinesTitle),
         actions: [
           // Only once a Medicine is known to exist (estimate-view AC-05).
           if (medicines case AsyncData(value: [_, ...]))
             IconButton(
-              tooltip: 'Remaining amounts',
+              tooltip: l10n.remainingAmountsTitle,
               icon: const Icon(Icons.hourglass_bottom),
               onPressed: () => context.push(AppPaths.estimate),
             ),
           IconButton(
-            tooltip: 'Log a Dose',
+            tooltip: l10n.logDose,
             icon: const Icon(Icons.medication),
             onPressed: () => _logDose(context),
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'Add Medicine',
+        tooltip: l10n.addMedicine,
         onPressed: () => _openForm(context, MedicinesRoutes.add),
         child: const Icon(Icons.add),
       ),
@@ -78,10 +80,11 @@ class MedicinesListScreen extends ConsumerWidget {
     WidgetRef ref,
     AsyncValue<List<Medicine>> medicines,
   ) {
+    final l10n = context.l10n;
     return switch (medicines) {
       AsyncData(value: final list) when list.isEmpty => EmptyStateMessage(
-        message: 'No Medicine registered yet',
-        actionLabel: 'Add your first Medicine',
+        message: l10n.noMedicineYet,
+        actionLabel: l10n.addFirstMedicine,
         onAction: () => _openForm(context, MedicinesRoutes.add),
       ),
       AsyncData(value: final list) => _MedicineList(
@@ -92,7 +95,7 @@ class MedicinesListScreen extends ConsumerWidget {
       // The only way back: medicinesProvider does not retry by itself. While
       // it reads again it is still an AsyncError, but loading.
       AsyncError(isLoading: false) => LoadFailureMessage(
-        message: "Couldn't load your Medicines.",
+        message: l10n.couldNotLoadMedicines,
         onTryAgain: () => ref.invalidate(medicinesProvider),
       ),
       _ => const Center(child: CircularProgressIndicator()),
@@ -113,7 +116,7 @@ class _BackupWarning extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.cloud_off, color: colors.onErrorContainer),
         title: Text(
-          'Your Medicines may be included in iCloud backups.',
+          context.l10n.backupWarning,
           style: TextStyle(color: colors.onErrorContainer),
         ),
       ),
@@ -139,7 +142,7 @@ class _MedicineList extends StatelessWidget {
           key: ValueKey(medicine.id),
           // Plain Text: names are never interpreted as markup (spec §6.1).
           title: Text(medicine.name.value),
-          subtitle: Text(formatHalfLife(medicine.halfLife)),
+          subtitle: Text(formatHalfLife(context.l10n, medicine.halfLife)),
           onTap: () => onTap(medicine),
         );
       },

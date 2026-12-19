@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 /// A centred message for a screen whose records cannot be read, and the
 /// button that reads them again (the error states of SCR-01 and SCR-07).
 class LoadFailureMessage extends StatelessWidget {
@@ -22,7 +24,10 @@ class LoadFailureMessage extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(onPressed: onTryAgain, child: const Text('Try again')),
+            FilledButton(
+              onPressed: onTryAgain,
+              child: Text(context.l10n.tryAgain),
+            ),
           ],
         ),
       ),

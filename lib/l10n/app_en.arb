@@ -1,0 +1,135 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Medicine level tracker",
+
+  "decimalSeparator": ".",
+  "@decimalSeparator": {
+    "description": "The decimal separator used to show numbers (1.5 in English, 1,5 in Ukrainian). Typed input accepts both '.' and ','."
+  },
+
+  "amountMg": "{amount} mg",
+  "@amountMg": {
+    "description": "An amount in milligrams. amount is already formatted with the locale's decimal separator.",
+    "placeholders": { "amount": { "type": "String", "example": "1.5" } }
+  },
+  "unitMg": "mg",
+  "@unitMg": { "description": "The milligram unit shown after the Dose amount field." },
+  "remainingMoreThanMax": "more than 1,000,000 mg",
+  "@remainingMoreThanMax": { "description": "A Remaining amount above 1,000,000 mg." },
+  "remainingLessThanMin": "less than 0.01 mg",
+  "@remainingLessThanMin": { "description": "A Remaining amount below 0.01 mg." },
+
+  "halfLifeHours": "{count, plural, =1{{amount} hour} other{{amount} hours}}",
+  "@halfLifeHours": {
+    "description": "A whole-number Half-life in hours. count selects the plural form; amount is the number as shown.",
+    "placeholders": {
+      "count": { "type": "int" },
+      "amount": { "type": "String", "example": "2" }
+    }
+  },
+  "halfLifeHoursFraction": "{amount} hours",
+  "@halfLifeHoursFraction": {
+    "description": "A fractional Half-life in hours, such as 1.5 hours.",
+    "placeholders": { "amount": { "type": "String", "example": "1.5" } }
+  },
+  "halfLifeDays": "{count, plural, =1{{amount} day} other{{amount} days}}",
+  "@halfLifeDays": {
+    "description": "A whole-number Half-life in days. count selects the plural form; amount is the number as shown.",
+    "placeholders": {
+      "count": { "type": "int" },
+      "amount": { "type": "String", "example": "2" }
+    }
+  },
+  "halfLifeDaysFraction": "{amount} days",
+  "@halfLifeDaysFraction": {
+    "description": "A fractional Half-life in days, such as 1.5 days.",
+    "placeholders": { "amount": { "type": "String", "example": "1.5" } }
+  },
+
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "tryAgain": "Try again",
+  "medicineSaved": "Medicine saved",
+  "doseSaved": "Dose saved",
+  "doseDeleted": "Dose deleted",
+
+  "medicinesTitle": "Medicines",
+  "remainingAmountsTitle": "Remaining amounts",
+  "logDose": "Log a Dose",
+  "addMedicine": "Add Medicine",
+  "noMedicineYet": "No Medicine registered yet",
+  "addFirstMedicine": "Add your first Medicine",
+  "couldNotLoadMedicines": "Couldn't load your Medicines.",
+  "backupWarning": "Your Medicines may be included in iCloud backups.",
+
+  "editMedicine": "Edit Medicine",
+  "couldNotLoadMedicine": "Couldn't load this Medicine.",
+  "nameLabel": "Name",
+  "halfLifeLabel": "Half-life",
+  "hours": "Hours",
+  "days": "Days",
+  "couldNotSaveMedicine": "Couldn't save your Medicine. Please try again.",
+  "invalidName": "The name is required and can be at most 100 characters.",
+  "invalidHalfLife": "The Half-life must be a positive number of hours or days.",
+  "duplicateName": "A Medicine with that name already exists.",
+
+  "deleteMedicineTooltip": "Delete Medicine",
+  "deleteMedicineTitle": "Delete {name}?",
+  "@deleteMedicineTitle": {
+    "placeholders": { "name": { "type": "String", "example": "Ibuprofen" } }
+  },
+  "deleteMedicineDoses": "{count, plural, =0{It has no Doses.} =1{Its 1 Dose will also be deleted.} other{Its {count} Doses will also be deleted.}}",
+  "@deleteMedicineDoses": {
+    "description": "The warning before a Medicine is deleted together with its Doses.",
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "couldNotDeleteMedicine": "Couldn't delete the Medicine. Try again.",
+  "noDoseYetFor": "No Dose logged yet for {name}",
+  "@noDoseYetFor": {
+    "placeholders": { "name": { "type": "String", "example": "Ibuprofen" } }
+  },
+  "logFirstDose": "Log the first Dose",
+  "couldNotLoadDoses": "Couldn't load the Doses.",
+
+  "correctDose": "Correct Dose",
+  "deleteDoseTitle": "Delete this Dose?",
+  "deleteDoseTooltip": "Delete Dose",
+  "couldNotLoadDose": "Couldn't load this Dose.",
+  "registerMedicineFirst": "Register a Medicine first to log a Dose.",
+  "addAMedicine": "Add a Medicine",
+  "medicineLabel": "Medicine",
+  "medicineUnavailable": "Medicine unavailable",
+  "chooseMedicineHint": "Choose a Medicine",
+  "amountLabel": "Amount",
+  "dateTimeLabel": "Date and time",
+  "changeDate": "Change date",
+  "changeTime": "Change time",
+  "couldNotDeleteDose": "Couldn't delete the Dose. Try again.",
+  "couldNotSaveDose": "Couldn't save the Dose. Try again.",
+  "noMedicineChosen": "Choose a Medicine.",
+  "invalidAmount": "The amount must be a positive number of mg.",
+  "futureTime": "A Dose can only be logged for a time that has already passed.",
+
+  "couldNotLoadRecords": "Couldn't load your records.",
+  "nothingToEstimate": "Nothing to estimate until you register a Medicine.",
+  "noDoseYet": "No Dose logged yet",
+  "backToNow": "Back to now",
+  "noFutureDoses": "No future Doses are assumed. Only Doses already logged are counted.",
+  "now": "Now",
+  "pickedMoment": "Picked moment",
+  "estimateRowDetails": "Half-life {halfLife} · {count, plural, =1{1 Dose} other{{count} Doses}} counted",
+  "@estimateRowDetails": {
+    "description": "What a Remaining amount is based on.",
+    "placeholders": {
+      "halfLife": { "type": "String", "example": "8 hours" },
+      "count": { "type": "int" }
+    }
+  },
+  "approximationNotice": "These amounts are approximations from a simple half-life model, not measured values and not medical advice.",
+  "approximationNoticeEnlarged": "Not medical advice. These amounts are approximations from a simple half-life model, not measured values.",
+  "@approximationNoticeEnlarged": {
+    "description": "The approximation notice at an enlarged text size: the safety clause comes first."
+  }
+}

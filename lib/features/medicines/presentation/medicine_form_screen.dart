@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/text/decimal_input.dart';
+import '../../../l10n/l10n.dart';
 import '../domain/half_life.dart';
 import '../domain/medicine.dart';
 import '../domain/medicine_failure.dart';
 import '../domain/save_medicine.dart';
 import 'medicine_providers.dart';
+import 'medicine_failure_text.dart';
 import 'medicines_routes.dart';
 
 /// SCR-02 Medicine form: add mode, or edit mode for [medicineId]
@@ -48,7 +49,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
 
   void _prefill(Medicine medicine) {
     _name.text = medicine.name.value;
-    _amount.text = formatDecimal(medicine.halfLife.amount);
+    _amount.text = context.l10n.decimal(medicine.halfLife.amount);
     _unit = medicine.halfLife.unit;
     _prefilled = true;
   }
@@ -81,14 +82,15 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
 
   String? _messageFor(bool Function(MedicineFailure) matches) {
     for (final failure in _failures) {
-      if (matches(failure)) return failure.message;
+      if (matches(failure)) return medicineFailureText(context.l10n, failure);
     }
     return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = Text(_isEdit ? 'Edit Medicine' : 'Add Medicine');
+    final l10n = context.l10n;
+    final title = Text(_isEdit ? l10n.editMedicine : l10n.addMedicine);
     if (_isEdit && !_prefilled) {
       final loaded = ref.watch(medicineByIdProvider(widget.medicineId!));
       switch (loaded) {
@@ -103,7 +105,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
         case AsyncError():
           return Scaffold(
             appBar: AppBar(title: title),
-            body: const Center(child: Text("Couldn't load this Medicine.")),
+            body: Center(child: Text(l10n.couldNotLoadMedicine)),
           );
         default:
           return Scaffold(
@@ -126,7 +128,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: 'Name',
+              labelText: l10n.nameLabel,
               border: const OutlineInputBorder(),
               errorText: _messageFor(
                 (f) => f is InvalidName || f is DuplicateName,
@@ -140,7 +142,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Half-life',
+              labelText: l10n.halfLifeLabel,
               border: const OutlineInputBorder(),
               errorText: _messageFor((f) => f is InvalidHalfLife),
               errorMaxLines: 3,
@@ -148,9 +150,9 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
           ),
           const SizedBox(height: 12),
           SegmentedButton<HalfLifeUnit>(
-            segments: const [
-              ButtonSegment(value: HalfLifeUnit.hours, label: Text('Hours')),
-              ButtonSegment(value: HalfLifeUnit.days, label: Text('Days')),
+            segments: [
+              ButtonSegment(value: HalfLifeUnit.hours, label: Text(l10n.hours)),
+              ButtonSegment(value: HalfLifeUnit.days, label: Text(l10n.days)),
             ],
             selected: {_unit},
             onSelectionChanged: (selection) =>
@@ -159,7 +161,7 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
           if (_couldNotSave) ...[
             const SizedBox(height: 16),
             Text(
-              "Couldn't save your Medicine. Please try again.",
+              l10n.couldNotSaveMedicine,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
@@ -169,12 +171,12 @@ class _MedicineFormScreenState extends ConsumerState<MedicineFormScreen> {
             children: [
               TextButton(
                 onPressed: () => context.pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.cancel),
               ),
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: saving ? null : _save,
-                child: const Text('Save'),
+                child: Text(l10n.save),
               ),
             ],
           ),

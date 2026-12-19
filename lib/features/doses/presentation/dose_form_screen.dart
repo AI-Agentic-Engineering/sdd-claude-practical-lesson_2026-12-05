@@ -3,16 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/app_paths.dart';
-import '../../../core/text/decimal_input.dart';
 import '../../../core/time/clock.dart';
 import '../../../core/time/local_date_time_format.dart';
 import '../../../core/time/local_minute.dart';
 import '../../../core/widgets/empty_state_message.dart';
+import '../../../l10n/l10n.dart';
 import '../../medicines/domain/medicine.dart';
 import '../../medicines/presentation/medicine_providers.dart';
 import '../domain/dose.dart';
 import '../domain/dose_failure.dart';
 import '../domain/save_dose.dart';
+import 'dose_failure_text.dart';
 import 'dose_format.dart';
 import 'dose_providers.dart';
 
@@ -87,7 +88,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
   }
 
   void _prefill(Dose dose) {
-    _amount.text = formatDecimal(dose.amount.mg);
+    _amount.text = context.l10n.decimal(dose.amount.mg);
     _takenAt = dose.takenAt;
     _medicineId = dose.medicineId;
     _medicineResolved = true;
@@ -107,19 +108,19 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete this Dose?'),
+        title: Text(context.l10n.deleteDoseTitle),
         content: Text(
-          '${formatDoseAmount(_stored!.amount)}, '
+          '${formatDoseAmount(context.l10n, _stored!.amount)}, '
           '${formatLocalDateTime(context, _stored!.takenAt)}',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -213,7 +214,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
 
   String? _messageFor<T extends DoseFailure>() {
     for (final failure in _failures) {
-      if (failure is T) return failure.message;
+      if (failure is T) return doseFailureText(context.l10n, failure);
     }
     return null;
   }
@@ -223,7 +224,8 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
     final medicines = ref.watch(medicinesProvider);
     if (medicines case AsyncData(value: final list)) _resolveMedicine(list);
     final saving = ref.watch(doseFormProvider).isLoading;
-    final title = Text(_isCorrect ? 'Correct Dose' : 'Log a Dose');
+    final l10n = context.l10n;
+    final title = Text(_isCorrect ? l10n.correctDose : l10n.logDose);
     if (_isCorrect && !_prefilled) {
       switch (ref.watch(doseByIdProvider(widget.doseId!))) {
         case AsyncData(value: final Dose dose):
@@ -237,7 +239,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
         case AsyncError():
           return Scaffold(
             appBar: AppBar(title: title),
-            body: const Center(child: Text("Couldn't load this Dose.")),
+            body: Center(child: Text(l10n.couldNotLoadDose)),
           );
         default:
           return Scaffold(
@@ -251,8 +253,8 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
       return Scaffold(
         appBar: AppBar(title: title),
         body: EmptyStateMessage(
-          message: 'Register a Medicine first to log a Dose.',
-          actionLabel: 'Add a Medicine',
+          message: l10n.registerMedicineFirst,
+          actionLabel: l10n.addAMedicine,
           onAction: _addMedicine,
         ),
       );
@@ -263,7 +265,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
       // Correct mode needs no picker, so a Dose can still be corrected.
       return Scaffold(
         appBar: AppBar(title: title),
-        body: const Center(child: Text("Couldn't load your Medicines.")),
+        body: Center(child: Text(l10n.couldNotLoadMedicines)),
       );
     }
 
@@ -274,7 +276,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
         actions: [
           if (_isCorrect)
             IconButton(
-              tooltip: 'Delete Dose',
+              tooltip: l10n.deleteDoseTooltip,
               icon: const Icon(Icons.delete_outline),
               onPressed: saving ? null : _delete,
             ),
@@ -287,9 +289,9 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
             // The Medicine of a Dose cannot be changed (spec §3).
             InputDecorator(
               key: DoseFormScreen.medicineFieldKey,
-              decoration: const InputDecoration(
-                labelText: 'Medicine',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.medicineLabel,
+                border: const OutlineInputBorder(),
               ),
               child: Text(
                 list
@@ -300,14 +302,14 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
                     // Still loading: blank until the name arrives. Failed,
                     // or no such Medicine: never leave the field blank.
                     (medicines.hasValue || medicines.hasError
-                        ? 'Medicine unavailable'
+                        ? l10n.medicineUnavailable
                         : ''),
               ),
             )
           else
             InputDecorator(
               decoration: InputDecoration(
-                labelText: 'Medicine',
+                labelText: l10n.medicineLabel,
                 border: const OutlineInputBorder(),
                 errorText: _messageFor<NoMedicineChosen>(),
               ),
@@ -317,7 +319,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
                   value: _medicineId,
                   isExpanded: true,
                   isDense: true,
-                  hint: const Text('Choose a Medicine'),
+                  hint: Text(l10n.chooseMedicineHint),
                   items: [
                     for (final m in list)
                       DropdownMenuItem(
@@ -337,8 +339,8 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
             autofocus: !_isCorrect,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Amount',
-              suffixText: 'mg',
+              labelText: l10n.amountLabel,
+              suffixText: l10n.unitMg,
               border: const OutlineInputBorder(),
               errorText: _messageFor<InvalidAmount>(),
             ),
@@ -346,7 +348,7 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
           const SizedBox(height: 16),
           InputDecorator(
             decoration: InputDecoration(
-              labelText: 'Date and time',
+              labelText: l10n.dateTimeLabel,
               border: const OutlineInputBorder(),
               errorText: _messageFor<FutureTime>(),
             ),
@@ -354,12 +356,12 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
               children: [
                 Expanded(child: Text(formatLocalDateTime(context, _takenAt))),
                 IconButton(
-                  tooltip: 'Change date',
+                  tooltip: l10n.changeDate,
                   icon: const Icon(Icons.calendar_today),
                   onPressed: _pickDate,
                 ),
                 IconButton(
-                  tooltip: 'Change time',
+                  tooltip: l10n.changeTime,
                   icon: const Icon(Icons.schedule),
                   onPressed: _pickTime,
                 ),
@@ -369,14 +371,14 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
           if (_couldNotDelete) ...[
             const SizedBox(height: 16),
             Text(
-              "Couldn't delete the Dose. Try again.",
+              l10n.couldNotDeleteDose,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
           if (_couldNotSave) ...[
             const SizedBox(height: 16),
             Text(
-              "Couldn't save the Dose. Try again.",
+              l10n.couldNotSaveDose,
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
@@ -386,12 +388,12 @@ class _DoseFormScreenState extends ConsumerState<DoseFormScreen> {
             children: [
               TextButton(
                 onPressed: () => context.pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.cancel),
               ),
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: saving ? null : _save,
-                child: const Text('Save'),
+                child: Text(l10n.save),
               ),
             ],
           ),
