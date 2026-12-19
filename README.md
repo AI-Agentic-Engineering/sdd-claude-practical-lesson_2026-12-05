@@ -14,6 +14,9 @@ Foundation: [docs/architecture-map.md](docs/architecture-map.md) · plan: [docs/
 
 Everything stays on your phone. There is no account, no sign-in and no internet connection needed.
 
+The app is in English or Ukrainian, following your phone's language (any other language shows
+English). The names below are the English ones.
+
 ### 1. Add your medicines
 
 1. On the **Medicines** screen, tap the **+** button (or **Add your first Medicine** the first time).
