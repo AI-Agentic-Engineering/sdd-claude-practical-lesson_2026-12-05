@@ -168,6 +168,34 @@ void main() {
     );
   });
 
+  group('docs/adr/0004: Back to now goes below the moment when it does not '
+      'fit beside it', () {
+    bool below(WidgetTester tester, String button, String subtitle) =>
+        tester.getRect(find.text(button)).top >=
+        tester.getRect(find.text(subtitle)).bottom;
+
+    testWidgets('Ukrainian on a phone: the long label is below the moment', (
+      tester,
+    ) async {
+      setSize(tester, _phone);
+      tester.platformDispatcher.localesTestValue = const [Locale('uk')];
+      await open(tester, _AmountState.future);
+
+      expect(below(tester, 'Повернутися до зараз', 'Вибраний момент'), isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('when both fit on one line, the button stays beside the '
+        'moment', (tester) async {
+      // The test font is much wider than a real one: a small text scale
+      // gives the moment and the button room on one line.
+      setSize(tester, _phone, textScale: 0.5);
+      await open(tester, _AmountState.future);
+
+      expect(below(tester, 'Back to now', 'Picked moment'), isFalse);
+    });
+  });
+
   testWidgets('a sideways phone with a future moment at text scale 2: the left '
       'pane scrolls, with no overflow', (tester) async {
     setSize(tester, _wide, textScale: 2);

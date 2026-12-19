@@ -200,18 +200,63 @@ class _MomentHeader extends ConsumerWidget {
   /// Too narrow for "Back to now" beside the moment: it goes below.
   final bool narrow;
 
+  /// What a [ListTile] with a leading icon and a trailing [TextButton] takes
+  /// besides the two texts: Material 3's start padding (16), icon (24), gap
+  /// (16), gap before the trailing widget (16), end padding (24) and the
+  /// button's own padding (2 × 12).
+  static const _tileChrome = 16 + 24 + 16 + 16 + 24 + 2 * 12;
+
+  /// Whether [moment] and the [button] label fit on one line of a [ListTile]
+  /// [width] wide, at the current text size.
+  static bool _fitBeside(
+    BuildContext context,
+    double width,
+    String moment,
+    String button,
+  ) {
+    final textTheme = Theme.of(context).textTheme;
+    double widthOf(String text, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final result = painter.width;
+      painter.dispose();
+      return result;
+    }
+
+    return widthOf(moment, textTheme.bodyLarge) +
+            widthOf(button, textTheme.labelLarge) +
+            _tileChrome <=
+        width;
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LayoutBuilder(
+    builder: (context, constraints) =>
+        _build(context, ref, constraints.maxWidth),
+  );
+
+  Widget _build(BuildContext context, WidgetRef ref, double width) {
     final currentMinute = ref.watch(currentMinuteProvider);
     final moment = ref.watch(chosenMomentProvider);
     final shown = moment.resolve(currentMinute);
-    final shownText = Text(formatLocalDateTime(context, shown));
+    final shownLabel = formatLocalDateTime(context, shown);
+    final shownText = Text(shownLabel);
+    final backToNowLabel = context.l10n.backToNow;
     final backToNow = TextButton(
       onPressed: ref.read(chosenMomentProvider.notifier).backToNow,
-      child: Text(context.l10n.backToNow),
+      child: Text(backToNowLabel),
     );
-    // Much enlarged, the button would leave the moment no room either.
-    final stacked = narrow || MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    // Below the moment when the two would not fit on one line: a long label
+    // (Ukrainian) or a large text size would squeeze the moment into a
+    // broken wrap (docs/adr/0004). Much enlarged, always below.
+    final stacked =
+        narrow ||
+        MediaQuery.textScalerOf(context).scale(1) > 1.5 ||
+        !_fitBeside(context, width, shownLabel, backToNowLabel);
     final enlarged = _isTextEnlarged(context);
     final isFuture = shown.isAfter(currentMinute);
     final statement = Text(context.l10n.noFutureDoses);
